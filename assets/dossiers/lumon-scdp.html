@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sterling Cooper Draper Pryce · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --lu-navy:#1A2E3F;
+  --lu-slate:#5D6F7C;
+  --lu-ice:#E8F0F4;
+  --lu-burgundy:#7A1F2B;
+  --lu-white:#FFFFFF;
+  --lu-light:#F7F9FA;
+  --lu-border:rgba(26,46,63,0.1);
+}
+body{font-family:'Inter',sans-serif;background:var(--lu-white);color:var(--lu-navy);line-height:1.6;margin:0}
+
+.page{max-width:820px;margin:0 auto;padding:40px 32px 48px}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--lu-navy)}
+.brand-name{font-size:16px;font-weight:700;color:var(--lu-navy);letter-spacing:0.06em;text-transform:uppercase}
+.brand-tag{font-size:11px;color:var(--lu-slate);margin-left:auto;letter-spacing:0.04em}
+
+/* Hero */
+.hero{margin-bottom:32px}
+.hero-eyebrow{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--lu-slate);margin-bottom:8px}
+.hero-title{font-size:28px;font-weight:700;color:var(--lu-navy);letter-spacing:-0.5px;line-height:1.2;margin-bottom:6px}
+.hero-subtitle{font-size:14px;color:var(--lu-slate);margin-bottom:16px}
+.hero-snapshot{font-size:14px;color:var(--lu-navy);line-height:1.65;padding:16px 20px;background:var(--lu-ice);border-radius:4px;border-left:3px solid var(--lu-navy)}
+
+/* Section labels - institutional all-caps */
+.sec-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--lu-slate);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--lu-border)}
+
+/* Why list */
+.why-list{margin-bottom:32px}
+.why-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--lu-ice)}
+.why-item:last-child{border-bottom:none}
+.why-bullet{color:var(--lu-navy);font-weight:700;font-size:14px;flex-shrink:0;margin-top:1px}
+.why-text{font-size:13.5px;color:var(--lu-navy);line-height:1.55}
+
+/* Firmographic grid */
+.firm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}
+.firm-card{background:var(--lu-ice);border-radius:4px;padding:14px 16px;text-align:center}
+.firm-val{font-size:16px;font-weight:700;color:var(--lu-navy);margin-bottom:2px}
+.firm-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--lu-slate)}
+
+/* Signal cards */
+.signal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
+.signal-card{border:1px solid var(--lu-border);border-radius:4px;padding:16px;position:relative}
+.signal-card.active{border-color:var(--lu-navy);background:rgba(26,46,63,0.02)}
+.signal-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;padding:3px 8px;border-radius:3px;margin-bottom:8px}
+.signal-status.live{background:var(--lu-ice);color:var(--lu-navy)}
+.signal-status.monitoring{background:var(--lu-light);color:var(--lu-slate)}
+.signal-title{font-size:13px;font-weight:600;color:var(--lu-navy);margin-bottom:4px}
+.signal-detail{font-size:12px;color:var(--lu-slate);line-height:1.5}
+
+/* Committee */
+.committee{margin-bottom:32px}
+.committee-table{width:100%;border-collapse:collapse}
+.committee-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--lu-slate);text-align:left;padding:8px 12px;border-bottom:2px solid var(--lu-navy)}
+.committee-table td{font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--lu-ice);vertical-align:top}
+.committee-table td:first-child{font-weight:600;color:var(--lu-navy);white-space:nowrap}
+.committee-table td:nth-child(2){color:var(--lu-navy);font-weight:500;font-size:11px}
+
+/* Spotlight */
+.spotlight{background:var(--lu-ice);border-radius:4px;padding:20px 24px;margin-bottom:32px;border-left:3px solid var(--lu-navy)}
+.spotlight-name{font-size:16px;font-weight:700;color:var(--lu-navy);margin-bottom:2px}
+.spotlight-role{font-size:12px;color:var(--lu-slate);font-weight:500;margin-bottom:10px}
+.spotlight-text{font-size:13px;color:var(--lu-navy);line-height:1.6}
+
+/* Synthesis */
+.synthesis{margin-bottom:32px}
+.synthesis-text{font-size:14px;color:var(--lu-navy);line-height:1.65;padding:16px 20px;background:var(--lu-light);border-radius:4px}
+
+/* Message */
+.message{margin-bottom:32px}
+.msg-box{background:var(--lu-light);border-radius:4px;padding:20px 24px;font-size:13px;color:var(--lu-navy);line-height:1.65}
+.msg-subject{font-weight:600;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--lu-border)}
+.msg-body p{margin-bottom:10px}
+.msg-body p:last-child{margin-bottom:0}
+
+/* Footer */
+.method-footer{padding-top:20px;border-top:1px solid var(--lu-border);display:flex;gap:16px;align-items:flex-start}
+.method-icon{width:32px;height:32px;border-radius:50%;background:var(--lu-ice);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.method-text{font-size:11px;color:var(--lu-slate);line-height:1.55}
+.method-text strong{color:var(--lu-navy)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div class="brand-name">Lumon Industries</div>
+    <div class="brand-tag">Account Intelligence Dossier</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Prospect Dossier</div>
+    <div class="hero-title">Sterling Cooper Draper Pryce</div>
+    <div class="hero-subtitle">Creative and media agency · New York, NY</div>
+    <div class="hero-snapshot">SCDP is a contemporary creative and media agency handling major CPG and tech accounts. A new CPG win in March competes directly with two existing SCDP clients, creating an immediate internal forcing function: the existing clients are watching how SCDP handles the data wall. Pete Campbell attended a martech conference in February focused on data clean rooms. Don Draper recently published an op-ed calling client data isolation "agency table stakes." The window for a credible answer is now.</div>
+  </div>
+
+  <div class="why-list">
+    <div class="sec-label">Why This Account Warrants Attention</div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Won a major CPG account in March that competes directly with two existing SCDP clients, creating an immediate data segregation requirement.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Don Draper published an industry op-ed calling client data isolation "agency table stakes," signaling internal executive alignment on the issue.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Pete Campbell attended a martech conference in February focused specifically on data clean rooms and competitive walls.</span></div>
+  </div>
+
+  <div class="sec-label">Firmographic Overview</div>
+  <div class="firm-grid">
+    <div class="firm-card"><div class="firm-val">$400M+</div><div class="firm-label">Revenue (est.)</div></div>
+    <div class="firm-card"><div class="firm-val">~1,200</div><div class="firm-label">Employees</div></div>
+    <div class="firm-card"><div class="firm-val">Creative/Media</div><div class="firm-label">Industry</div></div>
+    <div class="firm-card"><div class="firm-val">Agency</div><div class="firm-label">Type</div></div>
+  </div>
+
+  <div class="sec-label">Signal Activity</div>
+  <div class="signal-grid">
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Competitive account win: CPG client conflict</div>
+      <div class="signal-detail">New CPG win in March creates direct competitive overlap with two existing accounts. Data wall is now an operational requirement, not a hypothetical.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Executive commentary: data isolation as table stakes</div>
+      <div class="signal-detail">Don Draper op-ed positions client data isolation as a non-negotiable for the modern agency. Internal alignment signal.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Conference attendance: martech clean rooms</div>
+      <div class="signal-detail">Pete Campbell attended February martech summit focused on data clean rooms and competitive walls. Active research phase.</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-status monitoring">Monitoring</div>
+      <div class="signal-title">Pitch cycle pressure</div>
+      <div class="signal-detail">Upcoming pitch cycles likely requiring a credible data segregation answer in the proposal. No specific pitch timeline confirmed.</div>
+    </div>
+  </div>
+
+  <div class="committee">
+    <div class="sec-label">Buying Committee</div>
+    <table class="committee-table">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Pete Campbell</td><td>Head of Accounts</td><td>Primary buyer. Owns client retention. Lost two pitches in the past year where the competitor cited data segregation as a differentiator.</td></tr>
+        <tr><td>Joan Holloway</td><td>COO</td><td>Operational and security approval. Will stress-test the implementation against the agency's workflow before signing off.</td></tr>
+        <tr><td>Roger Sterling</td><td>Senior Partner</td><td>Final budget approval. Will not be in the technical conversation but responds to revenue-risk framing.</td></tr>
+        <tr><td>Don Draper</td><td>Creative Director</td><td>Influence-only. If Don likes a tool because it removes friction from the creative process, it moves faster through the organization.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spotlight">
+    <div class="spotlight-name">Pete Campbell</div>
+    <div class="spotlight-role">Head of Accounts, Sterling Cooper Draper Pryce</div>
+    <div class="spotlight-text">Account leader with direct revenue accountability. Recent visible losses tied to data segregation concerns from prospective clients. Personally motivated to walk into the next major pitch with a credible answer. The entry conversation should be framed around the upcoming pitch cycle, not the technology itself.</div>
+  </div>
+
+  <div class="synthesis">
+    <div class="sec-label">Why SCDP Should Consider Lumon</div>
+    <div class="synthesis-text">SCDP is in a moment where data segregation has moved from background hygiene to active sales objection. The new CPG win creates an internal forcing function: the existing clients that compete with that account are watching how SCDP handles the wall. Lumon's severed workspace architecture is built for exactly this, and the architecture itself becomes a differentiator the agency can name in pitch decks. For an agency competing for accounts in regulated or competitive verticals, the answer to "how do you handle our data?" is increasingly the answer that wins the business.</div>
+  </div>
+
+  <div class="message">
+    <div class="sec-label">Ready-to-Send Opening Message</div>
+    <div class="msg-box">
+      <div class="msg-subject">Subject: The agency-side answer to competitive client walls</div>
+      <div class="msg-body">
+        <p>Pete,</p>
+        <p>Saw the new CPG win this quarter, and the LinkedIn post from the martech event in February about clean rooms. Pretty clear what you're working through.</p>
+        <p>The thing most agency operations leaders run into is that the technical answer (severed workspaces, role-based access, audit trails) is straightforward. The hard part is having something to walk into a pitch with that the prospective client's procurement team will accept without three weeks of security review.</p>
+        <p>Lumon is built for exactly this. The architecture is the differentiator the agency can name in the pitch deck. We work with two other agencies in the top 25 who use it specifically as a deal-closer for accounts in regulated or competitive verticals.</p>
+        <p>Worth 25 minutes? Happy to bring the conversation framed against your next pitch cycle rather than against a generic feature set.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> This dossier was assembled from publicly available signals (account wins, executive commentary, conference attendance, LinkedIn activity) combined with proprietary signal scoring and enrichment. No private data was used. Signal freshness: all signals verified within the past 30 days.</div>
+  </div>
+
+</div>
+</body>
+</html>

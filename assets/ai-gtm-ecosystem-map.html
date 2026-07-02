@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrangling the Emerging and Evolving AI Go-To-Market Ecosystem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page:#E8E4D8; --surface:#FAF8F4; --line:rgba(0,0,0,0.10); --line-soft:rgba(0,0,0,0.06);
+    --text:#1A1D24; --text-2:#464B55; --muted:#6E7388;
+    --chip-bg:#FFFFFF; --chip-border:rgba(0,0,0,0.12); --chip-text:#33373F;
+  }
+  html.dark {
+    --page:#0F1117; --surface:#1A1D24; --line:rgba(255,255,255,0.09); --line-soft:rgba(255,255,255,0.06);
+    --text:#E8E4D8; --text-2:#B8A898; --muted:#6E7388;
+    --chip-bg:rgba(255,255,255,0.04); --chip-border:rgba(255,255,255,0.10); --chip-text:#C8C3B5;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text);
+    font-family:'DM Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+    transition:background .25s,color .25s; }
+  .wrap { max-width:1320px; margin:0 auto; padding:40px 28px 56px; }
+
+  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:20px;
+    flex-wrap:wrap; margin-bottom:8px; }
+  .head h1 { font-family:'Space Grotesk',sans-serif; font-weight:700; letter-spacing:-1px;
+    font-size:clamp(30px,4vw,46px); line-height:1.05; margin:0 0 10px; }
+  .head p { font-size:16px; color:var(--text-2); margin:0; max-width:60ch; }
+  .overline { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 12px; white-space:nowrap; }
+  .toggle { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; background:transparent; color:var(--muted);
+    border:1px solid var(--line); padding:9px 14px; border-radius:4px; cursor:pointer; transition:all .2s; }
+  .toggle:hover { color:var(--text); border-color:var(--text-2); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:10px 22px; margin:22px 0 26px;
+    padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.05em; color:var(--text-2); }
+  .legend .li { display:inline-flex; align-items:center; gap:8px; }
+  .legend .sw { width:11px; height:11px; border-radius:3px; display:inline-block; }
+
+  .grid { column-width:248px; column-gap:14px; }
+  .card { break-inside:avoid; display:inline-block; width:100%; margin:0 0 14px;
+    background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--fam);
+    border-radius:6px; padding:13px 14px 12px; }
+  .card-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding-bottom:10px; margin-bottom:11px; border-bottom:1px solid var(--line-soft); }
+  .card-title { font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600;
+    letter-spacing:.09em; text-transform:uppercase; color:var(--text); }
+  .card-count { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-size:12.5px; color:var(--chip-text); background:var(--chip-bg);
+    border:1px solid var(--chip-border); border-radius:4px; padding:4px 9px; white-space:nowrap; }
+
+  footer { margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.04em;
+    color:var(--muted); line-height:1.7; }
+
+  @media (max-width:560px) {
+    .wrap { padding:28px 18px 44px; }
+    .grid { column-width:auto; columns:1; }
+    .overline { white-space:normal; }
+  }
+  @media print {
+    @page { margin:11mm; }
+    html, body { background:#fff; color:#1A1D24; }
+    :root { --page:#fff; --surface:#fff; --line:#D4D0C8; --line-soft:#E5E2DA;
+      --text:#1A1D24; --text-2:#464B55; --muted:#6E7388;
+      --chip-bg:#fff; --chip-border:#D4D0C8; --chip-text:#33373F; }
+    .toggle { display:none; }
+    .card { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="head">
+        <p class="overline">Market Map · 160+ vendors &amp; solutions · Jun 2026</p>
+        <h1>Wrangling the Emerging and Evolving AI Go-To-Market Ecosystem</h1>
+        <p>In these early days of AI and RPA, understanding the best tooling choices is a constant challenge. As a services firm, we're constantly exploring and experimenting with all of the tools, never locked in to a single vendor or strategy. This flexibility and independence allows us to customize on behalf of the client, orchestrating the right solution to each client's challenge and environment.</p>
+      </div>
+    </div>
+
+    <div class="legend"><span class="li"><span class="sw" style="background:#6E93A0"></span>Data & Intelligence</span><span class="li"><span class="sw" style="background:#94A57C"></span>Pipeline & Orchestration</span><span class="li"><span class="sw" style="background:#C87041"></span>Outbound & Engagement</span><span class="li"><span class="sw" style="background:#C9A44D"></span>Content & Creative</span><span class="li"><span class="sw" style="background:#8A8FA0"></span>Infrastructure & Ops</span><span class="li"><span class="sw" style="background:#B4555B"></span>AI Platforms</span></div>
+
+    <main class="grid">
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Data Enrichment & Waterfalls</span>
+          <span class="card-count">13</span>
+        </header>
+        <div class="chips"><span class="chip">Clay</span><span class="chip">Apollo.io</span><span class="chip">ZoomInfo</span><span class="chip">Cognism</span><span class="chip">Lusha</span><span class="chip">Blitz</span><span class="chip">FullEnrich</span><span class="chip">Prospeo</span><span class="chip">LeadMagic</span><span class="chip">Datagma</span><span class="chip">Findymail</span><span class="chip">BetterContact</span><span class="chip">Surfe</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Account & Technographic Data</span>
+          <span class="card-count">11</span>
+        </header>
+        <div class="chips"><span class="chip">Sumble</span><span class="chip">BuiltWith</span><span class="chip">HG Insights</span><span class="chip">Disco</span><span class="chip">Crunchbase</span><span class="chip">PredictLeads</span><span class="chip">Ocean.io</span><span class="chip">Storeleads</span><span class="chip">Harmonic</span><span class="chip">Diffbot</span><span class="chip">TheCompaniesAPI</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Intent & Buying Signals</span>
+          <span class="card-count">12</span>
+        </header>
+        <div class="chips"><span class="chip">6sense</span><span class="chip">Demandbase</span><span class="chip">Common Room</span><span class="chip">Koala</span><span class="chip">Warmly</span><span class="chip">RB2B</span><span class="chip">Bombora</span><span class="chip">UserGems</span><span class="chip">Default</span><span class="chip">Vector</span><span class="chip">G2 Buyer Intent</span><span class="chip">Breeze Intelligence</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Meeting Intelligence</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Granola</span><span class="chip">Gong</span><span class="chip">Fathom</span><span class="chip">Fireflies</span><span class="chip">Otter</span><span class="chip">Hex</span><span class="chip">Avoma</span><span class="chip">tl;dv</span><span class="chip">Grain</span><span class="chip">Clari Copilot</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">CRM & RevOps Plumbing</span>
+          <span class="card-count">11</span>
+        </header>
+        <div class="chips"><span class="chip">HubSpot</span><span class="chip">Salesforce</span><span class="chip">Attio</span><span class="chip">Pipedrive</span><span class="chip">Census</span><span class="chip">dbt</span><span class="chip">Hightouch</span><span class="chip">Syncari</span><span class="chip">HockeyStack</span><span class="chip">Clari</span><span class="chip">RevenueHero</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">Orchestration & Automation</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">n8n</span><span class="chip">Zapier</span><span class="chip">Make</span><span class="chip">Chili Piper</span><span class="chip">Clay Workflows</span><span class="chip">Tray.ai</span><span class="chip">Relay.app</span><span class="chip">Pipedream</span><span class="chip">Gumloop</span><span class="chip">Census Sync</span></div>
+      </article>
+      <article class="card" style="--fam:#C87041">
+        <header class="card-head">
+          <span class="card-title">Outbound Sequencing</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Lemlist</span><span class="chip">Instantly</span><span class="chip">Smartlead</span><span class="chip">Amplemarket</span><span class="chip">Outreach</span><span class="chip">Salesloft</span><span class="chip">Apollo Sequences</span><span class="chip">La Growth Machine</span><span class="chip">Reply.io</span><span class="chip">Woodpecker</span></div>
+      </article>
+      <article class="card" style="--fam:#C87041">
+        <header class="card-head">
+          <span class="card-title">AI SDR / Autonomous Agents</span>
+          <span class="card-count">11</span>
+        </header>
+        <div class="chips"><span class="chip">Artisan (Ava)</span><span class="chip">11x (Alice)</span><span class="chip">AiSDR</span><span class="chip">Jazon</span><span class="chip">Relevance AI</span><span class="chip">Qualified Piper</span><span class="chip">Bosh</span><span class="chip">Topo</span><span class="chip">Aomni</span><span class="chip">Serra</span><span class="chip">Floworks</span></div>
+      </article>
+      <article class="card" style="--fam:#C87041">
+        <header class="card-head">
+          <span class="card-title">Dialers & AI Voice</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">ElevenLabs</span><span class="chip">PhoneBurner</span><span class="chip">Orum</span><span class="chip">Nooks</span><span class="chip">Aircall</span><span class="chip">JustCall</span><span class="chip">Dialpad</span><span class="chip">Kixie</span><span class="chip">Bland AI</span><span class="chip">Synthflow</span></div>
+      </article>
+      <article class="card" style="--fam:#C9A44D">
+        <header class="card-head">
+          <span class="card-title">Copywriting & Personalization</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Clay AI</span><span class="chip">Lavender</span><span class="chip">Twain</span><span class="chip">Warmer.ai</span><span class="chip">Copy.ai</span><span class="chip">Jasper</span><span class="chip">Regie.ai</span><span class="chip">Octave</span><span class="chip">Persana</span><span class="chip">Quicklines</span></div>
+      </article>
+      <article class="card" style="--fam:#C9A44D">
+        <header class="card-head">
+          <span class="card-title">Landing Pages & Assets</span>
+          <span class="card-count">9</span>
+        </header>
+        <div class="chips"><span class="chip">Flint</span><span class="chip">Lovable</span><span class="chip">Unbounce</span><span class="chip">Webflow</span><span class="chip">Default Pages</span><span class="chip">v0</span><span class="chip">Framer</span><span class="chip">Instapage</span><span class="chip">Replit</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Deliverability & Sending Infra</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Zapmail</span><span class="chip">Zapshield</span><span class="chip">InboxKit</span><span class="chip">MailReach</span><span class="chip">Folderly</span><span class="chip">Mailforge</span><span class="chip">Maildoso</span><span class="chip">Warmup Inbox</span><span class="chip">GlockApps</span><span class="chip">Premailer</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Scraping & List Building</span>
+          <span class="card-count">9</span>
+        </header>
+        <div class="chips"><span class="chip">Scrapely</span><span class="chip">Sales Navigator</span><span class="chip">PhantomBuster</span><span class="chip">Captain Data</span><span class="chip">Apify</span><span class="chip">TexAu</span><span class="chip">Clay Scrape</span><span class="chip">Evaboot</span><span class="chip">Browse AI</span></div>
+      </article>
+      <article class="card" style="--fam:#B4555B">
+        <header class="card-head">
+          <span class="card-title">AI Platforms & Model Versions</span>
+          <span class="card-count">24</span>
+        </header>
+        <div class="chips"><span class="chip">Claude Opus 4.8</span><span class="chip">Claude Sonnet 4.6</span><span class="chip">Claude Haiku 4.5</span><span class="chip">GPT-5.5</span><span class="chip">GPT-5.5 Pro</span><span class="chip">GPT-5.4</span><span class="chip">GPT-5.3-Codex</span><span class="chip">Gemini 3.1 Pro</span><span class="chip">Gemini 3.5 Flash</span><span class="chip">Gemini 3 Deep Think</span><span class="chip">Grok 4.3</span><span class="chip">Grok 4.1</span><span class="chip">Llama 4 Maverick</span><span class="chip">Llama 5</span><span class="chip">DeepSeek V4 Pro</span><span class="chip">DeepSeek R1</span><span class="chip">Qwen 3.7 Max</span><span class="chip">Mistral Large 3</span><span class="chip">Mistral Medium 3.5</span><span class="chip">GLM-5.2</span><span class="chip">Kimi K2.7</span><span class="chip">Nemotron 3</span><span class="chip">Ernie 5.0</span><span class="chip">Perplexity Sonar</span></div>
+      </article>
+    </main>
+
+    <footer>
+      Categorized market map of the AI go-to-market ecosystem. Model versions current as of Jun 2026. Illustrative, not exhaustive. Vendor and product names are the property of their respective owners.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Managed Intelligence Services · Competitive Comparison | Redline Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  /* Core Colors (fixed, never change) */
+  --ink: #0F1117;
+  --nav-dark: #1A1D24;
+  --chart-table: #252B30;
+  --amber: #C87041;
+  --blue: #5D7E8A;
+  --green: #8A9B72;
+  --gold: #C9A44D;
+  --crimson: #9B1C24;
+  --vellum: #E8E4D8;
+  --gray: #6E7388;
+  --graphite: #464B55;
+  --linen: #B8A898;
+
+  /* Theme · Vellum */
+  --page-bg: #E8E4D8;
+  --surface-1: #F0EDE4;
+  --surface-2: #FAF8F4;
+  --border-sub: rgba(0,0,0,0.07);
+  --border-acc: rgba(200,112,65,0.3);
+  --text-1: #1A1D24;
+  --text-2: #464B55;
+  --text-m: #6E7388;
+
+  /* Spacing */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Radii */
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px; --r-xl: 8px;
+
+  /* Shadows (dark mode) */
+  --shadow-1: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-2: 0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+
+  /* Font aliases */
+  --font-display: 'Space Grotesk', sans-serif;
+}
+
+body{font-family:'DM Sans',sans-serif;background:#E8E4D8;color:#1A1D24;line-height:1.4;padding:44px 48px 56px;min-height:100vh}
+
+.header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid rgba(200,112,65,0.3);padding-bottom:24px;margin-bottom:32px}
+.header-title{font-family:var(--font-display);font-size:28px;font-weight:700;color:#C87041;letter-spacing:-0.5px;line-height:1.1}
+.header-sub{font-size:14px;color:#464B55;margin-top:5px;font-weight:300}
+.header-meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:9px;color:#6E7388;text-transform:uppercase;letter-spacing:0.12em;line-height:1.9}
+
+.section-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#6E7388;margin-bottom:12px}
+
+.intro{font-size:13px;color:#464B55;line-height:1.55;margin-bottom:28px;max-width:800px}
+.intro strong{color:#C9A44D;font-weight:500}
+
+table{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:32px;font-size:11.5px}
+thead th{
+  background:#FAF8F4;color:#6E7388;
+  font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;
+  padding:10px 12px;text-align:left;font-weight:500;
+  border-bottom:1px solid rgba(200,112,65,0.2);
+  position:sticky;top:0;z-index:2;
+}
+thead th:first-child{border-radius:8px 0 0 0}
+thead th:last-child{border-radius:0 8px 0 0}
+
+tbody td{
+  padding:11px 12px;border-bottom:1px solid rgba(0,0,0,0.05);
+  color:#464B55;vertical-align:top;line-height:1.4;
+}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(0,0,0,0.02)}
+
+td:first-child{font-weight:700;color:#1A1D24;white-space:nowrap}
+tr.highlight td{background:rgba(200,112,65,0.04)}
+tr.highlight td:first-child{color:#C87041}
+
+.pill{display:inline-block;font-size:9px;padding:2px 7px;border-radius:3px;font-family:'JetBrains Mono',monospace;letter-spacing:0.04em}
+.pill-strong{background:rgba(138,155,114,0.12);color:#8A9B72;border:1px solid rgba(138,155,114,0.2)}
+.pill-mod{background:rgba(201,164,77,0.1);color:#C9A44D;border:1px solid rgba(201,164,77,0.15)}
+.pill-weak{background:rgba(110,115,136,0.12);color:#6E7388;border:1px solid rgba(110,115,136,0.15)}
+.pill-none{background:rgba(155,28,36,0.08);color:rgba(155,28,36,0.6);border:1px solid rgba(155,28,36,0.12)}
+
+.section-break{margin:36px 0 28px;padding-top:20px;border-top:1px solid rgba(0,0,0,0.07)}
+.section-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:#1A1D24;margin-bottom:4px}
+.section-desc{font-size:12px;color:#6E7388;margin-bottom:20px;line-height:1.45;max-width:700px}
+
+.profile-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px}
+.profile{padding:16px;border-radius:8px;background:#FAF8F4;border:1px solid rgba(0,0,0,0.07)}
+.profile.profile-redline{background:rgba(200,112,65,0.04);border-color:rgba(200,112,65,0.2)}
+.profile-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.profile-redline .profile-name{color:#C87041}
+.profile-hq{font-size:10px;color:#6E7388;margin-bottom:8px;font-family:'JetBrains Mono',monospace;letter-spacing:0.04em}
+.profile-desc{font-size:11px;color:#464B55;line-height:1.45;margin-bottom:10px}
+.profile-strengths{font-size:10px;color:#8A9B72;margin-bottom:4px}
+.profile-weaknesses{font-size:10px;color:rgba(155,28,36,0.65)}
+
+.note{margin-top:24px;padding:14px 16px;background:rgba(201,164,77,0.05);border:1px solid rgba(201,164,77,0.1);border-radius:6px}
+.note p{font-size:11px;color:#464B55;line-height:1.5}
+.note strong{color:#C9A44D;font-weight:500}
+
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:32px}
+.cat-card{padding:14px 14px 12px;border-radius:8px;background:#FAF8F4;border:1px solid rgba(0,0,0,0.07);display:flex;flex-direction:column}
+.cat-card-highlight{background:rgba(200,112,65,0.05);border:1px solid rgba(200,112,65,0.25)}
+.cat-tag{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;padding:2px 6px;border-radius:3px;display:inline-block;margin-bottom:8px;width:fit-content}
+.cat-tag-gray{background:rgba(110,115,136,0.12);color:#6E7388}
+.cat-tag-redline{background:rgba(200,112,65,0.15);color:#C87041}
+.cat-name{font-size:13px;font-weight:700;color:#1A1D24;margin-bottom:6px}
+.cat-card-highlight .cat-name{color:#C87041}
+.cat-desc{font-size:10.5px;color:#464B55;line-height:1.45;margin-bottom:auto;padding-bottom:10px}
+.cat-examples{font-size:9.5px;color:#6E7388;padding-top:8px;border-top:1px solid rgba(0,0,0,0.05);font-style:italic}
+
+/* Sub-accordion */
+.sub-acc{border:1px solid rgba(0,0,0,0.07);border-radius:6px;margin-bottom:12px;overflow:hidden}
+.sub-acc-head{padding:14px 20px;background:#FAF8F4;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:background 0.15s}
+.sub-acc-head:hover{background:rgba(200,112,65,0.04)}
+.sub-acc-head .sa-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:#1A1D24;letter-spacing:-0.2px}
+.sub-acc-head .sa-chev{width:16px;height:16px;transition:transform 0.2s;color:#6E7388}
+.sub-acc.sa-open .sa-chev{transform:rotate(180deg)}
+.sub-acc-body{display:none;padding:20px}
+.sub-acc.sa-open .sub-acc-body{display:block}
+</style>
+</head>
+<body>
+
+
+
+<div class="sub-acc"><div class="sub-acc-head" onclick="toggleSubAcc(this)"><span class="sa-title">The Services Landscape</span><svg class="sa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub-acc-body"><div class="intro">
+  Companies building revenue intelligence infrastructure have four categories of external partner to choose from. Each operates at a different altitude, with different deliverables, different engagement models, and different assumptions about what the client's team can do on its own. The firms in this comparison span all four categories, which is precisely why head-to-head comparisons require understanding which category each firm actually occupies.
+</div>
+
+<div class="cat-grid">
+  <div class="cat-card">
+    <div class="cat-tag cat-tag-gray">Category 1</div>
+    <div class="cat-name">GTM Agency</div>
+    <div class="cat-desc">Executes outbound campaigns on the client's behalf. Builds lists, writes sequences, manages deliverability. Output is meetings booked. The agency owns the motion, not the intelligence. When the engagement ends, the playbook leaves with them.</div>
+    <div class="cat-examples">ColdIQ, SaaSHero, Belkins, Martal Group</div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-tag cat-tag-gray">Category 2</div>
+    <div class="cat-name">RevOps Consultancy</div>
+    <div class="cat-desc">Designs and implements GTM systems, lifecycle architecture, and operational frameworks. Typically project-based with a handoff to the client's internal team. Deep diagnostic work, but the client inherits the ongoing management burden.</div>
+    <div class="cat-examples">ARISE GTM, Winning by Design, RevPartners</div>
+  </div>
+  <div class="cat-card">
+    <div class="cat-tag cat-tag-gray">Category 3</div>
+    <div class="cat-name">Intelligence Platform</div>
+    <div class="cat-desc">SaaS products that sell access to data, signals, or agent systems. Scalable, self-serve, horizontal. The same intelligence model is delivered to every customer in the same category. No customization to a specific client's ICP or market structure.</div>
+    <div class="cat-examples">6sense, Demandbase, Rox, ZoomInfo, Revenue Labs (hybrid)</div>
+  </div>
+  <div class="cat-card cat-card-highlight">
+    <div class="cat-tag cat-tag-redline">Category 4</div>
+    <div class="cat-name">Managed Intelligence Partner</div>
+    <div class="cat-desc">Builds custom signal architecture through collaborative discovery, deploys it on infrastructure like Clay, and manages the system as an ongoing service. The intelligence is bespoke to the client's ICP, market, and competitive landscape. Output is contact-level, action-ready, and continuously recalibrated. The partner stays in the room.</div>
+    <div class="cat-examples">Redline Growth</div>
+  </div>
+</div></div></div>
+
+<div class="sub-acc"><div class="sub-acc-head" onclick="toggleSubAcc(this)"><span class="sa-title">Head to Head Category Comparison</span><svg class="sa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub-acc-body">
+<table>
+<thead>
+<tr>
+  <th style="width:130px">Dimension</th>
+  <th style="width:170px">Redline Growth</th>
+  <th>Revenue Labs</th>
+  <th>ColdIQ</th>
+  <th>SaaSHero</th>
+  <th>ARISE GTM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="highlight">
+  <td>HQ / Market</td>
+  <td>US</td>
+  <td>UK</td>
+  <td>Global (remote)</td>
+  <td>US</td>
+  <td>UK</td>
+</tr>
+<tr>
+  <td>Category / Model</td>
+  <td><span class="pill pill-strong">MIP</span> Managed Intelligence Partner. Custom signal architecture built through collaborative discovery and continuously managed.</td>
+  <td><span class="pill pill-mod">Platform</span> AI agent deployment platform with services wrapper. Templated agent library.</td>
+  <td><span class="pill pill-weak">Agency</span> Outbound GTM agency. Campaign execution with Clay infrastructure.</td>
+  <td><span class="pill pill-weak">Agency</span> Flat-rate GTM execution for early-stage SaaS.</td>
+  <td><span class="pill pill-mod">Consultancy</span> GTM strategy consultancy. HubSpot-native intelligence systems.</td>
+</tr>
+<tr class="highlight">
+  <td>Infrastructure</td>
+  <td>Clay (primary). Custom Claygent builds. Multi-source APIs.</td>
+  <td>Proprietary agent framework. Integrates with Salesforce, HubSpot, etc.</td>
+  <td>Clay (Elite Studio Partner). Proprietary outbound tooling.</td>
+  <td>Standard outbound stack (Apollo, Instantly, etc.)</td>
+  <td>HubSpot-native. Pre-built architecture templates.</td>
+</tr>
+<tr>
+  <td>Discovery Process</td>
+  <td><span class="pill pill-strong">Deep</span> Collaborative discovery identifying ICP-specific signals, market structure, and competitive landscape before building.</td>
+  <td><span class="pill pill-mod">Moderate</span> ICP and persona analysis as initial phase. Standardized framework.</td>
+  <td><span class="pill pill-mod">Moderate</span> ICP research and audience segmentation. Campaign-focused.</td>
+  <td><span class="pill pill-weak">Light</span> Basic ICP definition. Template-driven.</td>
+  <td><span class="pill pill-strong">Deep</span> Buyer journey mapping, lifecycle redesign, PQL framework development.</td>
+</tr>
+<tr class="highlight">
+  <td>Signal Architecture</td>
+  <td><span class="pill pill-strong">Custom</span> Bespoke multi-signal scoring models. 8-12 signal types weighted per ICP.</td>
+  <td><span class="pill pill-mod">Templated</span> Pre-built agent classes (research, enrich, score, orchestrate). Configurable, not bespoke.</td>
+  <td><span class="pill pill-weak">Basic</span> Clay waterfall enrichment. Signal detection is campaign-scoped, not persistent.</td>
+  <td><span class="pill pill-none">None</span> No signal architecture. List-based outbound.</td>
+  <td><span class="pill pill-mod">Moderate</span> Behavioral signals within HubSpot. Limited external signal integration.</td>
+</tr>
+<tr>
+  <td>Output Level</td>
+  <td><span class="pill pill-strong">Contact</span> Account + person + context + drafted message. Daily queue.</td>
+  <td><span class="pill pill-mod">Account</span> Account-level intelligence with contact enrichment. Action suggestions.</td>
+  <td><span class="pill pill-strong">Contact</span> Personalized outreach at contact level. Campaign-bound, not persistent.</td>
+  <td><span class="pill pill-mod">Contact</span> Basic personalized sequences. Template-driven messaging.</td>
+  <td><span class="pill pill-weak">Account</span> Account scoring and lifecycle stage assignment. Not contact-level action.</td>
+</tr>
+<tr class="highlight">
+  <td>Ongoing Management</td>
+  <td><span class="pill pill-strong">Yes</span> Continuous. Signal recalibration, performance tuning, quarterly reviews.</td>
+  <td><span class="pill pill-strong">Yes</span> Agents run 24/7. Reporting and governance agents monitor operations.</td>
+  <td><span class="pill pill-mod">Partial</span> Campaign management and optimization. Not intelligence layer management.</td>
+  <td><span class="pill pill-mod">Partial</span> Month-to-month campaign management. No long-term system ownership.</td>
+  <td><span class="pill pill-weak">No</span> Implementation-focused. System handoff to client team.</td>
+</tr>
+<tr>
+  <td>ICP Segments</td>
+  <td>Series B/C/D SaaS, Midmarket, Enterprise, SI/VAR, PE/VC. Wave model segmentation.</td>
+  <td>SaaS scale-ups. Broad mid-market positioning.</td>
+  <td>B2B SaaS, Series A+. Outbound-focused companies.</td>
+  <td>Pre-PMF and early-stage SaaS only.</td>
+  <td>B2B SaaS and FinTech. $5-50M ARR.</td>
+</tr>
+<tr class="highlight">
+  <td>Pricing</td>
+  <td>$10K-30K+/mo. Tiered subscription (Run, Fly, Blast Off, Orbit).</td>
+  <td>Custom. Implementation + ongoing retainer. Pricing not published.</td>
+  <td>$3K-8K/mo. Published, retainer-based, tiered by scope.</td>
+  <td>$1,250/mo flat rate. Month-to-month.</td>
+  <td>Fixed project fees (e.g., $25K/45 days for Revenue Lab). No retainer.</td>
+</tr>
+<tr>
+  <td>Custom IP</td>
+  <td><span class="pill pill-strong">7 proprietary builds</span> Multi-signal scoring, health engine, competitive perimeter, RFP ghost extractor, etc.</td>
+  <td><span class="pill pill-mod">Agent library</span> 100+ pre-built GTM agents across 8 categories. Configurable, not proprietary per client.</td>
+  <td><span class="pill pill-weak">Workflows</span> Clay workflows and proprietary outbound playbooks. Reusable across clients.</td>
+  <td><span class="pill pill-none">None</span> Standard outbound sequences.</td>
+  <td><span class="pill pill-mod">Frameworks</span> Pre-built GTM Intelligence System architecture. HubSpot-specific.</td>
+</tr>
+<tr class="highlight">
+  <td>2x2 Quadrant</td>
+  <td>Engine (upper right). Live signals + contact-level, action-ready output.</td>
+  <td>Engine (lower right). Live signals + account-level interpretation. Contact gap.</td>
+  <td>Feed (lower right). Live enrichment. No persistent intelligence layer.</td>
+  <td>Analyst (lower left). Human interpretation. Static lists. Low scale.</td>
+  <td>Analyst (mid left). High interpretation within HubSpot. Internal signals only.</td>
+</tr>
+</tbody>
+</table></div></div>
+
+<div class="sub-acc"><div class="sub-acc-head" onclick="toggleSubAcc(this)"><span class="sa-title">Company Profiles</span><svg class="sa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub-acc-body">
+
+<div class="profile-grid">
+
+  <div class="profile profile-redline">
+    <div class="profile-name">Redline Growth</div>
+    <div class="profile-hq">Managed Intelligence Partner | US | Wave 1: Series B/C, Midmarket SaaS</div>
+    <div class="profile-desc">The defining firm in the Managed Intelligence Partner category. Builds custom AI-powered intelligence engines on Clay through a collaborative discovery process that identifies ICP-specific signals before any system is built. Delivers contact-level, action-ready daily queues. Seven proprietary custom builds (multi-signal scoring, customer health engine, competitive perimeter, RFP ghost extractor) that no competitor has replicated. Managed subscription model with ongoing signal recalibration. The partner stays in the room.</div>
+    <div class="profile-strengths">Strengths: Custom signal architecture depth, contact-level output, domain expertise across SaaS and SI/VAR, proprietary Clay IP, managed service continuity, category-defining positioning.</div>
+  </div>
+
+  <div class="profile">
+    <div class="profile-name">Revenue Labs</div>
+    <div class="profile-hq">Intelligence Platform (hybrid) | UK | SaaS Scale-Ups</div>
+    <div class="profile-desc">Positions as a technology company building "GTM Intelligence Infrastructure" with 100+ AI agent classes across 8 categories (analysis, research, enrichment, scoring, orchestration, governance, reporting, learning). Deploys agents that run 24/7 on client data. Crawl-Walk-Run adoption methodology. Integrates with Salesforce, HubSpot, and standard GTM stacks.</div>
+    <div class="profile-strengths">Strengths: Broad agent library, always-on architecture, learning/memory layer across GTM, professional product-like positioning.</div>
+    <div class="profile-weaknesses">Gaps: Templated agent logic vs. custom signal calibration. Account-level output, not contact-level. UK base limits US enterprise credibility. No published case studies with named customers at scale.</div>
+  </div>
+
+  <div class="profile">
+    <div class="profile-name">ColdIQ</div>
+    <div class="profile-hq">GTM Agency | Global (Remote) | B2B SaaS, Series A+</div>
+    <div class="profile-desc">High-execution outbound GTM agency. One of four Elite Studio Clay Experts globally. Builds enrichment and targeting workflows on Clay with proprietary outbound tooling. Published pricing. Strong content presence (YouTube, LinkedIn). Claims $6M ARR with 300+ clients. GTM Flywheel model connecting content, ads, and outbound.</div>
+    <div class="profile-strengths">Strengths: Clay expertise, execution speed (campaigns live in weeks), transparent pricing, proven at volume, strong brand in the Clay ecosystem.</div>
+    <div class="profile-weaknesses">Gaps: Campaign-scoped, not intelligence-architecture-scoped. No persistent signal monitoring. Workflows are reusable across clients, not custom-built per ICP. Optimized for volume outbound, not strategic account intelligence.</div>
+  </div>
+
+  <div class="profile">
+    <div class="profile-name">SaaSHero</div>
+    <div class="profile-hq">GTM Agency | US | Pre-PMF and Early-Stage SaaS</div>
+    <div class="profile-desc">Flat-rate GTM execution at $1,250/month with no long-term contracts. Covers ICP definition, outbound sequencing, and performance reporting. Designed for founders testing their first outbound motion before product-market fit is established.</div>
+    <div class="profile-strengths">Strengths: Lowest-risk entry point for early companies. Month-to-month flexibility. Fast time to first campaign.</div>
+    <div class="profile-weaknesses">Gaps: No signal architecture. No custom builds. Template-driven. Not viable for companies past Series A. Does not compete with Redline Growth at the midmarket tier.</div>
+  </div>
+
+  <div class="profile">
+    <div class="profile-name">ARISE GTM</div>
+    <div class="profile-hq">RevOps Consultancy | UK | B2B SaaS and FinTech, $5-50M ARR</div>
+    <div class="profile-desc">GTM strategy consultancy that builds pre-built GTM Intelligence Systems on HubSpot. Strong diagnostic methodology (buyer journey mapping, lifecycle redesign, PQL framework development). Claims to pioneer the "GTM Intelligence System" category. Fixed-fee project model (e.g., $25K over 45 days for their Revenue Lab engagement).</div>
+    <div class="profile-strengths">Strengths: Deep diagnostic process, HubSpot-native expertise, strong thought leadership content, structured methodology.</div>
+    <div class="profile-weaknesses">Gaps: HubSpot-only. Implementation-focused with handoff to client, not managed service. Internal signals only (CRM + product data), not external market signals. Project-based, not ongoing intelligence management.</div>
+  </div>
+
+  <div class="profile">
+    <div class="profile-name">Rox (Agentic OS, for reference)</div>
+    <div class="profile-hq">Agentic Revenue OS (Intelligence Platform) | San Francisco | Enterprise Sales Teams</div>
+    <div class="profile-desc">Included for context as the highest-profile entrant in the adjacent "agentic revenue OS" category. AI-native platform deploying per-account AI agents across CRM, enrichment, intent, and engagement. Backed by Sequoia, General Catalyst, GV. Customers include MongoDB, Ramp, OpenAI, Confluent.</div>
+    <div class="profile-strengths">Strengths: Massive funding and investor backing. Fast enterprise adoption. Unified agent architecture. Strong founding team with GTM and AI expertise.</div>
+    <div class="profile-weaknesses">Gaps vs. Redline Growth: Generic signal architecture (same model for every customer). Account-level, not contact-level. No collaborative discovery process. No ICP-specific signal calibration. Product, not service, so unable to build bespoke intelligence for complex or niche markets.</div>
+  </div>
+
+</div>
+
+<!-- NOTE --></div></div>
+
+<div class="sub-acc"><div class="sub-acc-head" onclick="toggleSubAcc(this)"><span class="sa-title">Why Managed Intelligence Partner matters as a category</span><svg class="sa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div><div class="sub-acc-body"><div class="note">
+  <p><strong>Why Managed Intelligence Partner matters as a category:</strong> Every firm in this comparison gets lumped together as a "GTM agency" or "Clay partner" in casual conversation. That framing puts Redline Growth on the same shelf as $1,250/month outbound shops and campaign execution firms. The Managed Intelligence Partner category creates separation by defining a different set of evaluation criteria: custom signal architecture (not templated workflows), contact-level output (not account-level scores), collaborative discovery (not a questionnaire), and ongoing managed service (not a project handoff). When a CRO evaluates Redline Growth against ColdIQ, they should be comparing apples to architecture, not apples to apples. </p>
+</div></div></div>
+
+<script>function reportHeight(){var h=document.documentElement.scrollHeight;window.parent.postMessage({type:"iframeHeight",height:h,src:location.href},"*")}window.addEventListener("load",function(){reportHeight();setTimeout(reportHeight,200);setTimeout(reportHeight,800);setTimeout(reportHeight,2000)});new ResizeObserver(function(){reportHeight()}).observe(document.documentElement)</script>
+<script>
+function toggleSubAcc(el){
+  var acc = el.parentElement;
+  acc.classList.toggle('sa-open');
+}
+</script>
+</body>
+</html>

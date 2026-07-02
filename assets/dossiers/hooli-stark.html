@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stark Industries · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ho-bg:#F5F7FA;--ho-white:#FFFFFF;--ho-red:#DB2C2C;--ho-red-light:#FEF2F2;
+  --ho-slate:#1F2937;--ho-gray:#6B7280;--ho-light:#E5E7EB;
+  --ho-green:#10B981;--ho-amber:#F59E0B;
+  --ho-blue:#3B82F6;--ho-blue-light:#EFF6FF;
+  --ho-border:rgba(0,0,0,0.08);
+}
+body{font-family:'Inter',sans-serif;background:var(--ho-bg);color:var(--ho-slate);line-height:1.5;margin:0}
+.page{max-width:900px;margin:0 auto;padding:36px 32px 48px}
+
+/* Brand */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--ho-red)}
+.brand-name{font-size:17px;font-weight:700;color:var(--ho-red);letter-spacing:-0.3px}
+.brand-tag{font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-gray);margin-left:auto;letter-spacing:0.02em}
+
+/* Hero */
+.hero{background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;padding:28px 32px;margin-bottom:24px}
+.hero-eyebrow{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ho-red);margin-bottom:8px}
+.hero-title{font-size:26px;font-weight:700;color:var(--ho-slate);letter-spacing:-0.5px;line-height:1.2;margin-bottom:4px}
+.hero-subtitle{font-size:13px;color:var(--ho-gray);margin-bottom:16px}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.hero-tag{font-family:'Roboto Mono',monospace;font-size:10px;padding:4px 10px;border-radius:3px;background:var(--ho-red-light);color:var(--ho-red);border:1px solid rgba(219,44,44,0.15)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hero-stat{background:var(--ho-bg);border-radius:4px;padding:12px;text-align:center}
+.hero-stat-val{font-size:18px;font-weight:700;color:var(--ho-red)}
+.hero-stat-label{font-size:10px;color:var(--ho-gray);margin-top:2px}
+
+/* Section labels */
+.sec{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ho-gray);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--ho-border)}
+.sec.channel{color:var(--ho-blue);border-bottom-color:rgba(59,130,246,0.2)}
+
+/* Cards */
+.card{background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;padding:20px 24px;margin-bottom:16px}
+.card.channel{border-color:rgba(59,130,246,0.2);border-left:3px solid var(--ho-blue)}
+.card-title{font-size:15px;font-weight:600;color:var(--ho-slate);margin-bottom:8px}
+.card-text{font-size:13px;color:var(--ho-slate);line-height:1.6}
+
+/* Account context */
+.context-section{margin-bottom:24px}
+.context-text{font-size:13.5px;color:var(--ho-slate);line-height:1.6;padding:16px 20px;background:var(--ho-white);border-radius:6px;border:1px solid var(--ho-border);border-left:3px solid var(--ho-red)}
+
+/* Channel partner context */
+.channel-context{background:var(--ho-blue-light);border:1px solid rgba(59,130,246,0.15);border-radius:6px;padding:20px 24px;margin-bottom:24px;border-left:3px solid var(--ho-blue)}
+.channel-partner-name{font-size:16px;font-weight:700;color:var(--ho-slate);margin-bottom:2px}
+.channel-partner-type{font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-blue);margin-bottom:10px}
+.channel-text{font-size:13px;color:var(--ho-slate);line-height:1.6}
+
+/* Tables */
+.table-wrap{margin-bottom:24px}
+.ct{width:100%;border-collapse:collapse;background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;overflow:hidden}
+.ct th{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ho-gray);text-align:left;padding:8px 12px;background:var(--ho-bg)}
+.ct.channel th{background:var(--ho-blue-light)}
+.ct td{font-size:12px;padding:10px 12px;border-top:1px solid var(--ho-light);vertical-align:top;line-height:1.5}
+.ct td:first-child{font-weight:600;color:var(--ho-slate);white-space:nowrap}
+.ct td:nth-child(2){font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-red)}
+.ct.channel td:nth-child(2){color:var(--ho-blue)}
+
+/* Spotlights */
+.spotlights{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.spot{border-radius:6px;padding:20px;border:1px solid var(--ho-border)}
+.spot.direct{background:var(--ho-white);border-left:3px solid var(--ho-red)}
+.spot.partner{background:var(--ho-blue-light);border-left:3px solid var(--ho-blue)}
+.spot-label{font-family:'Roboto Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.spot.direct .spot-label{color:var(--ho-red)}
+.spot.partner .spot-label{color:var(--ho-blue)}
+.spot-name{font-size:15px;font-weight:700;color:var(--ho-slate);margin-bottom:2px}
+.spot-role{font-size:11px;color:var(--ho-gray);margin-bottom:8px}
+.spot-text{font-size:12px;color:var(--ho-slate);line-height:1.55}
+
+/* Playbook */
+.playbook{background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;padding:24px;margin-bottom:24px}
+.play-title{font-size:15px;font-weight:700;color:var(--ho-slate);margin-bottom:12px}
+.play-text{font-size:13px;color:var(--ho-slate);line-height:1.6;margin-bottom:16px}
+.play-sequence{display:flex;flex-direction:column;gap:8px}
+.play-step{display:flex;gap:12px;padding:10px 14px;background:var(--ho-bg);border-radius:4px;align-items:flex-start}
+.play-num{font-family:'Roboto Mono',monospace;font-size:10px;font-weight:600;color:var(--ho-red);min-width:20px;flex-shrink:0;margin-top:2px}
+.play-step.channel .play-num{color:var(--ho-blue)}
+.play-detail{font-size:12px;color:var(--ho-slate);line-height:1.5}
+
+/* Messages */
+.msg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.msg{border-radius:6px;padding:20px;font-size:12.5px;line-height:1.6}
+.msg.direct{background:var(--ho-white);border:1px solid var(--ho-border);border-top:3px solid var(--ho-red)}
+.msg.partner{background:var(--ho-blue-light);border:1px solid rgba(59,130,246,0.15);border-top:3px solid var(--ho-blue)}
+.msg-label{font-family:'Roboto Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.msg.direct .msg-label{color:var(--ho-red)}
+.msg.partner .msg-label{color:var(--ho-blue)}
+.msg-subject{font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--ho-light);color:var(--ho-slate);font-size:12px}
+.msg p{margin-bottom:8px;color:var(--ho-slate)}
+.msg p:last-child{margin-bottom:0}
+
+/* Footer */
+.method-footer{padding-top:16px;border-top:1px solid var(--ho-border);display:flex;gap:12px;align-items:flex-start}
+.method-icon{width:28px;height:28px;border-radius:50%;background:var(--ho-bg);border:1px solid var(--ho-border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.method-text{font-size:10px;color:var(--ho-gray);line-height:1.5}
+.method-text strong{color:var(--ho-slate)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div class="brand-name">Hooli</div>
+    <div class="brand-tag">Account Intelligence Dossier · Hybrid Motion</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">Enterprise Prospect · Hybrid Direct + Channel</div>
+    <div class="hero-title">Stark Industries</div>
+    <div class="hero-subtitle">Tech conglomerate post-defense pivot · AI infrastructure at strategic scale</div>
+    <div class="hero-tags">
+      <span class="hero-tag">AI Infrastructure</span>
+      <span class="hero-tag">Foundation Platform</span>
+      <span class="hero-tag">Hyperscaler Evaluation</span>
+      <span class="hero-tag">SI Partnership</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">3</div><div class="hero-stat-label">AI Platform roles posted (45 days)</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">Q1</div><div class="hero-stat-label">Earnings call: AI infra expansion</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">2</div><div class="hero-stat-label">Analyst reports naming Stark eval</div></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT CONTEXT -->
+  <div class="context-section">
+    <div class="sec">Why this account matters</div>
+    <div class="context-text">Stark Industries is in active evaluation for AI infrastructure at strategic scale. Pepper Potts announced AI infrastructure expansion on the Q1 earnings call. Three AI Platform leadership roles posted in 45 days, including a VP AI Platform with C-suite reporting line. Stark was named in two industry analyst reports as actively evaluating AI infrastructure vendors. The vendor selection window is open now and will close within the next two quarters.</div>
+  </div>
+
+  <!-- CHANNEL PARTNER CONTEXT -->
+  <div class="sec channel">Channel partner context</div>
+  <div class="channel-context">
+    <div class="channel-partner-name">Tyrell Corporation</div>
+    <div class="channel-partner-type">Enterprise AI Services SI · Implementation Partner</div>
+    <div class="channel-text">Tyrell has been building its enterprise AI services practice aggressively over the past 18 months and is positioning to be the implementation partner for the largest AI infrastructure deployments. Tyrell does not compete with foundation infrastructure providers like Hooli; they partner. The Stark opportunity is exactly the size and complexity that anchors a multi-year Tyrell engagement, which means Tyrell's practice leadership is highly motivated to influence which foundation provider Stark selects. Tyrell was named in one of the analyst reports as a likely implementation partner. Hooli's strongest play is being the foundation provider Tyrell wants to partner with on Stark.</div>
+  </div>
+
+  <!-- END CUSTOMER BUYING COMMITTEE -->
+  <div class="table-wrap">
+    <div class="sec">End customer buying committee</div>
+    <table class="ct">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Pepper Potts</td><td>CEO</td><td>Final approval. Strategic vendor relationship owner. Hands-on for deals of this scale. Will evaluate based on partnership maturity and security posture.</td></tr>
+        <tr><td>VP AI Platform</td><td>VP AI Platform (new hire)</td><td>Primary technical buyer. Under pressure to deliver AI infrastructure foundation within 12 months. Active vendor evaluation underway.</td></tr>
+        <tr><td>James Rhodes</td><td>President, Gov. Affairs</td><td>Security and compliance approval. Former Defense liaison. Brings federal-grade security requirements to the evaluation.</td></tr>
+        <tr><td>Happy Hogan</td><td>VP Security &amp; Ops</td><td>Operational integration owner. Practical, will scrutinize the deployment plan for disruption risk.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CHANNEL PARTNER BUYING COMMITTEE -->
+  <div class="table-wrap">
+    <div class="sec channel">Channel partner buying committee · Tyrell Corporation</div>
+    <table class="ct channel">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Eldon Tyrell</td><td>CEO / Practice Founder</td><td>Strategic relationship owner for the largest engagements. Will weigh in on foundation partnership decisions that anchor multi-year Tyrell revenue.</td></tr>
+        <tr><td>Rachael Tyrell</td><td>MD, Enterprise AI Practice</td><td>Owns the Stark account at Tyrell. Decides which foundation providers get recommended into implementation work. Primary channel contact.</td></tr>
+        <tr><td>Roy Batty</td><td>Practice Lead, Foundation AI</td><td>Technical evaluator. Recommends to Rachael which providers have the engineering depth to survive Stark's evaluation process.</td></tr>
+        <tr><td>Pris Stratton</td><td>Head of Strategic Partnerships</td><td>Approves partner relationships at the foundation level. Hooli has to clear her economics and support-model review.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DECISION-MAKER SPOTLIGHTS -->
+  <div class="sec">Decision-maker spotlights</div>
+  <div class="spotlights">
+    <div class="spot direct">
+      <div class="spot-label">Direct motion · End customer</div>
+      <div class="spot-name">VP AI Platform (newly hired)</div>
+      <div class="spot-role">Stark Industries</div>
+      <div class="spot-text">Under explicit pressure to deliver an AI infrastructure foundation within 12 months. Pepper's full backing and budget. Active vendor evaluation underway. Buys based on the ability to demonstrate at hyperscaler scale plus a clear partnership shape that survives a long enterprise procurement cycle.</div>
+    </div>
+    <div class="spot partner">
+      <div class="spot-label">Channel motion · Tyrell Corporation</div>
+      <div class="spot-name">Rachael Tyrell</div>
+      <div class="spot-role">MD, Enterprise AI Practice</div>
+      <div class="spot-text">Owns the Stark account at Tyrell. Influences which foundation providers get recommended. Building a portfolio of foundation partnerships that strengthens Tyrell's differentiation on the largest AI engagements. The motion is competitive: Tyrell will partner with whichever provider has the best joint sell economics on Stark.</div>
+    </div>
+  </div>
+
+  <!-- REP ENGAGEMENT PLAYBOOK -->
+  <div class="playbook">
+    <div class="play-title">Rep engagement playbook</div>
+    <div class="play-text">Hybrid motion where both direct and channel paths must be actively managed because the deal size justifies the coordination. Open both motions in parallel within a one-to-two week window. The direct and channel sides need to know about each other from the beginning. Coordinated parallel pursuit signals seriousness at this scale; uncoordinated parallel pursuit signals chaos.</div>
+    <div class="sec" style="margin-top:16px">Recommended sequence</div>
+    <div class="play-sequence">
+      <div class="play-step"><div class="play-num">01</div><div class="play-detail"><strong>Direct outreach to VP AI Platform first</strong> (role is new, relationship is greenfield). Lead with the partnership architecture conversation, not a capability deck.</div></div>
+      <div class="play-step channel"><div class="play-num">02</div><div class="play-detail"><strong>Channel outreach to Rachael Tyrell within 48 hours</strong> so Tyrell sees Hooli moving on Stark deliberately. Structure as a foundation partnership conversation, not a vendor pitch.</div></div>
+      <div class="play-step"><div class="play-num">03</div><div class="play-detail"><strong>Weekly internal sync</strong> between the direct AE and the channel partner manager throughout the evaluation cycle. Both sides report progress to the same internal Hooli team.</div></div>
+    </div>
+  </div>
+
+  <!-- OPENING MESSAGES -->
+  <div class="sec">Ready-to-send opening messages</div>
+  <div class="msg-grid">
+    <div class="msg direct">
+      <div class="msg-label">Direct · End customer</div>
+      <div class="msg-subject">Subject: AI infrastructure at Stark scale: the architecture conversation</div>
+      <p>[VP AI Platform name],</p>
+      <p>Saw the announcement of the VP AI Platform role and the Q1 earnings commentary on AI infrastructure scope. The 12-month timeline is aggressive at your scale.</p>
+      <p>Most enterprise AI infrastructure decisions at Stark's scale fail not at the platform selection but at the integration with the existing engineering culture. The vendors who win the long deals are the ones who walk in with a partnership shape, not a product pitch.</p>
+      <p>Hooli has worked with three other Fortune 100 R&amp;D organizations through this exact transition, in each case with an SI implementation partner running the deployment. We are also in conversation with Tyrell about how the foundation partnership fits their practice.</p>
+      <p>Worth a 30-minute conversation in the next two weeks?</p>
+    </div>
+    <div class="msg partner">
+      <div class="msg-label">Channel · Tyrell Corporation</div>
+      <div class="msg-subject">Subject: Tyrell's Stark engagement and the foundation partnership question</div>
+      <p>Rachael,</p>
+      <p>Saw Tyrell named in the analyst report on Stark's AI infrastructure evaluation. The combination of Tyrell's practice depth and Stark's timeline makes this a foundation partnership conversation worth having directly.</p>
+      <p>The honest pitch is that Hooli wants to be the foundation provider Tyrell partners with on Stark, and we are willing to structure the joint sell economics to make that the obvious choice.</p>
+      <p>The right next step is a 30-minute conversation with you, ideally with Roy on the technical side, about partnership shape before either of us takes formal positions to Stark.</p>
+      <p>Open to a call this week?</p>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> Assembled from publicly available signals (earnings calls, job postings, analyst reports, LinkedIn activity, trade press) combined with proprietary signal scoring. No private data was used. Signal freshness: all signals verified within the past 30 days. Channel partner context derived from trade press coverage and publicly available engagement information.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redline Growth · Solo and Small Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F1117; --nav:#1A1D24; --amber:#C87041; --blue:#5D7E8A; --green:#8A9B72;
+  --gold:#C9A44D; --crimson:#9B1C24; --vellum:#E8E4D8; --gray:#6E7388; --graphite:#464B55;
+  --linen:#B8A898; --amber90:#FAF1EC; --amber75:#F1DBCF; --surface:#FBF8F2;
+  --head:'Space Grotesk',sans-serif; --body:'DM Sans',sans-serif; --mono:'JetBrains Mono',monospace;
+  --r:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--ink);background:var(--vellum);line-height:1.6;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+.ey{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--amber)}
+h1,h2,h3{font-family:var(--head);color:var(--nav);line-height:1.15;letter-spacing:-.4px}
+p{color:var(--graphite)}
+strong{color:var(--ink);font-weight:600}
+.amber{color:var(--amber)}
+
+/* hero */
+.hero{padding:64px 0 40px;border-bottom:1px solid rgba(0,0,0,.08)}
+.hero h1{font-size:40px;font-weight:600;margin:14px 0 0;max-width:none}
+.hero .lede{font-size:18px;margin-top:18px;max-width:851px;color:var(--graphite)}
+.rule{height:5px;width:64px;background:var(--amber);border-radius:3px;margin-top:26px}
+
+section{padding:44px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+section h2{font-size:25px;font-weight:600}
+section .sub{font-size:13px;color:var(--gray);margin-top:4px;max-width:62ch}
+.lead{font-size:16.5px;margin-top:14px;max-width:64ch}
+.lead.wide{max-width:851px}
+
+/* signature bars */
+.sig{background:var(--surface);border:1px solid rgba(0,0,0,.07);border-radius:var(--r);padding:26px 26px 20px;margin-top:22px}
+.barrow{display:flex;align-items:center;gap:16px;margin:14px 0}
+.barlab{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--gray);width:96px;text-align:right;flex:none;text-transform:uppercase}
+.bar{flex:1;display:flex;height:34px;border-radius:4px;overflow:hidden}
+.seg{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden}
+.s-bill{background:var(--amber)} .s-grow{background:var(--blue)} .s-engage{background:var(--green)} .s-adm{background:var(--linen);color:var(--graphite)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--graphite)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.sig .cap{font-size:12.5px;color:var(--gray);margin-top:16px;max-width:none}
+.s-new{background:repeating-linear-gradient(135deg,var(--amber),var(--amber) 5px,#E0A06E 5px,#E0A06E 10px);border-left:2px dashed var(--surface)}
+.s-new-g{background:repeating-linear-gradient(135deg,var(--green),var(--green) 5px,#a8b58f 5px,#a8b58f 10px)}
+.annrow{display:flex;align-items:flex-start;gap:16px;margin:2px 0 6px}
+.annspacer{width:96px;flex:none}
+.anntrack{flex:1;position:relative;height:66px}
+.ann{position:absolute;top:0;transform:translateX(-50%);text-align:center}
+.ann .tick{display:block;width:1.5px;margin:0 auto;background:currentColor;opacity:.85}
+.ann .lab{display:block;font-family:var(--mono);font-size:10px;line-height:1.3;margin-top:3px;white-space:nowrap}
+.ann.amber{color:var(--amber)}
+.ann.green{color:var(--green)}
+
+/* may-include menu */
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.08);border-radius:var(--r);overflow:hidden;margin-top:22px}
+.mi{background:var(--surface);padding:20px 22px}
+.mi h3{font-size:16px;font-weight:600;margin-bottom:5px}
+.mi p{font-size:14px}
+.mi .t{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);display:block;margin-bottom:9px}
+
+/* motions */
+.motions{margin-top:20px}
+.mo{display:flex;gap:16px;padding:13px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.mo:last-child{border-bottom:none}
+.mo .k{font-family:var(--mono);font-size:11px;color:var(--blue);width:150px;flex:none;letter-spacing:.5px;padding-top:2px}
+.mo p{font-size:14.5px;margin:0}
+
+/* two paths */
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.path{border:1px solid rgba(0,0,0,.1);border-radius:var(--r);padding:24px;background:var(--surface)}
+.path.sub{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.path .t{font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+.path.sub .t{color:var(--amber)}
+.path h3{font-size:20px;font-weight:600;margin:6px 0 10px}
+.path p{font-size:14.5px}
+.path .who{font-family:var(--mono);font-size:11.5px;color:var(--graphite);margin-top:14px;padding-top:12px;border-top:1px solid rgba(0,0,0,.08)}
+.path .who b{color:var(--ink)}
+
+/* invest */
+.invest{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.iv{background:var(--surface);border:1px solid rgba(0,0,0,.08);border-radius:var(--r);padding:20px}
+.iv .t{font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)}
+.iv .n{font-family:var(--head);font-size:23px;font-weight:600;color:var(--nav);margin:8px 0 2px}
+.iv .d{font-size:12.5px;color:var(--gray)}
+.illus{font-family:var(--mono);font-size:11px;color:var(--gray);margin-top:14px}
+
+/* cta */
+.cta{padding:52px 0 60px;text-align:center;border-bottom:none}
+.cta h2{font-size:27px}
+.cta p{font-size:16px;margin:12px auto 0;max-width:90ch;text-wrap:balance}
+.contact{margin-top:24px;font-family:var(--mono);font-size:13px;color:var(--graphite)}
+.contact a{color:var(--amber);text-decoration:none}
+.contact .nm{color:var(--ink);font-weight:500}
+.foot{font-family:var(--mono);font-size:10.5px;color:var(--gray);text-align:center;padding:22px 0 40px;letter-spacing:.5px}
+
+@media(max-width:720px){
+  .hero h1{font-size:31px} .menu,.paths,.invest{grid-template-columns:1fr}
+  .mo{flex-direction:column;gap:2px} .mo .k{width:auto}
+  .barlab{width:72px}
+  .annspacer{width:72px} .ann .lab{width:104px;font-size:9px;white-space:normal}
+}
+.dlbtn{display:inline-block;margin-top:24px;font-family:var(--mono);font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#fff;background:var(--amber);border:1px solid var(--amber);padding:11px 18px;border-radius:var(--r);text-decoration:none;transition:background .2s}.dlbtn:hover{background:var(--nav);border-color:var(--nav)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="ey">Redline Growth · for solo and small teams</div>
+    <h1>Your network is your pipeline.<br>We help you get the most out of it.</h1>
+    <p class="lede">Followers, first-degree connections, and a newsletter list pile up while outreach stays manual and sporadic. Redline Growth turns that standing network into a scored, voice-matched outreach engine, so the best slice gets worked, in your voice, without reading like a bot.</p>
+    <div class="rule"></div><a class="dlbtn" href="Redline_Solo_Consultant_OnePager_Portrait.pdf" download>Download the one-pager (PDF)</a>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="ey">the shift</div>
+    <h2>Move the chase off your plate, focus on where your time is most valuable</h2>
+    <p class="lead wide">A typical solo or small practice bills 60 to 70 percent of its working days. The rest goes to finding work and running the back office. Engage Redline to detect and prioritize the accounts and contacts you should focus on, and convert more of your time to high-quality engagement and additional billable work.</p>
+
+    <div class="sig">
+      <div class="barrow">
+        <div class="barlab">Today</div>
+        <div class="bar">
+          <div class="seg s-bill" style="width:60%">Billable 60%</div>
+          <div class="seg s-grow" style="width:17%">Research 17%</div>
+          <div class="seg s-engage" style="width:8%">Engage</div>
+          <div class="seg s-adm" style="width:15%">Admin 15%</div>
+        </div>
+      </div>
+      <div class="barrow">
+        <div class="barlab">With Redline</div>
+        <div class="bar">
+          <div class="seg s-bill" style="width:60%">Billable 60%</div>
+          <div class="seg s-new" style="width:6%"></div>
+          <div class="seg s-grow" style="width:3%"></div>
+          <div class="seg s-new-g" style="width:8%"></div>
+          <div class="seg s-engage" style="width:8%">Engage</div>
+          <div class="seg s-adm" style="width:15%">Admin 15%</div>
+        </div>
+      </div>
+      <div class="annrow">
+        <div class="annspacer"></div>
+        <div class="anntrack">
+          <div class="ann amber" style="left:63%"><span class="tick" style="height:8px"></span><span class="lab">New billable capacity</span></div>
+          <div class="ann green" style="left:73%"><span class="tick" style="height:38px"></span><span class="lab">New growth engagement capacity</span></div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--amber)"></span>Billable client work</span>
+        <span><span class="dot" style="background:var(--blue)"></span>Research, targeting, outreach content</span>
+        <span><span class="dot" style="background:var(--green)"></span>Direct prospect engagement</span>
+        <span><span class="dot" style="background:var(--linen)"></span>Business admin</span>
+      </div>
+      <p class="cap">Illustrative example. The growth time you spend chasing work shifts to more time spent engaging prospects strategically. The engine and service carries the targeting and initial outreach content development. Time you reclaim can translate to more growth engagement or more billable client work. The result is potential for more growth, or an increase of 20% or more in your top line revenue potential from the same capacity.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="ey">the foundation</div>
+    <h2>One build, tailored to your business and approach to growth</h2>
+    <p class="sub">Foundational elements are tailored to each client, and may include:</p>
+    <div class="menu">
+      <div class="mi">
+        <span class="t">Scored network</span>
+        <h3>A signal-enriched prioritized map of who you should engage</h3>
+        <p>First-degree connections, followers, second-degree connections, and newsletter subscribers, consolidated, deduped, enriched, and scored against your ideal account and client profile. Your limited bandwidth focuses on the prioritized slice of your entire network. List can be refreshed quarterly.</p>
+      </div>
+      <div class="mi">
+        <span class="t">Voice engine</span>
+        <h3>Drafts that sound like you</h3>
+        <p>Trained on your site, posts, and writing, with a structured catalog behind it, so you have relevant content at the ready that reads like you wrote it.</p>
+      </div>
+      <div class="mi">
+        <span class="t">Sequences</span>
+        <h3>Outreach you would actually send</h3>
+        <p>Multi-touch sequences per audience, written in your voice, handed to you as drafts to review and send, not create from&nbsp;scratch.</p>
+      </div>
+      <div class="mi">
+        <span class="t">Channels ready</span>
+        <h3>Clean delivery, tools set to run</h3>
+        <p>Sending domain and deliverability set up so messages land, and your channels configured for reliable and sustained outreach.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="ey">putting it to work</div>
+    <h2>Develop and expand your network systematically</h2>
+    <p class="lead">The same engine drives every motion, including the warm, referral-led paths where solo practices win most of their business.</p>
+    <div class="motions">
+      <div class="mo"><div class="k">Warm list</div><p>Email to select newsletter members, the audience that already knows you.</p></div>
+      <div class="mo"><div class="k">First-degree</div><p>Direct notes to existing connections, timed and targeted off the score.</p></div>
+      <div class="mo"><div class="k">Followers</div><p>Passive followers turned into conversations, connect then a relevant note.</p></div>
+      <div class="mo"><div class="k">Second-degree</div><p>Warm introductions mapped from your network, the referral path made systematic.</p></div>
+      <div class="mo"><div class="k">Always-on growth</div><p>Steady audience building underneath it all, so the base keeps getting warmer.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="ey">two ways to work together</div>
+    <h2>Project, or managed subscription</h2>
+    <div class="paths">
+      <div class="path">
+        <div class="t">Project</div>
+        <h3>You run the outreach</h3>
+        <p>The foundation build, then a quarterly refresh that re-pulls your network, re-scores it, and freshens the sequences. You execute the outreach yourself and keep every reply.</p>
+        <div class="who"><b>Redline</b> keeps the engine current each quarter.<br><b>You</b> run the sends and engage the replies.</div>
+      </div>
+      <div class="path sub">
+        <div class="t">Subscription</div>
+        <h3>Keep your pipeline growth steady</h3>
+        <p>The same foundation, then ongoing support: we load and work the sequences across the motions, watch for responses, and hand you a brief the moment someone replies. You take the conversation from there. A performance share sits on a smaller base, so more of what you pay tracks what lands.</p>
+        <div class="who"><b>Redline</b> automates your natural outreach and networking behaviors.<br><b>You</b> approve the content and then field all replies.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="ey">what it runs</div>
+    <h2>Fees structured to support the solo and small team practice</h2>
+    <p class="sub">Tailored and scoped per engagement. Ranges below are a starting frame, not a quote.</p>
+    <div class="invest">
+      <div class="iv"><div class="t">Foundation, one-time</div><div class="n">$4,800 to $9,600</div><div class="d">Priced to what the build includes.</div></div>
+      <div class="iv"><div class="t">Project refresh</div><div class="n">$2,400 to $4,800 / qtr</div><div class="d">Re-pull, re-score, refreshed sequences.</div></div>
+      <div class="iv"><div class="t">Subscription</div><div class="n">from $1,500 / mo</div><div class="d">Plus a single-digit share of new revenue landed.</div></div>
+    </div>
+    <p class="illus">In the model, the steady subscription lands in the single digits as a percent of top line, and the reclaimed billable time alone more than covers the base. The performance share triggers only when a deal lands, which keeps the risk and cashflow manageable.</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="ey">next</div>
+    <h2>Want to see your numbers?</h2>
+    <p>Send your day rate and roughly how your time is split over a week or a month, and we will map the impact of Redline Growth to your time and revenue potential.</p>
+    <div class="contact">
+      <div class="nm">Patrick Dodson · Redline Growth</div>
+      <div><a href="mailto:patrick@redlinegrowth.com">patrick@redlinegrowth.com</a> · <a href="https://redlinegrowth.com">redlinegrowth.com</a></div>
+    </div>
+  </div>
+</section>
+
+<div class="foot">Redline Growth · figures illustrative, scoped per engagement, not a quote</div>
+
+</body>
+</html>

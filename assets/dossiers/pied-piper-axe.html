@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axe Capital · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --pp-green:#178A66;
+  --pp-green-light:#E8F5F0;
+  --pp-green-mid:rgba(23,138,102,0.12);
+  --pp-charcoal:#1F2937;
+  --pp-gray:#6B7280;
+  --pp-light-gray:#F3F4F6;
+  --pp-border:rgba(0,0,0,0.08);
+  --pp-white:#FFFFFF;
+}
+body{font-family:'Inter',sans-serif;background:var(--pp-white);color:var(--pp-charcoal);line-height:1.6;margin:0}
+a{color:var(--pp-green);text-decoration:none}
+
+/* Page container */
+.page{max-width:820px;margin:0 auto;padding:40px 32px 48px}
+
+/* Header / Brand */
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--pp-green)}
+.brand-mark{width:28px;height:28px;background:var(--pp-green);border-radius:6px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:14px}
+.brand-name{font-size:15px;font-weight:700;color:var(--pp-green);letter-spacing:-0.3px}
+.brand-tag{font-size:11px;color:var(--pp-gray);margin-left:auto}
+
+/* Hero */
+.hero{margin-bottom:32px}
+.hero-eyebrow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--pp-green);margin-bottom:8px}
+.hero-title{font-size:28px;font-weight:700;color:var(--pp-charcoal);letter-spacing:-0.5px;line-height:1.2;margin-bottom:6px}
+.hero-subtitle{font-size:14px;color:var(--pp-gray);margin-bottom:16px}
+.hero-snapshot{font-size:14px;color:var(--pp-charcoal);line-height:1.65;padding:16px 20px;background:var(--pp-green-light);border-radius:8px;border-left:3px solid var(--pp-green)}
+
+/* Section labels */
+.sec-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--pp-green);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--pp-border)}
+
+/* Why this account matters */
+.why-list{margin-bottom:32px}
+.why-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--pp-light-gray)}
+.why-item:last-child{border-bottom:none}
+.why-bullet{color:var(--pp-green);font-weight:700;font-size:14px;flex-shrink:0;margin-top:1px}
+.why-text{font-size:13.5px;color:var(--pp-charcoal);line-height:1.55}
+
+/* Firmographic grid */
+.firm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}
+.firm-card{background:var(--pp-light-gray);border-radius:8px;padding:14px 16px;text-align:center}
+.firm-val{font-size:16px;font-weight:700;color:var(--pp-charcoal);margin-bottom:2px}
+.firm-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--pp-gray)}
+
+/* Signal cards */
+.signal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
+.signal-card{border:1px solid var(--pp-border);border-radius:8px;padding:16px;position:relative}
+.signal-card.active{border-color:var(--pp-green);background:rgba(23,138,102,0.02)}
+.signal-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;padding:3px 8px;border-radius:4px;margin-bottom:8px}
+.signal-status.live{background:var(--pp-green-light);color:var(--pp-green)}
+.signal-status.monitoring{background:var(--pp-light-gray);color:var(--pp-gray)}
+.signal-title{font-size:13px;font-weight:600;color:var(--pp-charcoal);margin-bottom:4px}
+.signal-detail{font-size:12px;color:var(--pp-gray);line-height:1.5}
+
+/* Buying committee */
+.committee{margin-bottom:32px}
+.committee-table{width:100%;border-collapse:collapse}
+.committee-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--pp-gray);text-align:left;padding:8px 12px;border-bottom:2px solid var(--pp-green)}
+.committee-table td{font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--pp-light-gray);vertical-align:top}
+.committee-table td:first-child{font-weight:600;color:var(--pp-charcoal);white-space:nowrap}
+.committee-table td:nth-child(2){color:var(--pp-green);font-weight:500;font-size:11px}
+
+/* Decision-maker spotlight */
+.spotlight{background:var(--pp-green-light);border-radius:8px;padding:20px 24px;margin-bottom:32px;border-left:3px solid var(--pp-green)}
+.spotlight-name{font-size:16px;font-weight:700;color:var(--pp-charcoal);margin-bottom:2px}
+.spotlight-role{font-size:12px;color:var(--pp-green);font-weight:500;margin-bottom:10px}
+.spotlight-text{font-size:13px;color:var(--pp-charcoal);line-height:1.6}
+
+/* Synthesis */
+.synthesis{margin-bottom:32px}
+.synthesis-text{font-size:14px;color:var(--pp-charcoal);line-height:1.65;padding:16px 20px;background:var(--pp-light-gray);border-radius:8px}
+
+/* Opening message */
+.message{margin-bottom:32px}
+.msg-box{background:var(--pp-light-gray);border-radius:8px;padding:20px 24px;font-size:13px;color:var(--pp-charcoal);line-height:1.65}
+.msg-subject{font-weight:600;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--pp-border)}
+.msg-body p{margin-bottom:10px}
+.msg-body p:last-child{margin-bottom:0}
+
+/* Method footer */
+.method-footer{padding-top:20px;border-top:1px solid var(--pp-border);display:flex;gap:16px;align-items:flex-start}
+.method-icon{width:32px;height:32px;border-radius:50%;background:var(--pp-green-light);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.method-text{font-size:11px;color:var(--pp-gray);line-height:1.55}
+.method-text strong{color:var(--pp-charcoal)}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Brand header -->
+  <div class="brand">
+    <div class="brand-mark">P</div>
+    <div class="brand-name">Pied Piper</div>
+    <div class="brand-tag">Account Intelligence Dossier</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">Prospect Dossier</div>
+    <div class="hero-title">Axe Capital</div>
+    <div class="hero-subtitle">Multi-strategy hedge fund · New York, NY</div>
+    <div class="hero-snapshot">Axe Capital runs quantitative strategies that depend on alternative data infrastructure at scale. The quant team has grown 40% in six months, cloud spend is on a trajectory the CFO is questioning, and a senior VP role targeting compression and throughput was posted three weeks ago. The window for a vendor that can demonstrate measurable infrastructure cost reduction is open now and closes when the architecture locks in by end of Q2.</div>
+  </div>
+
+  <!-- Why this account matters -->
+  <div class="why-list">
+    <div class="sec-label">Why this account matters</div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">VP Alternative Data Infrastructure role posted with explicit emphasis on throughput and compression, signaling active vendor evaluation.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Taylor Mason's quant team headcount grew 40% over six months per LinkedIn signals. Infrastructure is scaling faster than the architecture supporting it.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Axe Capital sponsored a major alternative data conference in March, signaling an investment thesis pivot toward data-driven alpha that requires compression at the infrastructure layer.</span></div>
+  </div>
+
+  <!-- Firmographic snapshot -->
+  <div class="sec-label">Firmographic snapshot</div>
+  <div class="firm-grid">
+    <div class="firm-card"><div class="firm-val">$25B+</div><div class="firm-label">AUM (est.)</div></div>
+    <div class="firm-card"><div class="firm-val">~800</div><div class="firm-label">Employees</div></div>
+    <div class="firm-card"><div class="firm-val">Financial Svcs</div><div class="firm-label">Industry</div></div>
+    <div class="firm-card"><div class="firm-val">Multi-Strategy</div><div class="firm-label">Fund Type</div></div>
+  </div>
+
+  <!-- Signal activity -->
+  <div class="sec-label">Signal activity</div>
+  <div class="signal-grid">
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Live signal</div>
+      <div class="signal-title">Leadership hiring: VP Alt Data Infrastructure</div>
+      <div class="signal-detail">Posted 3 weeks ago. Role spec emphasizes throughput and compression. Indicates active architecture evaluation.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Live signal</div>
+      <div class="signal-title">Quant team expansion: +40% in 6 months</div>
+      <div class="signal-detail">Taylor Mason's team hiring aggressively. Infrastructure demand outpacing current architecture capacity.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Live signal</div>
+      <div class="signal-title">Conference sponsorship: Alt Data Conference</div>
+      <div class="signal-detail">March sponsorship signals thesis pivot toward data-driven alpha. Budget allocation indicates conviction.</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-status monitoring">Monitoring</div>
+      <div class="signal-title">Cloud spend trajectory</div>
+      <div class="signal-detail">CFO-level scrutiny on infrastructure costs likely given the expansion pace. No direct public signal yet.</div>
+    </div>
+  </div>
+
+  <!-- Buying committee -->
+  <div class="committee">
+    <div class="sec-label">Buying committee</div>
+    <table class="committee-table">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Taylor Mason</td><td>CIO</td><td>Primary buyer. Runs the quant infrastructure and the alpha generation strategy. Buys based on benchmarks, not relationships.</td></tr>
+        <tr><td>Mike "Wags" Wagner</td><td>COO</td><td>Operational approval. Vendor relationship oversight and budget sign-off. Will defer to Taylor on technical merit.</td></tr>
+        <tr><td>Bobby Axelrod</td><td>CEO / Founder</td><td>Final approval for major infrastructure decisions. Will not be in early evaluation but will weigh in on anything that touches the alpha thesis.</td></tr>
+        <tr><td>Mafee</td><td>Senior Quant Trader</td><td>Power user and technical evaluator. If Mafee likes the benchmarks, Taylor moves forward. If Mafee raises concerns, the deal stalls.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Decision-maker spotlight -->
+  <div class="spotlight">
+    <div class="spotlight-name">Taylor Mason</div>
+    <div class="spotlight-role">CIO, Axe Capital</div>
+    <div class="spotlight-text">Highly technical, runs the quant strategies that increasingly depend on alternative data infrastructure, and visibly frustrated with the current cloud spend trajectory based on conference panel commentary. Buys based on benchmarks, not relationships. The entry conversation should lead with compression performance data against the workload profile Taylor's team actually runs.</div>
+  </div>
+
+  <!-- Synthesis -->
+  <div class="synthesis">
+    <div class="sec-label">Why Axe Capital should care about Pied Piper</div>
+    <div class="synthesis-text">Axe Capital is in the middle of a documented infrastructure ramp tied to the quant alpha thesis. The hiring pattern, the conference sponsorship, and the new VP role all point to a buying window that opens now and closes when the chosen architecture locks in by end of Q2. Pied Piper's compression layer sits underneath the existing cloud stack, reducing egress and storage costs without requiring application-level changes. For a fund running the data volumes Axe's quant team processes, the cost reduction is material and the benchmarks are verifiable.</div>
+  </div>
+
+  <!-- Opening message -->
+  <div class="message">
+    <div class="sec-label">Ready-to-send opening message</div>
+    <div class="msg-box">
+      <div class="msg-subject">Subject: Compression benchmarks for the alt data pipeline</div>
+      <div class="msg-body">
+        <p>Taylor,</p>
+        <p>The VP Alternative Data Infrastructure listing emphasized throughput and compression specifically. Worth a direct conversation.</p>
+        <p>We have benchmarked Pied Piper's compression layer against the throughput profiles typical for multi-strategy alt data ingestion (tick data, satellite, transaction streams). The compression ratios are public and we can run them against Axe Capital's likely workload shape if you share even rough volumes.</p>
+        <p>If the benchmarks pass your bar, the next conversation is technical with Mafee or whoever you have evaluating. If they don't, no further outreach.</p>
+        <p>Open to a 15-minute call this week or next?</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Method footer -->
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> This dossier was assembled from publicly available signals (job postings, LinkedIn activity, conference participation, earnings commentary) combined with proprietary signal scoring and enrichment. No private data was used. Signal freshness: all signals verified within the past 30 days.</div>
+  </div>
+
+</div>
+
+</body>
+</html>

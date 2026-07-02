@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Massive Dynamic · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ho-bg:#F5F7FA;--ho-white:#FFFFFF;--ho-red:#DB2C2C;--ho-red-light:#FEF2F2;--ho-slate:#1F2937;--ho-gray:#6B7280;--ho-light:#E5E7EB;--ho-blue:#3B82F6;--ho-blue-light:#EFF6FF;--ho-border:rgba(0,0,0,0.08)}
+body{font-family:'Inter',sans-serif;background:var(--ho-bg);color:var(--ho-slate);line-height:1.5;margin:0}
+.page{max-width:900px;margin:0 auto;padding:36px 32px 48px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--ho-red)}
+.brand-name{font-size:17px;font-weight:700;color:var(--ho-red)}
+.brand-tag{font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-gray);margin-left:auto}
+.hero{background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;padding:28px 32px;margin-bottom:24px}
+.hero-eyebrow{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ho-red);margin-bottom:8px}
+.hero-title{font-size:26px;font-weight:700;color:var(--ho-slate);letter-spacing:-0.5px;line-height:1.2;margin-bottom:4px}
+.hero-subtitle{font-size:13px;color:var(--ho-gray);margin-bottom:16px}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.hero-tag{font-family:'Roboto Mono',monospace;font-size:10px;padding:4px 10px;border-radius:3px;background:var(--ho-red-light);color:var(--ho-red);border:1px solid rgba(219,44,44,0.15)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hero-stat{background:var(--ho-bg);border-radius:4px;padding:12px;text-align:center}
+.hero-stat-val{font-size:18px;font-weight:700;color:var(--ho-red)}
+.hero-stat-label{font-size:10px;color:var(--ho-gray);margin-top:2px}
+.sec{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--ho-gray);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--ho-border)}
+.sec.channel{color:var(--ho-blue);border-bottom-color:rgba(59,130,246,0.2)}
+.context-text{font-size:13.5px;color:var(--ho-slate);line-height:1.6;padding:16px 20px;background:var(--ho-white);border-radius:6px;border:1px solid var(--ho-border);border-left:3px solid var(--ho-red);margin-bottom:24px}
+.channel-context{background:var(--ho-blue-light);border:1px solid rgba(59,130,246,0.15);border-radius:6px;padding:20px 24px;margin-bottom:24px;border-left:3px solid var(--ho-blue)}
+.channel-partner-name{font-size:16px;font-weight:700;color:var(--ho-slate);margin-bottom:2px}
+.channel-partner-type{font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-blue);margin-bottom:10px}
+.channel-text{font-size:13px;color:var(--ho-slate);line-height:1.6}
+.table-wrap{margin-bottom:24px}
+.ct{width:100%;border-collapse:collapse;background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;overflow:hidden}
+.ct th{font-family:'Roboto Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ho-gray);text-align:left;padding:8px 12px;background:var(--ho-bg)}
+.ct.channel th{background:var(--ho-blue-light)}
+.ct td{font-size:12px;padding:10px 12px;border-top:1px solid var(--ho-light);vertical-align:top;line-height:1.5}
+.ct td:first-child{font-weight:600;color:var(--ho-slate);white-space:nowrap}
+.ct td:nth-child(2){font-family:'Roboto Mono',monospace;font-size:10px;color:var(--ho-red)}
+.ct.channel td:nth-child(2){color:var(--ho-blue)}
+.spotlights{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.spot{border-radius:6px;padding:20px;border:1px solid var(--ho-border)}
+.spot.direct{background:var(--ho-white);border-left:3px solid var(--ho-red)}
+.spot.partner{background:var(--ho-blue-light);border-left:3px solid var(--ho-blue)}
+.spot-label{font-family:'Roboto Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.spot.direct .spot-label{color:var(--ho-red)}
+.spot.partner .spot-label{color:var(--ho-blue)}
+.spot-name{font-size:15px;font-weight:700;color:var(--ho-slate);margin-bottom:2px}
+.spot-role{font-size:11px;color:var(--ho-gray);margin-bottom:8px}
+.spot-text{font-size:12px;color:var(--ho-slate);line-height:1.55}
+.playbook{background:var(--ho-white);border:1px solid var(--ho-border);border-radius:6px;padding:24px;margin-bottom:24px}
+.play-title{font-size:15px;font-weight:700;color:var(--ho-slate);margin-bottom:12px}
+.play-text{font-size:13px;color:var(--ho-slate);line-height:1.6;margin-bottom:16px}
+.play-sequence{display:flex;flex-direction:column;gap:8px}
+.play-step{display:flex;gap:12px;padding:10px 14px;background:var(--ho-bg);border-radius:4px;align-items:flex-start}
+.play-num{font-family:'Roboto Mono',monospace;font-size:10px;font-weight:600;min-width:20px;flex-shrink:0;margin-top:2px}
+.play-step .play-num{color:var(--ho-blue)}
+.play-step.warn .play-num{color:var(--ho-red)}
+.play-detail{font-size:12px;color:var(--ho-slate);line-height:1.5}
+.msg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.msg{border-radius:6px;padding:20px;font-size:12.5px;line-height:1.6}
+.msg.direct{background:var(--ho-white);border:1px solid var(--ho-border);border-top:3px solid var(--ho-red)}
+.msg.partner{background:var(--ho-blue-light);border:1px solid rgba(59,130,246,0.15);border-top:3px solid var(--ho-blue)}
+.msg-label{font-family:'Roboto Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.msg.direct .msg-label{color:var(--ho-red)}
+.msg.partner .msg-label{color:var(--ho-blue)}
+.msg-subject{font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--ho-light);color:var(--ho-slate);font-size:12px}
+.msg p{margin-bottom:8px;color:var(--ho-slate)}
+.msg p:last-child{margin-bottom:0}
+.method-footer{padding-top:16px;border-top:1px solid var(--ho-border);display:flex;gap:12px;align-items:flex-start}
+.method-icon{width:28px;height:28px;border-radius:50%;background:var(--ho-bg);border:1px solid var(--ho-border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.method-text{font-size:10px;color:var(--ho-gray);line-height:1.5}
+.method-text strong{color:var(--ho-slate)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div class="brand-name">Hooli</div>
+    <div class="brand-tag">Account Intelligence Dossier · Channel-First Motion</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Enterprise Prospect · Channel-First Required</div>
+    <div class="hero-title">Massive Dynamic</div>
+    <div class="hero-subtitle">Mega-conglomerate · Advanced research, genetics, defense, materials science</div>
+    <div class="hero-tags">
+      <span class="hero-tag">Research Productization</span>
+      <span class="hero-tag">Secure Compute</span>
+      <span class="hero-tag">Federal-Adjacent</span>
+      <span class="hero-tag">Channel-Only Sequence</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">1st</div><div class="hero-stat-label">Public interview in 18 months (Nina)</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">60d</div><div class="hero-stat-label">Cloud/MLOps/Compute hiring surge</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">2</div><div class="hero-stat-label">Trade pubs naming Globex as lead SI</div></div>
+    </div>
+  </div>
+
+  <div class="sec">Why this account matters</div>
+  <div class="context-text">Massive Dynamic is in the middle of a documented commercial pivot. Nina Sharp gave a rare public interview discussing research operationalization at scale. Several productized research initiatives signal a shift beyond pure research. Aggressive hiring across cloud architecture, MLOps, and secure compute in the past 60 days. The vendor selection phase for productization infrastructure is active now.</div>
+
+  <div class="sec channel">Channel partner context · Required path</div>
+  <div class="channel-context">
+    <div class="channel-partner-name">Globex Corporation</div>
+    <div class="channel-partner-type">Federal Cloud &amp; Secure Compute SI · Incumbent Partner</div>
+    <div class="channel-text">Globex has held the Massive Dynamic federal cloud and secure compute relationship for years. Hank Scorpio's federal practice is the team Nina Sharp trusts on infrastructure questions involving classified or sensitive research environments. Globex does not build foundation cloud infrastructure; they implement and operate it. The productization initiative requires foundation capability Globex partners on. Direct outreach to Massive Dynamic without channel air cover will likely be ignored or rejected on security grounds. This is the rare case where channel timing absolutely controls the deal trajectory.</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="sec">End customer buying committee</div>
+    <table class="ct">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Nina Sharp</td><td>COO</td><td>Primary buyer. Operationally absolute authority. Runs all vendor relationships personally. Decisions move quickly once convinced. Filtered through Globex by default.</td></tr>
+        <tr><td>VP Productization</td><td>VP Productization (new)</td><td>Technical buyer. Reports to Nina. The researcher-turned-commercial role that will specify the infrastructure requirements.</td></tr>
+        <tr><td>CSO</td><td>Chief Security Officer</td><td>Non-negotiable approval gate. Federal connections mean security posture is the first filter, not the last.</td></tr>
+        <tr><td>VP Research Ops</td><td>VP Research Ops</td><td>Power user. The researcher-side voice on whatever infrastructure gets selected. Will stress-test usability.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div class="sec channel">Channel partner buying committee · Globex Corporation</div>
+    <table class="ct channel">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Hank Scorpio</td><td>EVP Federal Practice</td><td>Owns the Massive Dynamic relationship. Personal trust with Nina spanning years. His decision on which foundation provider Globex partners with effectively decides the engagement.</td></tr>
+        <tr><td>Brockman Stone</td><td>Practice Lead, Secure Cloud</td><td>Technical evaluator. Recommends to Hank which providers have the security posture and scale to survive Massive Dynamic's requirements.</td></tr>
+        <tr><td>Cypress Moss</td><td>Senior Engagement Mgr</td><td>Day-to-day Massive Dynamic delivery lead. Owns coordination between Globex and the foundation provider during deployment.</td></tr>
+        <tr><td>Jenny Beckwith</td><td>Head of Strategic Partnerships</td><td>Approves foundation provider partnerships. Hooli has to clear her economics and federal-compliance review.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">Decision-maker spotlights</div>
+  <div class="spotlights">
+    <div class="spot direct">
+      <div class="spot-label">End customer</div>
+      <div class="spot-name">Nina Sharp</div>
+      <div class="spot-role">COO, Massive Dynamic</div>
+      <div class="spot-text">Operationally absolute authority. Runs all vendor relationships personally. Decisions move quickly once convinced. Buys based on credibility, references from comparable research organizations, and security posture above all. The relationship is filtered through Globex by default; direct outreach without channel air cover will be ignored.</div>
+    </div>
+    <div class="spot partner">
+      <div class="spot-label">Channel · Globex Corporation</div>
+      <div class="spot-name">Hank Scorpio</div>
+      <div class="spot-role">EVP Federal Practice</div>
+      <div class="spot-text">Personal trust relationship with Nina spanning years. The channel ask is structured as a strategic foundation partnership because Hank's decision on which provider Globex partners with on the productization initiative effectively decides the engagement.</div>
+    </div>
+  </div>
+
+  <div class="playbook">
+    <div class="play-title">Rep engagement playbook</div>
+    <div class="play-text">Channel-only sequence is required. Direct outreach to Nina or her team without prior Globex coordination will be perceived as disrespectful to the existing relationship and will close the door for both motions. The direct email below is included for completeness but should not be sent until Globex has explicitly authorized direct outreach.</div>
+    <div class="sec" style="margin-top:16px">Required sequence</div>
+    <div class="play-sequence">
+      <div class="play-step"><div class="play-num">01</div><div class="play-detail"><strong>Open with Hank Scorpio first.</strong> Establish strategic foundation partnership intent. Frame as a conversation about how Hooli fits Globex's productization work for Massive Dynamic.</div></div>
+      <div class="play-step"><div class="play-num">02</div><div class="play-detail"><strong>Globex co-introduces Hooli into Nina's evaluation.</strong> This is the only path into Massive Dynamic that survives the security and trust filter.</div></div>
+      <div class="play-step warn"><div class="play-num">&#9888;</div><div class="play-detail"><strong>Do not send the direct email to Nina</strong> until Globex has explicitly authorized direct outreach as part of the joint sell motion.</div></div>
+    </div>
+  </div>
+
+  <div class="sec">Ready-to-send opening messages</div>
+  <div class="msg-grid">
+    <div class="msg direct">
+      <div class="msg-label">Direct · Hold until authorized</div>
+      <div class="msg-subject">Subject: The productization pivot at Massive Dynamic scale</div>
+      <p>Nina,</p>
+      <p>The interview last month on research operationalization landed with anyone tracking the research-to-commercial pivot at scale. The hiring pattern since suggests it is not just commentary.</p>
+      <p>The infrastructure question that determines whether productization succeeds is the path from secure research environment to commercial production without breaking the security posture or the IP boundary.</p>
+      <p>Hooli has worked with two research organizations of comparable scale through exactly this transition, in both cases through Globex as the implementation partner.</p>
+      <p>Worth a 30-minute conversation when your calendar permits?</p>
+    </div>
+    <div class="msg partner">
+      <div class="msg-label">Channel · Send first</div>
+      <div class="msg-subject">Subject: The Massive Dynamic productization initiative and the foundation partnership</div>
+      <p>Hank,</p>
+      <p>The productization pivot Nina referenced in the interview, plus the secure compute and MLOps hiring, points to an infrastructure decision in the next two quarters. The trade press names Globex as the likely lead.</p>
+      <p>Hooli wants to be the foundation provider Globex partners with on the productization initiative. We are prepared to structure the partnership economics for the federal-adjacent posture this engagement requires.</p>
+      <p>The right next step is a strategic conversation with you, ideally with Brockman on the technical side, about partnership shape before any direct Massive Dynamic engagement. We will not approach Nina without your go-ahead.</p>
+      <p>Open to a 30-minute call this week or next?</p>
+    </div>
+  </div>
+
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> Assembled from publicly available signals (executive interviews, job postings, trade press, LinkedIn activity) combined with proprietary signal scoring. No private data was used. Signal freshness: all signals verified within the past 30 days.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pearson Specter Litt · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--lu-navy:#1A2E3F;--lu-slate:#5D6F7C;--lu-ice:#E8F0F4;--lu-burgundy:#7A1F2B;--lu-white:#FFFFFF;--lu-light:#F7F9FA;--lu-border:rgba(26,46,63,0.1)}
+body{font-family:'Inter',sans-serif;background:var(--lu-white);color:var(--lu-navy);line-height:1.6;margin:0}
+.page{max-width:820px;margin:0 auto;padding:40px 32px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:32px;padding-bottom:20px;border-bottom:2px solid var(--lu-navy)}
+.brand-name{font-size:16px;font-weight:700;color:var(--lu-navy);letter-spacing:0.06em;text-transform:uppercase}
+.brand-tag{font-size:11px;color:var(--lu-slate);margin-left:auto;letter-spacing:0.04em}
+.hero{margin-bottom:32px}
+.hero-eyebrow{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--lu-slate);margin-bottom:8px}
+.hero-title{font-size:28px;font-weight:700;color:var(--lu-navy);letter-spacing:-0.5px;line-height:1.2;margin-bottom:6px}
+.hero-subtitle{font-size:14px;color:var(--lu-slate);margin-bottom:16px}
+.hero-snapshot{font-size:14px;color:var(--lu-navy);line-height:1.65;padding:16px 20px;background:var(--lu-ice);border-radius:4px;border-left:3px solid var(--lu-navy)}
+.sec-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.12em;color:var(--lu-slate);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--lu-border)}
+.why-list{margin-bottom:32px}
+.why-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--lu-ice)}
+.why-item:last-child{border-bottom:none}
+.why-bullet{color:var(--lu-navy);font-weight:700;font-size:14px;flex-shrink:0;margin-top:1px}
+.why-text{font-size:13.5px;color:var(--lu-navy);line-height:1.55}
+.firm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:32px}
+.firm-card{background:var(--lu-ice);border-radius:4px;padding:14px 16px;text-align:center}
+.firm-val{font-size:16px;font-weight:700;color:var(--lu-navy);margin-bottom:2px}
+.firm-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;color:var(--lu-slate)}
+.signal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:32px}
+.signal-card{border:1px solid var(--lu-border);border-radius:4px;padding:16px}
+.signal-card.active{border-color:var(--lu-navy);background:rgba(26,46,63,0.02)}
+.signal-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;padding:3px 8px;border-radius:3px;margin-bottom:8px}
+.signal-status.live{background:var(--lu-ice);color:var(--lu-navy)}
+.signal-status.monitoring{background:var(--lu-light);color:var(--lu-slate)}
+.signal-title{font-size:13px;font-weight:600;color:var(--lu-navy);margin-bottom:4px}
+.signal-detail{font-size:12px;color:var(--lu-slate);line-height:1.5}
+.committee{margin-bottom:32px}
+.committee-table{width:100%;border-collapse:collapse}
+.committee-table th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--lu-slate);text-align:left;padding:8px 12px;border-bottom:2px solid var(--lu-navy)}
+.committee-table td{font-size:12.5px;padding:10px 12px;border-bottom:1px solid var(--lu-ice);vertical-align:top}
+.committee-table td:first-child{font-weight:600;color:var(--lu-navy);white-space:nowrap}
+.committee-table td:nth-child(2){color:var(--lu-navy);font-weight:500;font-size:11px}
+.spotlight{background:var(--lu-ice);border-radius:4px;padding:20px 24px;margin-bottom:32px;border-left:3px solid var(--lu-navy)}
+.spotlight-name{font-size:16px;font-weight:700;color:var(--lu-navy);margin-bottom:2px}
+.spotlight-role{font-size:12px;color:var(--lu-slate);font-weight:500;margin-bottom:10px}
+.spotlight-text{font-size:13px;color:var(--lu-navy);line-height:1.6}
+.synthesis{margin-bottom:32px}
+.synthesis-text{font-size:14px;color:var(--lu-navy);line-height:1.65;padding:16px 20px;background:var(--lu-light);border-radius:4px}
+.message{margin-bottom:32px}
+.msg-box{background:var(--lu-light);border-radius:4px;padding:20px 24px;font-size:13px;color:var(--lu-navy);line-height:1.65}
+.msg-subject{font-weight:600;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--lu-border)}
+.msg-body p{margin-bottom:10px}
+.msg-body p:last-child{margin-bottom:0}
+.method-footer{padding-top:20px;border-top:1px solid var(--lu-border);display:flex;gap:16px;align-items:flex-start}
+.method-icon{width:32px;height:32px;border-radius:50%;background:var(--lu-ice);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.method-text{font-size:11px;color:var(--lu-slate);line-height:1.55}
+.method-text strong{color:var(--lu-navy)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div class="brand-name">Lumon Industries</div>
+    <div class="brand-tag">Account Intelligence Dossier</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Prospect Dossier</div>
+    <div class="hero-title">Pearson Specter Litt</div>
+    <div class="hero-subtitle">Corporate law firm · New York, NY</div>
+    <div class="hero-snapshot">PSL is absorbing three lateral partner hires simultaneously, each bringing client relationships from competing firms. The current matter management and ethics screen tooling is creating friction visible enough that a junior associate publicly complained. Donna Paulsen attended a legal tech summit and posted on LinkedIn about matter management beyond the document management system. The lateral integration window where systems decisions are made is open now.</div>
+  </div>
+
+  <div class="why-list">
+    <div class="sec-label">Why This Account Warrants Attention</div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Three lateral partner hires in 60 days, each from competing firms, creating significant data segregation and conflicts complexity that current systems cannot handle.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">A mid-sized M&amp;A deal brought in an ethics screen requirement that current systems handled poorly per public commentary from a junior associate.</span></div>
+    <div class="why-item"><span class="why-bullet">&#9679;</span><span class="why-text">Donna Paulsen attended a legal tech summit and posted on LinkedIn about matter management beyond the document management system.</span></div>
+  </div>
+
+  <div class="sec-label">Firmographic Overview</div>
+  <div class="firm-grid">
+    <div class="firm-card"><div class="firm-val">$250M+</div><div class="firm-label">Revenue (est.)</div></div>
+    <div class="firm-card"><div class="firm-val">~600</div><div class="firm-label">Attorneys</div></div>
+    <div class="firm-card"><div class="firm-val">Legal</div><div class="firm-label">Industry</div></div>
+    <div class="firm-card"><div class="firm-val">M&amp;A / Securities</div><div class="firm-label">Specialization</div></div>
+  </div>
+
+  <div class="sec-label">Signal Activity</div>
+  <div class="signal-grid">
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Lateral partner absorption: 3 hires in 60 days</div>
+      <div class="signal-detail">Each lateral brings client relationships from competing firms. Ethics screen and conflict check volume has spiked beyond current tooling capacity.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Ethics screen failure: public commentary</div>
+      <div class="signal-detail">Junior associate publicly flagged an ethics screening gap on a recent M&amp;A deal. Visible enough to create internal urgency.</div>
+    </div>
+    <div class="signal-card active">
+      <div class="signal-status live">&#9679; Active</div>
+      <div class="signal-title">Legal tech summit attendance</div>
+      <div class="signal-detail">Donna Paulsen attended and posted about matter management capabilities beyond traditional DMS. Active research phase.</div>
+    </div>
+    <div class="signal-card">
+      <div class="signal-status monitoring">Monitoring</div>
+      <div class="signal-title">Regulatory exposure</div>
+      <div class="signal-detail">M&amp;A and securities specialization creates ongoing exposure to conflict-of-interest scrutiny. No specific regulatory event confirmed.</div>
+    </div>
+  </div>
+
+  <div class="committee">
+    <div class="sec-label">Buying Committee</div>
+    <table class="committee-table">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Donna Paulsen</td><td>COO</td><td>Primary buyer. Owns operations and technology. Has Jessica's full delegation on technology decisions. Vetting process is rigorous.</td></tr>
+        <tr><td>Jessica Pearson</td><td>Managing Partner</td><td>Final approval. Will not be in technical evaluation but signs off on anything Donna recommends.</td></tr>
+        <tr><td>Louis Litt</td><td>Senior Partner, Litigation</td><td>Power user. Will be the loudest voice if anything goes wrong with matter management or ethics screens.</td></tr>
+        <tr><td>Harvey Specter</td><td>Senior Partner, M&amp;A</td><td>Influencer. Needs M&amp;A workflows to be flawless. If Harvey is frustrated by a tool, it gets replaced.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="spotlight">
+    <div class="spotlight-name">Donna Paulsen</div>
+    <div class="spotlight-role">COO, Pearson Specter Litt</div>
+    <div class="spotlight-text">She has made multiple internal moves to modernize PSL's operations over the past two years and has Jessica's full delegation on technology decisions. Her vetting process is rigorous. The entry conversation should be framed around the lateral integration use case specifically, not a general platform overview.</div>
+  </div>
+
+  <div class="synthesis">
+    <div class="sec-label">Why PSL Should Consider Lumon</div>
+    <div class="synthesis-text">PSL is absorbing three lateral partners simultaneously, each of whom brings client relationships from competing firms. The current matter management and ethics screen tooling is creating friction that is visible enough that a junior associate publicly complained. Lumon's segmentation architecture is built for this specific problem: strict separation between competitive client workstreams, regulated data environments, and internal teams that should not see each other's work. For a firm handling M&amp;A and securities at this scale, the cost of a conflict-check failure is measured in reputational damage, not just operational inconvenience.</div>
+  </div>
+
+  <div class="message">
+    <div class="sec-label">Ready-to-Send Opening Message</div>
+    <div class="msg-box">
+      <div class="msg-subject">Subject: Three lateral hires and the ethics screen problem</div>
+      <div class="msg-body">
+        <p>Donna,</p>
+        <p>The lateral partner hires across the past two months are visible from the outside, and the LinkedIn note from the legal tech summit suggests you are already mapping the operational implications.</p>
+        <p>Most firms absorbing laterals at this pace end up running ethics screens manually for the first six months because the existing matter management system was not built for this volume of conflict-check complexity. That is where the embarrassing misses tend to happen.</p>
+        <p>Lumon's segmentation architecture is built for this specific problem. We work with two AmLaw 100 firms that adopted it specifically to handle lateral integration without the manual screening overhead. The implementation pattern is well-defined enough that the conversation can start with what they did and what they would change.</p>
+        <p>Worth a half-hour at your convenience? Happy to come prepared with the specific lateral-integration use case rather than a general overview.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> This dossier was assembled from publicly available signals (lateral hire announcements, LinkedIn activity, conference attendance, public commentary) combined with proprietary signal scoring and enrichment. No private data was used. Signal freshness: all signals verified within the past 30 days.</div>
+  </div>
+
+</div>
+</body>
+</html>

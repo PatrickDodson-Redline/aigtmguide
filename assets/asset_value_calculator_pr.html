@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1A1D24;--graphite:#464B55;--gray:#6E7388;--amber:#C87041;--amber-faint:#FAF1EC;--blue:#5D7E8A;--blue-dark:#466B72;--green:#8A9B72;--green-dark:#6A7B58;--vellum:#E8E4D8;--surface:#FAF8F4;--surface-1:#F0EDE4;--border:#E2DDCF;--border-mid:#D9D2C4;--mono:'JetBrains Mono',monospace;--sans:'DM Sans',sans-serif;--head:'Space Grotesk',sans-serif;--r:12px;--rs:8px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--surface);padding:8px 4px 22px;line-height:1.5}
+.vc-head{padding:2px 4px 12px}
+.vc-eye{font:500 10.5px/1.3 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+.vc-h{font-family:var(--head);font-weight:700;font-size:22px;letter-spacing:-0.3px}
+.vc-sub{font-size:13px;color:var(--graphite);margin-top:7px;max-width:82ch}
+
+.bench-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 4px 4px}
+@media(max-width:680px){.bench-grid{grid-template-columns:1fr}}
+.bench-card{border:1px solid var(--border);border-radius:var(--rs);padding:14px 15px;background:#fff}
+.bench-card.bc-amber{border-left:3px solid var(--amber)}
+.bench-card.bc-blue{border-left:3px solid var(--blue)}
+.bench-card.bc-green{border-left:3px solid var(--green)}
+.bench-n{font-family:var(--head);font-weight:700;font-size:25px;letter-spacing:-0.5px;color:var(--ink);line-height:1}
+.bench-n .u{font-size:13px;color:var(--gray);margin-left:3px;font-weight:600}
+.bench-l{font-size:11.5px;color:var(--graphite);margin-top:7px;line-height:1.45}
+.bench-cap{font:500 9.5px/1.3 var(--mono);letter-spacing:0.05em;color:var(--gray);margin:7px 4px 0}
+
+.divider{border-top:1px solid var(--border);margin:16px 0}
+.bandbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.bandbar-lbl{font:500 10px/1 var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-right:3px}
+.bandbtn{font-family:var(--head);font-weight:600;font-size:12px;color:var(--ink);background:#fff;border:1px solid var(--border-mid);border-radius:var(--rs);padding:7px 11px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.18;min-width:96px}
+.bandbtn small{font:400 9px/1.2 var(--mono);color:var(--gray);margin-top:3px}
+.bandbtn:hover{border-color:var(--amber)}
+.bandbtn.active{background:var(--amber);border-color:var(--amber);color:#fff}
+.bandbtn.active small{color:rgba(255,255,255,0.85)}
+
+.io-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.io-grid{grid-template-columns:1fr}}
+.io-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:15px 16px 16px}
+.io-card.lever{background:var(--amber-faint);border-left:3px solid var(--amber);margin-top:12px}
+.io-hdr{display:flex;align-items:center;gap:8px;margin-bottom:13px}
+.io-tag{font:700 9px/1 var(--mono);letter-spacing:0.1em;text-transform:uppercase;padding:4px 8px;border-radius:5px;background:var(--surface-1);color:var(--graphite)}
+.io-tag.amber{background:#fff;color:var(--amber)}
+.io-ttl{font-size:12.5px;font-weight:600;color:var(--ink)}
+.fld{margin-bottom:12px}.fld:last-child{margin-bottom:0}
+.fld label{display:block;font-size:12px;color:var(--graphite);margin-bottom:5px;font-weight:500;line-height:1.25}
+.fld input{width:100%;font-family:var(--mono);font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--border-mid);border-radius:7px;padding:8px 10px}
+.io-card.lever .fld input{background:#fff}
+.fld input:focus{outline:none;border-color:var(--amber);background:#fff}
+.fld .pre{position:relative}.fld .pre input{padding-left:22px}
+.fld .pre::before{content:'$';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--gray)}
+.fld input[type=range]{width:100%;accent-color:var(--amber);margin-top:4px;padding:0;background:none;border:none}
+.fld .hint{font-size:10.5px;color:var(--gray);line-height:1.4;margin-top:4px}
+.convrow{display:flex;justify-content:space-between;align-items:baseline}
+.convval{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+.ro{background:#F0ECE2!important;color:var(--gray)!important;cursor:not-allowed}
+.subrow{display:grid;grid-template-columns:1fr;gap:0}
+.lever-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:680px){.lever-grid{grid-template-columns:1fr}}
+
+/* one headline result */
+.result-eye{font:500 10px/1.3 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--amber);margin:18px 4px 9px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:680px){.result-grid{grid-template-columns:1fr}}
+.rcard{border:1px solid var(--border);border-radius:var(--r);padding:16px 16px;background:#fff;display:flex;flex-direction:column}
+.rcard.r1{border-left:3px solid var(--blue)}
+.rcard.r2{border-left:3px solid var(--amber);background:var(--amber-faint)}
+.rcard.r3{border-left:3px solid var(--green)}
+.rcard-l{font:500 9.5px/1.3 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);margin-bottom:9px}
+.rcard-v{font-family:var(--head);font-weight:700;font-size:28px;letter-spacing:-0.6px;line-height:1;color:var(--ink)}
+.rcard-v .u{font-size:14px;font-weight:600;color:var(--gray);margin-left:5px}
+.rcard-s{font-size:12px;color:var(--graphite);margin-top:8px;line-height:1.4}.rcard-s b{color:var(--ink)}
+
+/* panels / accordion */
+.panel{border:1px solid var(--border);border-radius:var(--r);background:#fff;margin-bottom:10px;overflow:hidden;margin-top:0}
+.panel.first{margin-top:16px}
+.panel-h{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;background:#fff}
+.panel-h:hover{background:var(--surface)}
+.ptag{font:700 9px/1 var(--mono);letter-spacing:0.1em;text-transform:uppercase;padding:4px 8px;border-radius:5px;white-space:nowrap}
+.ptag-neutral{background:var(--surface-1);color:var(--graphite)}
+.ptag-amber{background:var(--amber-faint);color:var(--amber)}
+.ptag-green{background:#F3F5F1;color:var(--green-dark)}
+.ptag-source{background:#EEF1F2;color:var(--blue-dark)}
+.ptitle{font-size:13.5px;font-weight:500;color:var(--graphite);flex:1}
+.ptoggle{font:500 11px/1 var(--sans);color:var(--gray);background:none;border:1px solid var(--border-mid);border-radius:5px;padding:5px 9px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ptoggle:hover{border-color:var(--amber);color:var(--amber)}
+.parr{display:inline-block;font-style:normal;transition:transform 0.2s ease}
+.panel-b{padding:4px 16px 18px;border-top:1px solid var(--border)}
+.panel-b.collapsed{display:none}
+.panel-b.flush{padding:0}
+
+/* two-column breakdown */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media(max-width:680px){.stats-grid{grid-template-columns:1fr}}
+.stats-col{padding:6px 18px 12px}
+.stats-col.left{border-right:1px solid var(--border)}
+@media(max-width:680px){.stats-col.left{border-right:none;border-bottom:1px solid var(--border)}}
+.sc-hdr{display:flex;align-items:center;gap:8px;padding:12px 0}
+.sd{font:500 9.5px/1 var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin:14px 0 2px}
+.sr-row{padding:8px 0;border-bottom:1px solid var(--border)}
+.sr-row:last-child{border-bottom:none}
+.slbl{font-size:11px;color:var(--gray);margin-bottom:2px}
+.sval{font-size:19px;font-weight:500;color:var(--ink);line-height:1.15;font-family:var(--mono)}
+.sval.big{font-size:23px;font-weight:700;font-family:var(--head)}
+.sval.s-amber{color:var(--amber)}.sval.s-blue{color:var(--blue-dark)}.sval.s-green{color:var(--green-dark)}
+.srep{font-size:10px;color:var(--gray);margin-top:2px}
+.abw{margin-top:7px;border-radius:3px;height:6px;position:relative;background:var(--border-mid);overflow:hidden}
+.abf{height:6px;border-radius:3px;position:absolute;left:0;top:0;transition:width .25s ease}
+
+/* funnel horizontal bars */
+.fbar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:8px 0 2px}
+@media(max-width:760px){.fbar-grid{grid-template-columns:1fr}}
+.fcard{border:1px solid var(--border);border-radius:var(--r);padding:14px 15px;background:#fff}
+.fcard.f1{border-top:3px solid var(--gray)}.fcard.f2{border-top:3px solid var(--green)}.fcard.f3{border-top:3px solid var(--amber)}
+.fcard-t{font-family:var(--head);font-weight:600;font-size:13px;line-height:1.25;margin-bottom:2px;min-height:32px}
+.fcard-s{font-size:10.5px;color:var(--gray);margin-bottom:12px;min-height:42px;line-height:1.35}
+.hrow{display:grid;grid-template-columns:52px 1fr 34px;gap:8px;align-items:center;margin-bottom:8px}
+.hlbl{font:500 10px/1.1 var(--sans);color:var(--gray)}
+.htrack{height:14px;background:var(--surface-1);border-radius:4px;overflow:hidden}
+.hfill{height:100%;border-radius:4px;min-width:2px;transition:width .25s ease}
+.f1 .hfill{background:var(--gray)}.f2 .hfill{background:var(--green)}.f3 .hfill{background:var(--amber)}
+.hval{font:700 11px/1 var(--mono);color:var(--ink);text-align:right}
+.frev{margin-top:11px;padding-top:9px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:baseline}
+.frev .l{font:500 9px/1 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray)}
+.frev .v{font-family:var(--head);font-weight:700;font-size:15px}
+.fnote{margin-top:8px;font-size:11px;line-height:1.4;color:var(--graphite)}.fnote b{color:var(--ink)}
+
+/* bottom line */
+.bl{background:var(--ink);color:#fff;border-radius:var(--rs);padding:16px 18px}
+.bl-eff{font-size:12.5px;color:#D6D1C4;line-height:1.6}.bl-eff b{color:#fff;font-weight:600}
+
+/* investment & roi */
+.ramp-title{font-size:11.5px;font-weight:500;color:var(--graphite);margin:6px 0 10px}
+.ramp-title b{color:var(--ink)}
+.ramp-ctrl{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.ramp-ctrl .ctrl-lbl{font:500 10px/1 var(--mono);letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-right:3px}
+.ctrlbtn{font-family:var(--head);font-weight:600;font-size:12px;color:var(--ink);background:#fff;border:1px solid var(--border-mid);border-radius:var(--rs);padding:6px 12px;cursor:pointer}
+.ctrlbtn:hover{border-color:var(--amber)}.ctrlbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.ramp-bars{display:flex;gap:4px;align-items:flex-end;height:78px;margin-bottom:5px}
+.ramp-bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.ramp-bv{font:700 9px/1 var(--mono);color:var(--gray);margin-bottom:3px}
+.ramp-bar{width:100%;max-width:34px;border-radius:3px 3px 0 0;min-height:2px}
+.ramp-months{display:flex;gap:4px;margin-bottom:10px}
+.ramp-mo{flex:1;text-align:center;font-size:9px;color:var(--gray);font-family:var(--mono)}
+.ramp-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:10.5px;color:var(--graphite);margin-bottom:16px}
+.ramp-legend span{display:flex;align-items:center;gap:5px}.ramp-legend i{width:9px;height:9px;border-radius:2px}
+.yr-head,.yr-row{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr 0.7fr;gap:8px;padding:9px 2px;align-items:baseline}
+.yr-head{font:500 9px/1.2 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);border-bottom:1px solid var(--border-mid)}
+.yr-row{border-bottom:1px solid var(--border)}.yr-row:last-child{border-bottom:none}
+.yl{font:500 12px/1.2 var(--mono);color:var(--graphite)}
+.yv{font-family:var(--mono);font-size:13.5px;color:var(--ink)}
+.yv.net{color:var(--amber);font-weight:700}.yv.ret{color:var(--green-dark);font-weight:700}
+.yr-note{font-size:10.5px;color:var(--gray);margin-top:10px;line-height:1.45}
+
+.cites li{font-size:11.5px;color:var(--graphite);line-height:1.5;margin-bottom:7px;list-style:none;padding-left:14px;position:relative}
+.cites li::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--amber)}
+.vc-foot{margin-top:14px;padding-top:11px;border-top:1px solid var(--border);font:500 10px/1.5 var(--mono);letter-spacing:0.04em;color:var(--gray)}
+.vc-foot b{color:var(--graphite)}
+
+.snap{border:1px solid var(--border);border-radius:var(--r);background:#fff;padding:20px 22px}
+.snap-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:14px}
+.snap-logo svg{height:30px;width:auto;display:block}
+.snap-meta{text-align:right}
+.snap-eye{font:500 9px/1.3 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--amber)}
+.snap-date{font:500 11px/1.3 var(--mono);color:var(--gray);margin-top:3px}
+.snap-h{font-family:var(--head);font-weight:700;font-size:18px;letter-spacing:-0.3px;margin-bottom:5px}
+.snap-firm{font:500 11px/1.4 var(--mono);color:var(--graphite);padding-bottom:13px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.snap-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.snap-c{border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px;border-left:3px solid var(--blue)}
+.snap-c.amber{border-left-color:var(--amber);background:var(--amber-faint)}
+.snap-cl{font:500 9px/1.2 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);margin-bottom:6px}
+.snap-cv{font-family:var(--head);font-weight:700;font-size:21px;letter-spacing:-0.5px;color:var(--ink)}
+.snap-cs{font-size:11px;color:var(--graphite);margin-top:4px}
+.snap-yr{margin-bottom:14px}
+.snap-yr-h,.snap-yr-r{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 0.7fr;gap:8px;padding:7px 2px;align-items:baseline}
+.snap-yr-h{font:500 8.5px/1.2 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);border-bottom:1px solid var(--border-mid)}
+.snap-yr-r{border-bottom:1px solid var(--border);font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+.snap-yr-r:last-child{border-bottom:none}
+.snap-yr-r .yl{color:var(--graphite)}.snap-yr-r .net{color:var(--amber);font-weight:700}.snap-yr-r .ret{color:var(--green-dark);font-weight:700}
+.snap-fun{font-size:12px;color:var(--graphite);margin-bottom:10px;line-height:1.5}
+.snap-bl{background:var(--ink);color:#fff;border-radius:var(--rs);padding:12px 14px;font-size:12px;line-height:1.5}
+.snap-foot{display:flex;justify-content:space-between;font:500 9px/1.3 var(--mono);letter-spacing:0.06em;text-transform:uppercase;color:var(--gray);margin-top:14px;padding-top:10px;border-top:1px solid var(--border)}
+.snap-export{margin-top:12px;display:flex;justify-content:flex-end}
+.snap-btn{display:inline-flex;align-items:center;gap:7px;font:500 12px/1 var(--sans);color:var(--amber);background:var(--amber-faint);border:1px solid var(--border-mid);border-radius:6px;padding:8px 16px;cursor:pointer}
+.snap-btn:hover{border-color:var(--amber)}
+body.standalone{max-width:1200px;margin-left:auto;margin-right:auto}
+</style><style>p,li,span,div,td,h1,h2,h3,h4{text-wrap:pretty}</style></head>
+<body>
+
+<div class="vc-head">
+  <div class="vc-eye">Value calculator · illustrative</div>
+  <h1 class="vc-h">What focusing your effort is worth, on your own numbers</h1>
+  <p class="vc-sub">Set your firm baseline and the two levers Redline Growth moves. The headline below is the new-business capacity the engine hands back to your senior team, valued at your rate. Open the sections for the full breakdown, the new-business funnel, and the year-by-year return.</p>
+</div>
+
+
+
+<div class="divider"></div>
+
+<div class="bandbar">
+  <span class="bandbar-lbl">Annual Top-line Booking Target</span>
+  <button class="bandbtn" data-band="A" onclick="bandSet('A')">$2 to $4M<small>10 to 20 people</small></button>
+  <button class="bandbtn" data-band="B" onclick="bandSet('B')">$4 to $8M<small>21 to 40 people</small></button>
+  <button class="bandbtn" data-band="C" onclick="bandSet('C')">$8 to $12M<small>41 to 60 people</small></button>
+  <button class="bandbtn" data-band="D" onclick="bandSet('D')">$12 to $20M<small>61 to 100 people</small></button>
+  <button class="bandbtn" data-band="E" onclick="bandSet('E')">$20 to $40M<small>101 to 200 people</small></button>
+  <button class="bandbtn" data-band="F" onclick="bandSet('F')">$40M+<small>200+ people</small></button>
+</div>
+
+<div class="io-grid">
+  <div class="io-card">
+    <div class="io-hdr"><span class="io-tag">Baseline</span><span class="io-ttl">Your firm and capacity</span></div>
+    <div class="fld"><label>Senior client leads</label><input type="number" id="in_leaders" value="6" min="0" step="1"><div class="hint">Context only, for the per-leader read on reclaimed time.</div></div>
+    <div class="fld"><label>Blended billable rate, senior team</label><div class="pre"><input type="text" inputmode="numeric" id="in_rate" value="250"></div><div class="hint">Converts the growth budget into hours. Hours are the unit the model runs on.</div></div>
+    <div class="fld"><div class="convrow"><label style="margin-bottom:0">Research share of new-business time</label><span class="convval" id="o_splitlbl">50%</span></div><input type="range" id="in_split" value="50" min="0" max="100" step="5"><div class="hint"><span id="o_baseline">2,000</span> hrs/yr research baseline, the targeting and qualification work.</div></div>
+    <div class="subrow"><div class="fld"><label>Monthly subscription</label><div class="pre"><input type="text" inputmode="numeric" id="in_sub" value="12,500"></div></div><div class="fld"><label>Annual subscription</label><div class="pre"><input type="text" id="in_sub_annual" class="ro" readonly value="150,000"></div></div></div>
+  </div>
+  <div class="io-card">
+    <div class="io-hdr"><span class="io-tag">Baseline</span><span class="io-ttl">Your new-business funnel</span></div>
+    <div class="fld"><label>Annual new business to source</label><div class="pre"><input type="text" inputmode="numeric" id="in_target" value="2,400,000"></div></div>
+    <div class="fld"><label>Average new account, annualized</label><div class="pre"><input type="text" inputmode="numeric" id="in_deal" value="300,000"></div></div>
+    <div class="fld"><label>Qualify-in rate (opportunities screened to pitch), %</label><input type="number" id="in_qin" value="40" min="1" max="100" step="1"></div>
+    <div class="fld"><label>Win rate on pitches, %</label><input type="number" id="in_win" value="40" min="1" max="100" step="1"></div>
+  </div>
+</div>
+
+<div class="io-card lever">
+  <div class="io-hdr"><span class="io-tag amber">Redline Growth levers</span><span class="io-ttl">What the engine moves</span></div>
+  <div class="lever-grid">
+    <div class="fld"><div class="convrow"><label style="margin-bottom:0">Research time reclaimed by the engine</label><span class="convval" id="o_sharelbl">50%</span></div><input type="range" id="in_share" value="50" min="0" max="100" step="5"><div class="hint">The share of research and qualification the engine takes off your team.</div></div>
+    <div class="fld"><div class="convrow"><label style="margin-bottom:0">Funnel improvement</label><span class="convval" id="o_imp">1.30x</span></div><input type="range" id="in_imp" value="1.30" min="1.25" max="1.40" step="0.05"><div class="hint">Better-fit opportunities lift qualify-in and win rates. Study-backed range, 1.25 to 1.40.</div></div>
+  </div>
+</div>
+
+<!-- ONE HEADLINE RESULT -->
+<div class="result-eye">What focusing your effort is worth · at run rate</div>
+<div class="result-grid">
+  <div class="rcard r1"><div class="rcard-l">Capacity reclaimed</div><div class="rcard-v"><span id="r_hrs">1,000</span><span class="u">hrs / yr</span></div><div class="rcard-s">About <b><span id="r_fte">0.7</span> FTE</b> of senior-team capacity returned, the new-business research the engine takes off them.</div></div>
+  <div class="rcard r2"><div class="rcard-l">Added value / year</div><div class="rcard-v" id="r_add">$250,000</div><div class="rcard-s">Reclaimed time redeployed to billable client work at your blended rate.</div></div>
+  <div class="rcard r3"><div class="rcard-l">Return on subscription</div><div class="rcard-v" id="r_cov">1.7x</div><div class="rcard-s">Value per dollar of subscription · payback in <b><span id="r_pay">7.2 months</span></b>.</div></div>
+</div>
+
+<!-- BREAKDOWN -->
+<div class="panel first">
+  <div class="panel-h" onclick="togglePanel('bd')">
+    <span class="ptag ptag-neutral">Breakdown</span>
+    <span class="ptitle">Without Redline Growth, with Redline Growth · capacity, funnel, outcome</span>
+    <button class="ptoggle" id="bdToggle" onclick="event.stopPropagation();togglePanel('bd')"><i class="parr">&#8964;</i> expand</button>
+  </div>
+  <div class="panel-b flush collapsed" id="bdBody">
+    <div class="stats-grid">
+      <div class="stats-col left">
+        <div class="sc-hdr"><span class="ptag ptag-neutral">Current State</span><span class="ptitle" style="flex:none">Without Redline Growth</span></div>
+        <div class="sd">Capacity</div>
+        <div class="sr-row"><div class="slbl">New-business research hours / yr</div><div class="sval" id="b_resB">2,000</div><div class="srep">the targeting and qualification work</div></div>
+        <div class="sr-row"><div class="slbl">Research hours reclaimed to billable</div><div class="sval" id="b_recB">0</div><div class="srep">none, without the engine</div></div>
+        <div class="sd">Funnel</div>
+        <div class="sr-row"><div class="slbl">Qualify-in rate</div><div class="sval" id="b_qiB">40%</div><div class="srep">screened to pitch</div></div>
+        <div class="sr-row"><div class="slbl">Win rate</div><div class="sval" id="b_wrB">40%</div><div class="srep">on pitches</div></div>
+        <div class="sr-row"><div class="slbl">Opportunities to hit the target / yr</div><div class="sval" id="b_leadB">50</div><div class="srep" id="b_pursB">20 pitches, 8 wins</div></div>
+        <div class="sd">Outcome</div>
+        <div class="sr-row"><div class="slbl">New retainer revenue / yr</div><div class="sval big" id="b_revB">$2.4M</div><div class="srep">at today's conversion</div></div>
+        <div class="sr-row"><div class="slbl">Capacity value redeployed / yr</div><div class="sval" id="b_valB">$0</div><div class="srep">no reclaimed time</div></div>
+      </div>
+      <div class="stats-col">
+        <div class="sc-hdr"><span class="ptag ptag-amber">Redline Growth Impact</span><span class="ptitle" style="flex:none">With Redline Growth</span></div>
+        <div class="sd">Capacity</div>
+        <div class="sr-row"><div class="slbl">New-business research hours / yr</div><div class="sval s-blue" id="b_resA">1,000</div><div class="srep">engine offloads the rest</div></div>
+        <div class="sr-row"><div class="slbl">Research hours reclaimed to billable</div><div class="sval s-blue" id="b_recA">1,000</div><div class="srep" id="b_recAsub">about 0.7 FTE returned<div class="abw"><div class="abf" style="width:50%;background:var(--blue)"></div></div></div></div>
+        <div class="sd">Funnel</div>
+        <div class="sr-row"><div class="slbl">Qualify-in rate</div><div class="sval s-amber" id="b_qiA">46%</div><div class="srep" id="b_qiAsub">better-fit opportunities<div class="abw"><div class="abf" style="width:46%;background:var(--amber)"></div></div></div></div>
+        <div class="sr-row"><div class="slbl">Win rate</div><div class="sval s-amber" id="b_wrA">46%</div><div class="srep" id="b_wrAsub">sharper targeting<div class="abw"><div class="abf" style="width:46%;background:var(--amber)"></div></div></div></div>
+        <div class="sr-row"><div class="slbl">Opportunities for the same target / yr</div><div class="sval s-green" id="b_leadA">38</div><div class="srep" id="b_pursA">18 pitches, 8 wins · about 12 fewer opportunities</div></div>
+        <div class="sd">Outcome</div>
+        <div class="sr-row"><div class="slbl">New retainer revenue / yr, holding effort</div><div class="sval big s-blue" id="b_revA">$3.12M</div><div class="srep" id="b_revAsub">+$720,000 from the same team</div></div>
+        <div class="sr-row"><div class="slbl">Capacity value redeployed / yr</div><div class="sval s-amber" id="b_valA">$250,000</div><div class="srep" id="b_valAsub">1.7x the subscription at run rate</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PURSUITS -->
+<div class="panel">
+  <div class="panel-h" onclick="togglePanel('pf')">
+    <span class="ptag ptag-amber">New business</span>
+    <span class="ptitle">Same number for less effort, or more for the same effort</span>
+    <button class="ptoggle" id="pfToggle" onclick="event.stopPropagation();togglePanel('pf')"><i class="parr">&#8964;</i> expand</button>
+  </div>
+  <div class="panel-b collapsed" id="pfBody">
+    <div class="fbar-grid">
+      <div class="fcard f1">
+        <div class="fcard-t">Status quo</div>
+        <div class="fcard-s">Your funnel today, at current conversion.</div>
+        <div class="hrow"><span class="hlbl">Opps</span><div class="htrack"><div class="hfill" id="f1_lb"></div></div><span class="hval" id="f1_lv">50</span></div>
+        <div class="hrow"><span class="hlbl">Pitches</span><div class="htrack"><div class="hfill" id="f1_pb"></div></div><span class="hval" id="f1_pv">20</span></div>
+        <div class="hrow"><span class="hlbl">Wins</span><div class="htrack"><div class="hfill" id="f1_wb"></div></div><span class="hval" id="f1_wv">8</span></div>
+        <div class="frev"><span class="l">New revenue</span><span class="v" id="f1_rev">$2.4M</span></div>
+        <div class="fnote">The number you need, at today's conversion.</div>
+      </div>
+      <div class="fcard f2">
+        <div class="fcard-t">Same target, fewer opportunities</div>
+        <div class="fcard-s">Better-qualified pitches hit the same number with less at the top of the funnel.</div>
+        <div class="hrow"><span class="hlbl">Opps</span><div class="htrack"><div class="hfill" id="f2_lb"></div></div><span class="hval" id="f2_lv">38</span></div>
+        <div class="hrow"><span class="hlbl">Pitches</span><div class="htrack"><div class="hfill" id="f2_pb"></div></div><span class="hval" id="f2_pv">18</span></div>
+        <div class="hrow"><span class="hlbl">Wins</span><div class="htrack"><div class="hfill" id="f2_wb"></div></div><span class="hval" id="f2_wv">8</span></div>
+        <div class="frev"><span class="l">New revenue</span><span class="v" id="f2_rev">$2.4M</span></div>
+        <div class="fnote" id="f2_note"><b>About 12 fewer opportunities</b> to hit the same target.</div>
+      </div>
+      <div class="fcard f3">
+        <div class="fcard-t">Same capacity, bigger number</div>
+        <div class="fcard-s">Reclaimed capacity goes back into new-business development, so the whole funnel scales.</div>
+        <div class="hrow"><span class="hlbl">Opps</span><div class="htrack"><div class="hfill" id="f3_lb"></div></div><span class="hval" id="f3_lv">65</span></div>
+        <div class="hrow"><span class="hlbl">Pitches</span><div class="htrack"><div class="hfill" id="f3_pb"></div></div><span class="hval" id="f3_pv">26</span></div>
+        <div class="hrow"><span class="hlbl">Wins</span><div class="htrack"><div class="hfill" id="f3_wb"></div></div><span class="hval" id="f3_wv">10.4</span></div>
+        <div class="frev"><span class="l">New revenue</span><span class="v" id="f3_rev">$3.12M</span></div>
+        <div class="fnote" id="f3_note"><b>+$720,000</b> in new revenue from the same team.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- INVESTMENT & ROI -->
+<div class="panel">
+  <div class="panel-h" onclick="togglePanel('inv')">
+    <span class="ptag ptag-amber">Investment &amp; ROI</span>
+    <span class="ptitle">The build ramp and the year-by-year return</span>
+    <button class="ptoggle" id="invToggle" onclick="event.stopPropagation();togglePanel('inv')"><i class="parr">&#8964;</i> expand</button>
+  </div>
+  <div class="panel-b collapsed" id="invBody">
+    <div class="ramp-title" id="rampSummary">Standard ramp. Year 1 lands near <b>83%</b> of run-rate; Years 2 and 3 run full.</div>
+    <div class="ramp-ctrl"><span class="ctrl-lbl">Ramp speed</span>
+      <button class="ctrlbtn" data-ramp="cons" onclick="setRamp('cons')">Conservative</button>
+      <button class="ctrlbtn" data-ramp="std" onclick="setRamp('std')">Standard</button>
+      <button class="ctrlbtn" data-ramp="fast" onclick="setRamp('fast')">Fast</button>
+    </div>
+    <div class="ramp-bars" id="rampBars"></div>
+    <div class="ramp-months" id="rampMonths"></div>
+    <div class="ramp-legend"><span><i style="background:var(--blue)"></i>Building</span><span><i style="background:var(--green)"></i>Approaching run-rate</span><span><i style="background:var(--green-dark)"></i>Full run-rate</span></div>
+    <div class="yr-head"><span>Horizon</span><span>Added value</span><span>Subscription</span><span>Net</span><span>Return</span></div>
+    <div class="yr-row"><span class="yl">Year 1</span><span class="yv" id="y1_add">$207,917</span><span class="yv" id="y1_fee">$150,000</span><span class="yv net" id="y1_net">+$57,917</span><span class="yv ret" id="y1_ret">1.4x</span></div>
+    <div class="yr-row"><span class="yl">Years 1-2</span><span class="yv" id="y2_add">$457,917</span><span class="yv" id="y2_fee">$300,000</span><span class="yv net" id="y2_net">+$157,917</span><span class="yv ret" id="y2_ret">1.5x</span></div>
+    <div class="yr-row"><span class="yl">Years 1-3</span><span class="yv" id="y3_add">$707,917</span><span class="yv" id="y3_fee">$450,000</span><span class="yv net" id="y3_net">+$257,917</span><span class="yv ret" id="y3_ret">1.6x</span></div>
+    <div class="yr-note">Cumulative. Added value is reclaimed capacity at your blended rate, with Year 1 dampened by the build and adoption ramp above. Subscription is billed quarterly in advance. Return is cumulative value divided by cumulative subscription.</div>
+  </div>
+</div>
+
+<!-- SNAPSHOT -->
+<div class="panel" id="snapPanel">
+  <div class="panel-h" onclick="togglePanel('snap')">
+    <span class="ptag ptag-amber">Snapshot</span>
+    <span class="ptitle">Presentation-ready one-page summary</span>
+    <button class="ptoggle" id="snapToggle" onclick="event.stopPropagation();togglePanel('snap')"><i class="parr">&#8964;</i> expand</button>
+  </div>
+  <div class="panel-b collapsed" id="snapBody">
+    <div class="snap" id="snapCard">
+      <div class="snap-top"><span class="snap-logo"><svg width="362" height="52" viewBox="0 0 362 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_35_183)">
+<path d="M2.42044 49C2.42044 37.5419 7.37221 26.553 16.1864 18.4509C25.0006 10.3488 36.9553 5.79707 49.4204 5.79707C61.8856 5.79707 73.8402 10.3488 82.6545 18.4509C91.4687 26.553 96.4204 37.5419 96.4204 49H2.42044Z" fill="#B8A898"/>
+<path d="M49.4204 49L85.4538 21.2781C92.5343 29.0499 96.4163 38.8629 96.4204 49H49.4204Z" fill="#9B1C24"/>
+<mask id="mask0_35_183" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2" y="-2" width="95" height="51">
+<path d="M96.4204 -1.40341H2.42044V49H96.4204V-1.40341Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_35_183)">
+<path d="M49.4204 49L84.2788 30.4587" stroke="#1A1D24" stroke-width="3.39121" stroke-linecap="round"/>
+<path d="M49.4204 54.4004C52.6651 54.4004 55.2954 51.9825 55.2954 49C55.2954 46.0175 52.6651 43.5996 49.4204 43.5996C46.1758 43.5996 43.5454 46.0175 43.5454 49C43.5454 51.9825 46.1758 54.4004 49.4204 54.4004Z" fill="#1A1D24"/>
+</g>
+<path d="M103 49V23.3555H112.389C114.428 23.3555 116.106 23.7096 117.425 24.4179C118.744 25.1262 119.728 26.0787 120.375 27.2754C121.023 28.4478 121.347 29.7544 121.347 31.1954C121.347 32.5631 121.035 33.8453 120.411 35.0421C119.788 36.2144 118.804 37.1669 117.461 37.8996C116.142 38.6079 114.44 38.962 112.353 38.962H107.856V49H103ZM116.058 49L110.878 37.7164H116.13L121.598 49H116.058ZM107.856 35.3718H112.101C113.564 35.3718 114.643 35.0054 115.339 34.2727C116.034 33.54 116.382 32.5753 116.382 31.3786C116.382 30.1818 116.034 29.2415 115.339 28.5577C114.667 27.8494 113.588 27.4952 112.101 27.4952H107.856V35.3718Z" fill="#0F1117"/>
+<path d="M133.203 49C131.38 49 129.761 48.6092 128.347 47.8277C126.956 47.0217 125.864 45.9104 125.073 44.4939C124.305 43.0529 123.922 41.3921 123.922 39.5115C123.922 37.5821 124.305 35.8847 125.073 34.4193C125.84 32.9294 126.92 31.7693 128.311 30.9389C129.725 30.0841 131.356 29.6567 133.203 29.6567C135.002 29.6567 136.572 30.0597 137.915 30.8657C139.259 31.6716 140.302 32.7585 141.045 34.1262C141.789 35.4939 142.16 37.0448 142.16 38.7788C142.16 39.0231 142.16 39.3039 142.16 39.6214C142.16 39.9145 142.136 40.2198 142.088 40.5373H127.375V37.5332H137.268C137.196 36.3365 136.776 35.3962 136.009 34.7123C135.265 34.0285 134.33 33.6866 133.203 33.6866C132.388 33.6866 131.632 33.8819 130.937 34.2727C130.241 34.6391 129.69 35.213 129.282 35.9946C128.898 36.7761 128.706 37.7653 128.706 38.962V40.0244C128.706 41.0258 128.886 41.905 129.246 42.6621C129.63 43.3948 130.157 43.9688 130.829 44.384C131.5 44.7748 132.28 44.9701 133.167 44.9701C134.054 44.9701 134.786 44.7748 135.361 44.384C135.961 43.9932 136.405 43.4925 136.692 42.8819H141.657C141.321 44.0298 140.757 45.0678 139.966 45.9959C139.175 46.924 138.203 47.6567 137.052 48.194C135.901 48.7313 134.618 49 133.203 49Z" fill="#0F1117"/>
+<path d="M154.196 49C152.541 49 151.054 48.5848 149.735 47.7544C148.44 46.924 147.421 45.7761 146.677 44.3107C145.934 42.8453 145.562 41.1967 145.562 39.365C145.562 37.4844 145.934 35.8236 146.677 34.3826C147.445 32.9172 148.488 31.7693 149.807 30.9389C151.15 30.0841 152.649 29.6567 154.304 29.6567C155.599 29.6567 156.738 29.9009 157.721 30.3894C158.705 30.8779 159.496 31.5739 160.095 32.4776V22.1832H164.952V48.5604H160.635L160.095 46.0326C159.736 46.5454 159.28 47.0339 158.728 47.498C158.201 47.962 157.565 48.3284 156.822 48.597C156.078 48.8657 155.203 49 154.196 49ZM155.347 44.6771C156.306 44.6771 157.146 44.4573 157.865 44.0176C158.609 43.5536 159.184 42.9186 159.592 42.1126C160 41.3066 160.203 40.3786 160.203 39.3284C160.203 38.2781 160 37.3501 159.592 36.5441C159.184 35.7381 158.609 35.1153 157.865 34.6757C157.146 34.2117 156.306 33.9796 155.347 33.9796C154.436 33.9796 153.608 34.2117 152.865 34.6757C152.121 35.1153 151.534 35.7381 151.102 36.5441C150.694 37.3501 150.491 38.2659 150.491 39.2917C150.491 40.3663 150.694 41.3066 151.102 42.1126C151.534 42.9186 152.109 43.5536 152.829 44.0176C153.572 44.4573 154.412 44.6771 155.347 44.6771Z" fill="#0F1117"/>
+<path d="M169.71 49V22.6228H174.567V49H169.71Z" fill="#0F1117"/>
+<path d="M179.409 49V30.5359H184.265V49H179.409ZM181.855 28.0081C180.992 28.0081 180.272 27.7517 179.697 27.2388C179.145 26.7015 178.869 26.0298 178.869 25.2239C178.869 24.4179 179.145 23.7585 179.697 23.2456C180.272 22.7083 180.992 22.4396 181.855 22.4396C182.742 22.4396 183.462 22.7083 184.013 23.2456C184.589 23.7585 184.877 24.4179 184.877 25.2239C184.877 26.0298 184.589 26.7015 184.013 27.2388C183.462 27.7517 182.742 28.0081 181.855 28.0081Z" fill="#0F1117"/>
+<path d="M189.173 49V30.5359H193.453L193.813 33.54C194.365 32.5142 195.144 31.6838 196.151 31.0488C197.183 30.4138 198.406 30.0963 199.821 30.0963C201.332 30.0963 202.603 30.4138 203.634 31.0488C204.665 31.6838 205.445 32.6119 205.972 33.8331C206.524 35.0543 206.8 36.5563 206.8 38.3392V49H201.979V38.8155C201.979 37.3501 201.667 36.2266 201.044 35.445C200.444 34.6635 199.509 34.2727 198.238 34.2727C197.423 34.2727 196.691 34.4681 196.044 34.8589C195.42 35.2497 194.928 35.8114 194.569 36.5441C194.209 37.2524 194.029 38.1194 194.029 39.1452V49H189.173Z" fill="#0F1117"/>
+<path d="M220.081 49C218.258 49 216.639 48.6092 215.224 47.8277C213.833 47.0217 212.742 45.9104 211.951 44.4939C211.183 43.0529 210.799 41.3921 210.799 39.5115C210.799 37.5821 211.183 35.8847 211.951 34.4193C212.718 32.9294 213.797 31.7693 215.188 30.9389C216.603 30.0841 218.234 29.6567 220.081 29.6567C221.879 29.6567 223.45 30.0597 224.793 30.8657C226.136 31.6716 227.179 32.7585 227.923 34.1262C228.666 35.4939 229.038 37.0448 229.038 38.7788C229.038 39.0231 229.038 39.3039 229.038 39.6214C229.038 39.9145 229.014 40.2198 228.966 40.5373H214.253V37.5332H224.146C224.074 36.3365 223.654 35.3962 222.887 34.7123C222.143 34.0285 221.208 33.6866 220.081 33.6866C219.265 33.6866 218.51 33.8819 217.814 34.2727C217.119 34.6391 216.567 35.213 216.16 35.9946C215.776 36.7761 215.584 37.7653 215.584 38.962V40.0244C215.584 41.0258 215.764 41.905 216.124 42.6621C216.507 43.3948 217.035 43.9688 217.706 44.384C218.378 44.7748 219.157 44.9701 220.045 44.9701C220.932 44.9701 221.663 44.7748 222.239 44.384C222.839 43.9932 223.282 43.4925 223.57 42.8819H228.534C228.199 44.0298 227.635 45.0678 226.844 45.9959C226.052 46.924 225.081 47.6567 223.93 48.194C222.779 48.7313 221.496 49 220.081 49Z" fill="#0F1117"/>
+<path d="M246.946 49C244.596 49 242.534 48.4505 240.759 47.3514C238.984 46.2279 237.605 44.6771 236.622 42.6988C235.639 40.7205 235.147 38.4125 235.147 35.7748C235.147 33.1615 235.639 30.8535 236.622 28.8507C237.629 26.848 239.044 25.2849 240.867 24.1615C242.714 23.038 244.884 22.4762 247.378 22.4762C250.208 22.4762 252.57 23.1723 254.465 24.5644C256.36 25.9321 257.571 27.8494 258.098 30.3161H254.609C254.273 28.7775 253.482 27.5563 252.235 26.6526C250.987 25.749 249.369 25.2971 247.378 25.2971C245.531 25.2971 243.913 25.7246 242.522 26.5794C241.155 27.4098 240.099 28.6065 239.356 30.1696C238.613 31.7327 238.241 33.6011 238.241 35.7748C238.241 37.9484 238.613 39.829 239.356 41.4165C240.099 42.9796 241.131 44.1764 242.45 45.0068C243.793 45.8372 245.328 46.2524 247.054 46.2524C249.74 46.2524 251.767 45.4464 253.134 43.8345C254.501 42.2225 255.28 40.0366 255.472 37.2768H248.206V34.8589H258.566V48.5604H255.796L255.544 44.3473C254.945 45.3487 254.249 46.2035 253.458 46.9118C252.69 47.5957 251.779 48.1208 250.724 48.4871C249.668 48.829 248.409 49 246.946 49Z" fill="#C87041"/>
+<path d="M263.2 49V30.5359H265.934L266.15 34.0529C266.557 33.2225 267.073 32.5142 267.696 31.9281C268.344 31.3419 269.111 30.8901 269.999 30.5726C270.91 30.2551 271.941 30.0963 273.093 30.0963V33.3202H271.977C271.21 33.3202 270.478 33.4301 269.783 33.6499C269.087 33.8453 268.464 34.175 267.912 34.6391C267.385 35.1031 266.965 35.7381 266.653 36.5441C266.365 37.3256 266.222 38.3026 266.222 39.4749V49H263.2Z" fill="#C87041"/>
+<path d="M283.941 49C282.262 49 280.751 48.6092 279.408 47.8277C278.065 47.0217 277.01 45.8982 276.242 44.4573C275.475 42.9919 275.091 41.2944 275.091 39.365C275.091 37.3867 275.475 35.6771 276.242 34.2361C277.034 32.7707 278.101 31.6472 279.444 30.8657C280.811 30.0597 282.334 29.6567 284.013 29.6567C285.739 29.6567 287.262 30.0597 288.581 30.8657C289.924 31.6472 290.98 32.7707 291.747 34.2361C292.539 35.6771 292.934 37.3745 292.934 39.3284C292.934 41.2822 292.539 42.9919 291.747 44.4573C290.956 45.8982 289.888 47.0217 288.545 47.8277C287.202 48.6092 285.668 49 283.941 49ZM283.977 46.3623C285.008 46.3623 285.967 46.1058 286.855 45.5929C287.742 45.0556 288.461 44.2619 289.013 43.2117C289.565 42.1615 289.84 40.867 289.84 39.3284C289.84 37.7653 289.565 36.4708 289.013 35.445C288.485 34.3948 287.778 33.6133 286.891 33.1004C286.027 32.5631 285.068 32.2944 284.013 32.2944C283.005 32.2944 282.046 32.5631 281.135 33.1004C280.248 33.6133 279.528 34.3948 278.976 35.445C278.449 36.4708 278.185 37.7653 278.185 39.3284C278.185 40.867 278.449 42.1615 278.976 43.2117C279.528 44.2619 280.236 45.0556 281.099 45.5929C281.986 46.1058 282.946 46.3623 283.977 46.3623Z" fill="#C87041"/>
+<path d="M300.173 49L294.849 30.5359H297.87L302.007 46.1058H301.468L305.965 30.5359H309.382L313.951 46.0692L313.375 46.1058L317.476 30.5359H320.534L315.246 49H312.152L307.403 32.734H308.015L303.267 49H300.173Z" fill="#C87041"/>
+<path d="M331.063 49C329.984 49 329.049 48.829 328.257 48.4871C327.466 48.1452 326.854 47.5712 326.423 46.7653C326.015 45.9349 325.811 44.8236 325.811 43.4315V33.137H322.645V30.5359H325.811L326.207 26.0665H328.833V30.5359H334.085V33.137H328.833V43.4315C328.833 44.5794 329.061 45.3609 329.516 45.7761C329.972 46.1669 330.775 46.3623 331.927 46.3623H333.869V49H331.063Z" fill="#C87041"/>
+<path d="M338.028 49V22.6228H341.05V33.6499C341.649 32.5509 342.488 31.6838 343.568 31.0488C344.671 30.4138 345.87 30.0963 347.165 30.0963C348.556 30.0963 349.767 30.3894 350.798 30.9756C351.83 31.5373 352.621 32.4043 353.173 33.5767C353.724 34.749 354 36.2266 354 38.0095V49H351.014V38.3392C351.014 36.483 350.63 35.0909 349.863 34.1628C349.096 33.2103 347.98 32.734 346.518 32.734C345.486 32.734 344.551 32.9905 343.712 33.5034C342.896 34.0163 342.249 34.749 341.769 35.7015C341.289 36.654 341.05 37.8263 341.05 39.2184V49H338.028Z" fill="#C87041"/>
+</g>
+<defs>
+<clipPath id="clip0_35_183">
+<rect width="362" height="52" fill="white"/>
+</clipPath>
+</defs>
+</svg></span><div class="snap-meta"><div class="snap-eye">Value snapshot &middot; illustrative</div><div class="snap-date" id="snap_date">June 2026</div></div></div>
+      <div class="snap-h">What focusing your effort is worth</div>
+      <div class="snap-firm" id="snap_firm">&middot;</div>
+      <div class="snap-cards">
+        <div class="snap-c"><div class="snap-cl">Capacity reclaimed</div><div class="snap-cv" id="snap_hrs">1,000 hrs/yr</div><div class="snap-cs" id="snap_fte">~0.7 FTE returned</div></div>
+        <div class="snap-c amber"><div class="snap-cl">Added value / yr</div><div class="snap-cv" id="snap_add">$250,000</div><div class="snap-cs">at your blended rate</div></div>
+        <div class="snap-c"><div class="snap-cl">Return on subscription</div><div class="snap-cv" id="snap_cov">1.7x</div><div class="snap-cs">payback <span id="snap_pay">7.2 mo</span></div></div>
+      </div>
+      <div class="snap-yr">
+        <div class="snap-yr-h"><span>Horizon</span><span>Added value</span><span>Subscription</span><span>Net</span><span>Return</span></div>
+        <div class="snap-yr-r" id="snap_y1"></div>
+        <div class="snap-yr-r" id="snap_y2"></div>
+        <div class="snap-yr-r" id="snap_y3"></div>
+      </div>
+      <div class="snap-fun" id="snap_fun">&middot;</div>
+      <div class="snap-bl" id="snap_bl">&middot;</div>
+      <div class="snap-foot"><span>Redline Growth &middot; Confidential</span><span>redlinegrowth.com</span></div>
+    </div>
+    <div class="snap-export" id="snapExportRow"><button class="snap-btn" onclick="exportSnapshot()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v7M3.5 6l3 3 3-3M2 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download PDF of the snapshot</button></div>
+  </div>
+</div>
+
+<!-- SOURCES -->
+<div class="panel">
+  <div class="panel-h" onclick="togglePanel('src')">
+    <span class="ptag ptag-source">Sources</span>
+    <span class="ptitle">Assumptions and method</span>
+    <button class="ptoggle" id="srcToggle" onclick="event.stopPropagation();togglePanel('src')"><i class="parr">&#8964;</i> expand</button>
+  </div>
+  <div class="panel-b collapsed" id="srcBody">
+    <ul class="cites">
+      <li>New-business effort is set at 10% of annual fee revenue, weighted to senior client leads but carried in volume by junior staff. Hours are derived by dividing that budget by the blended billable rate.</li>
+      <li>The research share splits growth time between targeting and qualification, which the engine can carry, and engagement, which stays with your people. The reclaim lever sets the share the engine takes.</li>
+      <li>Reclaimed hours are valued at the blended billable rate, assuming they redeploy to billable client work. FTE equivalent uses 1,500 billable hours per year.</li>
+      <li>The ramp dampens Year 1 to reflect the build and adoption period. Conservative, Standard, and Fast set how quickly the engine reaches full run-rate. Years 2 and 3 run full; the horizon table accumulates the value.</li>
+      <li>Funnel improvement of 1.25 to 1.40 is applied as the square root to qualify-in and win rates for the fewer-opportunities view, and as a direct scale to volume for the bigger-number view. Defaults: average account $300k, qualify-in 40%, win rate 40%.</li>
+      <li>Buyer-timing benchmarks (about 5% in-market per quarter, roughly five years between switches) follow widely cited B2B research. All figures are illustrative, computed on your inputs, and meant to be refined with pilot data. Not a guarantee of results.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="vc-foot"><b>Method, in brief.</b> Capacity values the research hours the engine reclaims at your blended rate. The headline is the annual run-rate read. New business derives wins, pitches, and opportunities from the new-business target, average account, and your conversion rates, then applies the improvement lever. Investment and ROI show the build ramp and the cumulative year-by-year return. Not a guarantee of results.</div>
+
+<script>
+var $=function(id){return document.getElementById(id);};
+function num(id){return parseFloat(($(id).value||'').toString().replace(/[^0-9.]/g,''))||0;}
+function money(id){var n=num(id);$(id).value=n?n.toLocaleString('en-US'):'';}
+function fmt(n){return Math.round(n).toLocaleString('en-US');}
+function nf(n){return Math.round(n).toLocaleString('en-US');}
+function w1(n){return (Math.round(n*10)/10).toLocaleString('en-US',{maximumFractionDigits:1});}
+function signed(n){return (n<0?'-$':'+$')+fmt(Math.abs(n));}
+function mm(n){return n>=1e6?'$'+(n/1e6).toFixed(n%1e6===0?0:2)+'M':'$'+fmt(n);}
+
+var BENCH=0.10, T=10000000, rampKey='std';
+var RAMPS={cons:[0.05,0.20,0.45,0.70,0.88,1,1,1,1,1,1,1],std:[0.10,0.35,0.65,0.88,1,1,1,1,1,1,1,1],fast:[0.20,0.55,0.85,1,1,1,1,1,1,1,1,1]};
+var RAMPLBL={cons:'Conservative',std:'Standard',fast:'Fast'};
+function rampAvg(){var a=RAMPS[rampKey];return a.reduce(function(s,v){return s+v;},0)/a.length;}
+
+function drawRamp(){
+  var a=RAMPS[rampKey], bars=$('rampBars'), mos=$('rampMonths');
+  bars.innerHTML='';mos.innerHTML='';
+  a.forEach(function(v,i){
+    var col=v>=1?'var(--green-dark)':v>=0.6?'var(--green)':'var(--blue)';
+    var wrap=document.createElement('div');wrap.className='ramp-bar-wrap';
+    var val=document.createElement('div');val.className='ramp-bv';val.textContent=Math.round(v*100)+'%';
+    var bar=document.createElement('div');bar.className='ramp-bar';bar.style.height=Math.max(Math.round(v*70),3)+'px';bar.style.background=col;
+    wrap.appendChild(val);wrap.appendChild(bar);bars.appendChild(wrap);
+    var mo=document.createElement('div');mo.className='ramp-mo';mo.textContent='M'+(i+1);mos.appendChild(mo);
+  });
+  $('rampSummary').innerHTML=RAMPLBL[rampKey]+' ramp. Year 1 lands near <b>'+Math.round(rampAvg()*100)+'%</b> of run-rate; Years 2 and 3 run full.';
+}
+
+function alignRows(){
+  var bd=$('bdBody'); if(!bd||bd.classList.contains('collapsed')) return;
+  var cols=bd.querySelectorAll('.stats-col'); if(cols.length<2) return;
+  var L=cols[0].children, R=cols[1].children, n=Math.min(L.length,R.length), i;
+  for(i=0;i<n;i++){L[i].style.minHeight='';R[i].style.minHeight='';}
+  for(i=0;i<n;i++){var hh=Math.max(L[i].offsetHeight,R[i].offsetHeight);L[i].style.minHeight=hh+'px';R[i].style.minHeight=hh+'px';}
+}
+function calc(){
+  var R=num('in_rate')||1, split=(+$('in_split').value||0)/100, reclaim=(+$('in_share').value||0)/100,
+      monthly=num('in_sub'), annualSub=monthly*12;
+  var totalH=T*BENCH/R, researchBase=totalH*split, reclaimed=researchBase*reclaim,
+      fte=reclaimed/1500, steadyAdd=reclaimed*R,
+      steadyCov=(annualSub>0)?steadyAdd/annualSub:0, pay=(steadyAdd>0)?12*annualSub/steadyAdd:0;
+  $('in_sub_annual').value=fmt(annualSub);
+  $('o_baseline').textContent=fmt(researchBase);
+  $('o_splitlbl').textContent=Math.round(split*100)+'%';
+  $('o_sharelbl').textContent=Math.round(reclaim*100)+'%';
+  // headline (run rate)
+  $('r_hrs').textContent=fmt(reclaimed);
+  $('r_fte').textContent=fte.toFixed(1);
+  $('r_add').textContent=mm(steadyAdd);
+  $('r_cov').textContent=steadyCov.toFixed(1)+'x';
+  $('r_pay').textContent=(pay<=0)?'n/a':(pay<1?'under 1 month':pay.toFixed(1)+' months');
+  // investment year-by-year (cumulative, ramped Y1)
+  var ra=rampAvg();
+  [1,2,3].forEach(function(y){
+    var cf=(y===1)?ra:(ra+(y-1)), v=steadyAdd*cf, f=annualSub*y, net=v-f, cov=(f>0)?v/f:0;
+    $('y'+y+'_add').textContent=mm(v);$('y'+y+'_fee').textContent=mm(f);
+    $('y'+y+'_net').textContent=signed(net);$('y'+y+'_ret').textContent=cov.toFixed(1)+'x';
+  });
+  var fun=calcFun();
+  updateBreakdown({researchBase:researchBase,reclaimed:reclaimed,fte:fte,reclaim:reclaim,steadyAdd:steadyAdd,steadyCov:steadyCov},fun);
+  // bottom line
+  updateSnap(reclaimed,fte,steadyAdd,steadyCov,pay,annualSub,R,fun);
+  alignRows();
+  reportH();
+}
+
+function calcFun(){
+  var Tt=num('in_target'),D=num('in_deal'),qi=(+$('in_qin').value||0)/100,wr=(+$('in_win').value||0)/100,k=+$('in_imp').value||1;
+  var W=D>0?Tt/D:0, P=wr>0?W/wr:0, L=qi>0?P/qi:0, R=W*D;
+  var f=Math.sqrt(k), qiR=Math.min(qi*f,0.95), wrR=Math.min(wr*f,0.95);
+  var W2=W, P2=wrR>0?W2/wrR:0, L2=qiR>0?P2/qiR:0, R2=R;
+  var L3=L*k, P3=P*k, W3=W*k, R3=R*k;
+  var gmax=Math.max(L,L2,L3,1);
+  function setf(p,L_,P_,W_,Rv){
+    $('f'+p+'_lv').textContent=nf(L_);$('f'+p+'_pv').textContent=nf(P_);$('f'+p+'_wv').textContent=w1(W_);$('f'+p+'_rev').textContent=mm(Rv);
+    $('f'+p+'_lb').style.width=(L_/gmax*100)+'%';$('f'+p+'_pb').style.width=(P_/gmax*100)+'%';$('f'+p+'_wb').style.width=(W_/gmax*100)+'%';
+  }
+  setf(1,L,P,W,R);setf(2,L2,P2,W2,R2);setf(3,L3,P3,W3,R3);
+  $('f2_note').innerHTML='<b>About '+nf(L-L2)+' fewer opportunities</b> to hit the same target.';
+  $('f3_note').innerHTML='<b>+'+mm(R3-R)+'</b> in new revenue from the same team.';
+  $('o_imp').textContent=k.toFixed(2)+'x';
+  return {L:L,P:P,W:W,R:R,qi:qi,wr:wr,L2:L2,P2:P2,qiR:qiR,wrR:wrR,R3:R3,fewerLeads:L-L2,biggerRev:R3-R};
+}
+
+function updateBreakdown(cap,fun){
+  $('b_resB').textContent=fmt(cap.researchBase);
+  $('b_qiB').textContent=Math.round(fun.qi*100)+'%';
+  $('b_wrB').textContent=Math.round(fun.wr*100)+'%';
+  $('b_leadB').textContent=nf(fun.L);$('b_pursB').textContent=nf(fun.P)+' pitches, '+w1(fun.W)+' wins';
+  $('b_revB').textContent=mm(fun.R);
+  $('b_resA').textContent=fmt(cap.researchBase-cap.reclaimed);
+  $('b_recA').textContent=fmt(cap.reclaimed);
+  $('b_recAsub').innerHTML='about '+cap.fte.toFixed(1)+' FTE returned<div class="abw"><div class="abf" style="width:'+Math.min(cap.reclaim*100,100)+'%;background:var(--blue)"></div></div>';
+  $('b_qiA').textContent=Math.round(fun.qiR*100)+'%';
+  $('b_qiAsub').innerHTML='better-fit opportunities<div class="abw"><div class="abf" style="width:'+Math.min(fun.qiR*100,100)+'%;background:var(--amber)"></div></div>';
+  $('b_wrA').textContent=Math.round(fun.wrR*100)+'%';
+  $('b_wrAsub').innerHTML='sharper targeting<div class="abw"><div class="abf" style="width:'+Math.min(fun.wrR*100,100)+'%;background:var(--amber)"></div></div>';
+  $('b_leadA').textContent=nf(fun.L2);$('b_pursA').textContent=nf(fun.P2)+' pitches, '+w1(fun.W)+' wins · about '+nf(fun.L-fun.L2)+' fewer opportunities';
+  $('b_revA').textContent=mm(fun.R3);$('b_revAsub').textContent='+'+mm(fun.biggerRev)+' from the same team';
+  $('b_valA').textContent=mm(cap.steadyAdd);$('b_valAsub').textContent=cap.steadyCov.toFixed(1)+'x the subscription at run rate';
+}
+
+['in_rate','in_sub','in_leaders','in_target','in_deal','in_qin','in_win'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    if(id==='in_rate'||id==='in_sub'||id==='in_target'||id==='in_deal') money(id);
+    if(id==='in_rate'||id==='in_sub'||id==='in_leaders'){document.querySelectorAll('.bandbtn').forEach(function(x){x.classList.remove('active');});}
+    calc();
+  });
+});
+['in_split','in_share','in_imp'].forEach(function(id){ $(id).addEventListener('input',calc); });
+
+function setRamp(k){rampKey=k;document.querySelectorAll('[data-ramp]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-ramp')===k);});drawRamp();calc();}
+function togglePanel(k){var body=$(k+'Body'),btn=$(k+'Toggle');var c=body.classList.toggle('collapsed');btn.innerHTML=c?'<i class="parr">&#8964;</i> expand':'<i class="parr" style="transform:rotate(180deg)">&#8964;</i> collapse';if(k==='bd'&&!c){requestAnimationFrame(alignRows);}reportH();}
+
+var BANDS={A:{t:3e6,l:2,s:3250},B:{t:6e6,l:4,s:6250},C:{t:10e6,l:6,s:12500},D:{t:16e6,l:9,s:18750},E:{t:30e6,l:18,s:31250},F:{t:50e6,l:30,s:75000}};
+function bandSet(b){
+  var d=BANDS[b]; if(!d) return;
+  T=d.t; $('in_leaders').value=d.l; $('in_sub').value=d.s.toLocaleString('en-US');
+  $('in_rate').value='250'; $('in_split').value=50; $('in_share').value=50;
+  $('in_target').value=Math.round(T*0.24).toLocaleString('en-US');
+  document.querySelectorAll('.bandbtn').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-band')===b);});
+  calc();
+}
+function updateSnap(reclaimed,fte,steadyAdd,steadyCov,pay,annualSub,rate,fun){
+  var d=new Date(), mlbl=d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  $('snap_date').textContent=mlbl;
+  $('snap_firm').textContent=mm(T)+' top line \u00b7 '+(+$('in_leaders').value||0)+' leaders \u00b7 $'+fmt(rate)+'/hr \u00b7 '+mm(annualSub)+'/yr';
+  $('snap_hrs').textContent=fmt(reclaimed)+' hrs/yr';
+  $('snap_fte').textContent='~'+fte.toFixed(1)+' FTE returned';
+  $('snap_add').textContent=mm(steadyAdd);
+  $('snap_cov').textContent=steadyCov.toFixed(1)+'x';
+  $('snap_pay').textContent=(pay<=0)?'n/a':(pay<1?'<1 mo':pay.toFixed(1)+' mo');
+  var ra=rampAvg(),lbls=['Year 1','Years 1-2','Years 1-3'];
+  [1,2,3].forEach(function(y){var cf=(y===1)?ra:(ra+(y-1)),v=steadyAdd*cf,f=annualSub*y,net=v-f,cov=(f>0)?v/f:0;
+    $('snap_y'+y).innerHTML='<span class="yl">'+lbls[y-1]+'</span><span>'+mm(v)+'</span><span>'+mm(f)+'</span><span class="net">'+signed(net)+'</span><span class="ret">'+cov.toFixed(1)+'x</span>';});
+  $('snap_fun').textContent='Sharper targeting: about '+nf(fun.fewerLeads)+' fewer opportunities for the same number, or +'+mm(fun.biggerRev)+' holding effort.';
+  $('snap_bl').textContent='On capacity alone, about '+mm(steadyAdd)+' a year in reclaimed-capacity value, '+steadyCov.toFixed(1)+'x the subscription, payback in about '+(pay<1?'under a month':pay.toFixed(1)+' months')+'.';
+}
+function exportSnapshot(){
+  var card=$('snapCard'); if(!card) return;
+  var styles=''; document.querySelectorAll('style,link[rel="stylesheet"]').forEach(function(s){styles+=s.outerHTML;});
+  var w=window.open('','_blank'); if(!w){alert('Please allow popups to download the snapshot.');return;}
+  w.document.open();
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redline Growth value snapshot</title>'+styles+'<style>@page{size:landscape;margin:12mm}body{background:#fff;margin:0;padding:18px}</style></head><body class="standalone">'+card.outerHTML+'</body></html>');
+  w.document.close();
+  setTimeout(function(){try{w.focus();w.print();}catch(e){}},500);
+}
+function reportH(){try{parent.postMessage({type:'resize',height:document.body.scrollHeight},'*');}catch(e){}}
+window.addEventListener('load',function(){setRamp('std');bandSet('C');drawRamp();reportH();});
+window.addEventListener('resize',function(){alignRows();reportH();});setTimeout(reportH,350);
+</script>
+<script>if(window.self===window.top){document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('standalone');});if(document.body){document.body.classList.add('standalone');}}</script>
+</body></html>

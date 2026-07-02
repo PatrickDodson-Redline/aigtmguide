@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redline Growth · The Stack Problem, Solved</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Core Colors (fixed, never change) */
+  --ink: #0F1117;
+  --nav-dark: #1A1D24;
+  --chart-table: #252B30;
+  --amber: #C87041;
+  --blue: #5D7E8A;
+  --green: #8A9B72;
+  --gold: #C9A44D;
+  --crimson: #9B1C24;
+  --vellum: #E8E4D8;
+  --gray: #6E7388;
+  --graphite: #464B55;
+  --linen: #B8A898;
+  /* Spacing */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --sp-16: 64px;
+  /* Radii */
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px; --r-xl: 8px;
+  /* Font alias */
+  --font-display: 'Space Grotesk', sans-serif;
+}
+
+body.theme-dark {
+  --page-bg: #0F1117;
+  --surface-1: #1A1D24;
+  --surface-2: #252B30;
+  --border-sub: rgba(255,255,255,0.06);
+  --border-acc: rgba(200,112,65,0.3);
+  --text-1: #E8E4D8;
+  --text-2: #B8A898;
+  --text-m: #6E7388;
+  --text-code: #8A9B72;
+  --tint-note-bg: rgba(201,164,77,0.08);
+  --tint-note-text: rgba(232,228,216,0.7);
+  --toggle-bg: #252B30;
+  --toggle-border: rgba(200,112,65,0.4);
+  --toggle-text: #C87041;
+  --chaos-glow: rgba(200,112,65,0.15);
+  --signal-green: var(--green);
+  --signal-green-bg: rgba(138,155,114,0.1);
+  --signal-green-border: rgba(138,155,114,0.3);
+}
+
+body.theme-vellum {
+  --page-bg: #E8E4D8;
+  --surface-1: #F0EDE4;
+  --surface-2: #FAF8F4;
+  --border-sub: rgba(0,0,0,0.07);
+  --border-acc: rgba(200,112,65,0.3);
+  --text-1: #1A1D24;
+  --text-2: #464B55;
+  --text-m: #6E7388;
+  --text-code: #5D7E8A;
+  --tint-note-bg: rgba(155,28,36,0.06);
+  --tint-note-text: #464B55;
+  --toggle-bg: #1A1D24;
+  --toggle-border: rgba(155,28,36,0.4);
+  --toggle-text: #E8E4D8;
+  --chaos-glow: rgba(200,112,65,0.08);
+  --signal-green: #6A8058;
+  --signal-green-bg: rgba(138,155,114,0.08);
+  --signal-green-border: rgba(138,155,114,0.25);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--page-bg);
+  color: var(--text-1);
+  line-height: 1.5;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 64px 72px;
+}
+
+/* Theme Toggle */
+.theme-toggle-wrap {
+  position: fixed;
+  top: 24px;
+  right: 32px;
+  z-index: 100;
+}
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--toggle-bg);
+  border: 1px solid var(--toggle-border);
+  color: var(--toggle-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.theme-toggle:hover { opacity: 0.8; }
+.toggle-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--toggle-text); }
+
+/* Header */
+.header {
+  border-bottom: 1px solid var(--border-acc);
+  padding-bottom: 32px;
+  margin-bottom: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.header-left {}
+.header-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #C87041;
+  margin-bottom: 14px;
+}
+.header-title {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 700;
+  color: var(--text-1);
+  letter-spacing: -1.5px;
+  line-height: 1.05;
+}
+.header-title span { color: #C87041; }
+.header-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.9;
+  text-align: right;
+}
+
+/* Section labels */
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-m);
+  margin-bottom: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-sub);
+}
+
+/* ============================================================
+   BEFORE / AFTER SPLIT LAYOUT
+   ============================================================ */
+
+.narrative-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-bottom: 64px;
+  border: 1px solid var(--border-sub);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.narrative-panel {
+  padding: 40px;
+  position: relative;
+}
+
+.narrative-panel.before {
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-sub);
+}
+
+.narrative-panel.after {
+  background: var(--surface-2);
+}
+
+.panel-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 2px;
+  margin-bottom: 24px;
+}
+
+.panel-badge.bad {
+  background: rgba(155,28,36,0.12);
+  color: #C06060;
+  border: 1px solid rgba(155,28,36,0.25);
+}
+
+.panel-badge.good {
+  background: rgba(138,155,114,0.12);
+  color: var(--signal-green);
+  border: 1px solid var(--signal-green-border);
+}
+
+.panel-badge-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.bad .panel-badge-dot { background: #C06060; }
+.good .panel-badge-dot { background: var(--signal-green); }
+
+.panel-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 8px;
+  color: var(--text-1);
+}
+
+.panel-subtitle {
+  font-size: 14px;
+  color: var(--text-2);
+  margin-bottom: 32px;
+  font-weight: 300;
+}
+
+/* ============================================================
+   CHAOS ZONE (Before)
+   ============================================================ */
+
+.chaos-zone {
+  position: relative;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chaos-figure {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+}
+
+.figure-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 2px solid rgba(155,28,36,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  font-size: 28px;
+  position: relative;
+  box-shadow: 0 0 32px rgba(155,28,36,0.2);
+}
+
+.figure-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.figure-sublabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Floating tool bubbles */
+.tool-bubble {
+  position: absolute;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  border: 1px solid var(--border-sub);
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: floatChaos var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+}
+
+.tool-bubble.warn {
+  border-color: rgba(155,28,36,0.3);
+  box-shadow: 0 2px 12px rgba(155,28,36,0.15);
+}
+
+.tool-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+@keyframes floatChaos {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--tilt2, 0deg)); }
+}
+
+.tool-bubble:nth-child(1) { top: 20px; left: -20px; --dur: 3.8s; --tilt: -2deg; --tilt2: 1deg; }
+.tool-bubble:nth-child(2) { top: 10px; right: 10px; --dur: 4.2s; --delay: 0.5s; --tilt: 1deg; --tilt2: -2deg; }
+.tool-bubble:nth-child(3) { top: 120px; left: -40px; --dur: 3.5s; --delay: 1s; --tilt: 2deg; --tilt2: -1deg; }
+.tool-bubble:nth-child(4) { top: 130px; right: -20px; --dur: 4.5s; --delay: 0.3s; --tilt: -1deg; --tilt2: 2deg; }
+.tool-bubble:nth-child(5) { bottom: 100px; left: -10px; --dur: 3.9s; --delay: 0.8s; --tilt: 1deg; --tilt2: -2deg; }
+.tool-bubble:nth-child(6) { bottom: 80px; right: -10px; --dur: 4.1s; --delay: 1.3s; --tilt: -2deg; --tilt2: 1deg; }
+.tool-bubble:nth-child(7) { bottom: 30px; left: 50%; transform: translateX(-50%); --dur: 3.7s; --delay: 0.6s; }
+
+/* Chaos connector lines */
+.chaos-connectors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Pain stats */
+.pain-stats { margin-top:auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pain-stat {
+  background: rgba(155,28,36,0.08);
+  border: 1px solid rgba(155,28,36,0.2);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: center;
+}
+
+.pain-stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #C06060;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.5px;
+}
+
+.pain-stat-label {
+  font-size: 11px;
+  color: var(--text-m);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+/* ============================================================
+   SOLUTION ZONE (After)
+   ============================================================ */
+
+.solution-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.solution-figure-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.figure-avatar.clean {
+  border-color: rgba(138,155,114,0.5);
+  box-shadow: 0 0 32px rgba(200,112,65,0.15);
+  border-color: rgba(200,112,65,0.4);
+}
+
+.solution-arrow {
+  font-size: 20px;
+  color: #C87041;
+}
+
+.daily-queue-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #C87041;
+  margin-bottom: 6px;
+}
+
+/* Queue cards */
+.queue-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-sub);
+  border-left: 3px solid #C87041;
+  border-radius: 4px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: border-color 0.2s;
+}
+
+.queue-card:hover { border-left-color: #C9A44D; }
+
+.queue-priority {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #C87041;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+  margin-top: 1px;
+}
+
+.queue-content { flex: 1; min-width: 0; }
+
+.queue-account {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.queue-signal {
+  font-size: 11px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.queue-tags {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.queue-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: rgba(200,112,65,0.1);
+  color: #C87041;
+  border: 1px solid rgba(200,112,65,0.2);
+}
+
+.queue-tag.green {
+  background: var(--signal-green-bg);
+  color: var(--signal-green);
+  border-color: var(--signal-green-border);
+}
+
+.queue-draft {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.solution-stats { margin-top:auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.solution-stat {
+  background: rgba(200,112,65,0.06);
+  border: 1px solid rgba(200,112,65,0.15);
+  border-radius: 4px;
+  padding: 14px;
+  text-align: center;
+}
+
+.solution-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #C87041;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.5px;
+}
+
+.solution-stat-label {
+  font-size: 11px;
+  color: var(--text-m);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+/* ============================================================
+   SIGNAL PANEL
+   ============================================================ */
+
+.signal-section {
+  margin-bottom: 64px;
+}
+
+.signal-account-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 32px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-acc);
+  border-radius: 6px 6px 0 0;
+  border-bottom: none;
+}
+
+.signal-account-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-sub);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.signal-account-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text-1);
+}
+
+.signal-account-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 3px;
+}
+
+.signal-score-block {
+  margin-left: auto;
+  text-align: right;
+}
+
+.signal-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px;
+  font-weight: 700;
+  color: #C87041;
+  line-height: 1;
+}
+
+.signal-score-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-m);
+  margin-top: 4px;
+}
+
+.signal-urgency {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: rgba(200,112,65,0.15);
+  border: 1px solid rgba(200,112,65,0.3);
+  color: #C87041;
+  margin-top: 8px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.signal-urgency-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #C87041;
+}
+
+/* Signal grid */
+.signal-grid-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border-acc);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+
+.signal-card {
+  padding: 24px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-sub);
+  border-top: 1px solid var(--border-sub);
+  position: relative;
+}
+
+.signal-card:nth-child(3n) { border-right: none; }
+.signal-card:nth-child(-n+3) { border-top: 1px solid var(--border-acc); }
+
+.signal-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.signal-type-icon {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.signal-type-icon.funding { background: rgba(201,164,77,0.15); border: 1px solid rgba(201,164,77,0.25); }
+.signal-type-icon.hiring { background: rgba(138,155,114,0.12); border: 1px solid rgba(138,155,114,0.25); }
+.signal-type-icon.leadership { background: rgba(200,112,65,0.12); border: 1px solid rgba(200,112,65,0.25); }
+.signal-type-icon.stack { background: rgba(90,120,170,0.12); border: 1px solid rgba(90,120,170,0.25); }
+.signal-type-icon.engagement { background: rgba(155,90,140,0.12); border: 1px solid rgba(155,90,140,0.25); }
+.signal-type-icon.intent { background: rgba(200,112,65,0.1); border: 1px solid rgba(200,112,65,0.2); }
+
+.signal-type-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-m);
+}
+
+.signal-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.signal-detail {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.signal-timestamp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.signal-freshness {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.signal-freshness.hot { background: rgba(200,112,65,0.15); color: #C87041; border: 1px solid rgba(200,112,65,0.3); }
+.signal-freshness.warm { background: rgba(201,164,77,0.12); color: #C9A44D; border: 1px solid rgba(201,164,77,0.25); }
+
+/* Contact row */
+.contact-row {
+  grid-column: 1 / -1;
+  background: var(--surface-2);
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-acc);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.contact-row-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-m);
+  min-width: 110px;
+}
+
+.contact-pill-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.contact-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 4px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-sub);
+}
+
+.contact-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-acc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.contact-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.contact-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 1px;
+}
+
+.contact-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: rgba(200,112,65,0.1);
+  border: 1px solid rgba(200,112,65,0.2);
+  color: #C87041;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.contact-action:hover { background: rgba(200,112,65,0.2); }
+
+/* Draft message row */
+.draft-row {
+  grid-column: 1 / -1;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-sub);
+  padding: 20px 24px;
+}
+
+.draft-row-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #C87041;
+  margin-bottom: 10px;
+}
+
+.draft-message {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.6;
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  border-left: 3px solid rgba(200,112,65,0.4);
+  font-style: italic;
+}
+
+.draft-message strong { color: var(--text-1); font-style: normal; }
+
+/* ============================================================
+   CUSTOM CALIBRATION SECTION
+   ============================================================ */
+
+.calibration-section {
+  margin-bottom: 64px;
+}
+
+.calibration-grid {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 2px;
+  border: 1px solid var(--border-sub);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.calibration-sidebar {
+  background: var(--surface-1);
+  padding: 32px;
+  border-right: 1px solid var(--border-sub);
+}
+
+.calibration-client-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: 6px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border-acc);
+}
+
+.calibration-client-logo {
+  width: 40px; height: 40px;
+  border-radius: 6px;
+  background: rgba(200,112,65,0.15);
+  border: 1px solid rgba(200,112,65,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.calibration-client-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.calibration-client-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+.calibration-sidebar-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text-m);
+  letter-spacing: 0.15em;
+}
+
+.icp-attribute {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-sub);
+}
+
+.icp-attribute:last-child { border-bottom: none; }
+
+.icp-attr-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #C87041;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.icp-attr-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-m);
+  line-height: 1.4;
+}
+
+.icp-attr-value {
+  font-size: 12px;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+
+.calibration-main {
+  background: var(--surface-2);
+  padding: 32px;
+}
+
+.calibration-main-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text-1);
+  margin-bottom: 6px;
+}
+
+.calibration-main-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-bottom: 28px;
+}
+
+.signal-rule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.signal-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface-1);
+  border-radius: 4px;
+  border: 1px solid var(--border-sub);
+  position: relative;
+  overflow: hidden;
+}
+
+.signal-rule::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--rule-color, #C87041);
+}
+
+.signal-rule-icon {
+  font-size: 18px;
+  min-width: 32px;
+  text-align: center;
+}
+
+.signal-rule-body { flex: 1; }
+
+.signal-rule-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+.signal-rule-desc {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+
+.signal-rule-weight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 70px;
+}
+
+.weight-bar-bg {
+  width: 60px;
+  height: 4px;
+  background: var(--border-sub);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.weight-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--rule-color, #C87041);
+  transition: width 0.3s;
+}
+
+.weight-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Generic vs proprietary callout */
+.generic-vs-prop {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 20px;
+  background: var(--surface-1);
+  border-radius: 4px;
+  border: 1px solid var(--border-sub);
+}
+
+.generic-box, .prop-box {
+  text-align: center;
+  padding: 16px;
+  border-radius: 4px;
+}
+
+.generic-box {
+  background: rgba(155,28,36,0.08);
+  border: 1px solid rgba(155,28,36,0.2);
+}
+
+.prop-box {
+  background: rgba(200,112,65,0.08);
+  border: 1px solid rgba(200,112,65,0.2);
+}
+
+.vs-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-m);
+  font-weight: 700;
+}
+
+.compare-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 8px;
+}
+
+.generic-box .compare-title { color: #C06060; }
+.prop-box .compare-title { color: #C87041; }
+
+.compare-vendors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+
+.vendor-tag {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.generic-box .vendor-tag {
+  background: rgba(155,28,36,0.15);
+  color: #C06060;
+  border: 1px solid rgba(155,28,36,0.25);
+}
+
+.prop-box .vendor-tag {
+  background: rgba(200,112,65,0.12);
+  color: #C87041;
+  border: 1px solid rgba(200,112,65,0.25);
+}
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border-sub);
+  padding-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-brand {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #C87041;
+  letter-spacing: 0.05em;
+}
+
+.footer-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-m);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+</style>
+</head>
+<body class="theme-vellum">
+<div class="page">
+<div class="section-label">01 · The Daily Reality vs. The Alternative</div>
+
+  <div class="narrative-split">
+
+    <!-- BEFORE -->
+    <div class="narrative-panel before">
+      <div class="panel-badge bad">
+        <div class="panel-badge-dot"></div>
+        Current State
+      </div>
+      <div class="panel-title">Sarah, Director of Revenue Operations</div>
+      <div class="panel-subtitle">PE-backed SaaS, $220M ARR. Managing a $280K/yr tool stack across ZoomInfo, 6sense, Outreach, Gong, and Salesforce.</div>
+
+      <div class="chaos-zone">
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#7A9FC2;"></div>
+          ZoomInfo <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 18,400 contacts</span>
+        </div>
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#9B7EC8;"></div>
+          6sense <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 847 intent scores</span>
+        </div>
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#C8A041;"></div>
+          Outreach <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 12 sequences active</span>
+        </div>
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#6A9B7A;"></div>
+          Gong <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 94 calls unreviewed</span>
+        </div>
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#4A8DC8;"></div>
+          Salesforce <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 200 active accounts</span>
+        </div>
+        <div class="tool-bubble warn">
+          <div class="tool-dot" style="background:#C86060;"></div>
+          Bombora <span style="color:var(--text-m);margin-left:4px;font-size:9px;">→ 3rd intent layer</span>
+        </div>
+
+        <!-- Sarah in the center -->
+        <div class="chaos-figure">
+          <div class="figure-avatar" style="font-size:28px;">😤</div>
+          <div class="figure-label">Sarah</div>
+          <div class="figure-sublabel">VP RevOps</div>
+        </div>
+      </div>
+
+      <!-- Pain indicators -->
+      <div style="background:rgba(155,28,36,0.08); border:1px solid rgba(155,28,36,0.2); border-radius:4px; padding:16px; margin-top:16px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:0.15em; color:#C06060; margin-bottom:12px;">Daily friction points</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:#C06060;">✗</span> Each tool surfaces a different version of account reality
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:#C06060;">✗</span> 6sense intent score doesn't map to Salesforce pipeline stages
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:#C06060;">✗</span> ZoomInfo contacts aren't tagged with Outreach sequence status
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:#C06060;">✗</span> Reps spend 3+ hours manually assembling today's picture
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:#C06060;">✗</span> Intelligence is generic · same data competitors bought this morning
+          </div>
+        </div>
+      </div>
+
+      <div class="pain-stats">
+        <div class="pain-stat">
+          <div class="pain-stat-value">3.2h</div>
+          <div class="pain-stat-label">avg. daily rep research time</div>
+        </div>
+        <div class="pain-stat">
+          <div class="pain-stat-value">$280K</div>
+          <div class="pain-stat-label">annual tool stack cost</div>
+        </div>
+        <div class="pain-stat">
+          <div class="pain-stat-value">0</div>
+          <div class="pain-stat-label">proprietary signal advantage</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AFTER -->
+    <div class="narrative-panel after">
+      <div class="panel-badge good">
+        <div class="panel-badge-dot"></div>
+        With Redline Growth
+      </div>
+      <div class="panel-title">Sarah, Director of Revenue Operations</div>
+      <div class="panel-subtitle">Same company. 6 weeks after Redline Growth builds and activates the custom intelligence engine.</div>
+
+      <div class="solution-zone">
+        <div class="solution-figure-row">
+          <div class="figure-avatar clean" style="font-size:28px;">😌</div>
+          <div class="solution-arrow">→</div>
+          <div>
+            <div class="daily-queue-label">Redline Growth Daily Intelligence Queue</div>
+            <div style="font-size:12px; color:var(--text-2);">Delivered 7:00 AM to every rep's inbox + Salesforce</div>
+          </div>
+        </div>
+
+        <div class="queue-card">
+          <div class="queue-priority">#1</div>
+          <div class="queue-content">
+            <div class="queue-account">Apex Cloud · San Francisco, CA</div>
+            <div class="queue-signal">New CRO hired 12 days ago + SDR headcount +40% (LinkedIn) + 6sense high intent (Salesforce competitor research)</div>
+            <div class="queue-tags">
+              <span class="queue-tag">CRO change</span>
+              <span class="queue-tag">Hiring surge</span>
+              <span class="queue-tag green">High priority</span>
+            </div>
+            <div class="queue-draft">→ Draft: "Saw the leadership change and the team expansion · worth 15 min to compare notes on how you're thinking about stack efficiency?"</div>
+          </div>
+        </div>
+
+        <div class="queue-card">
+          <div class="queue-priority">#2</div>
+          <div class="queue-content">
+            <div class="queue-account">Meridian Data · Austin, TX</div>
+            <div class="queue-signal">Series B close ($42M, March 14) + RevOps Director role opened + currently using Apollo + Outreach</div>
+            <div class="queue-tags">
+              <span class="queue-tag">Funding event</span>
+              <span class="queue-tag">Tool gap</span>
+              <span class="queue-tag green">Engaged</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="queue-card">
+          <div class="queue-priority">#3</div>
+          <div class="queue-content">
+            <div class="queue-account">Cerulean SaaS · Boston, MA</div>
+            <div class="queue-signal">Operating partner review flagged GTM efficiency last quarter + VP Sales posted about "building a lean GTM engine"</div>
+            <div class="queue-tags">
+              <span class="queue-tag">PE signal</span>
+              <span class="queue-tag">Champion signal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(138,155,114,0.08); border:1px solid rgba(138,155,114,0.2); border-radius:4px; padding:16px; margin-top:16px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:0.15em; color:var(--signal-green); margin-bottom:12px;">What changed</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:var(--signal-green);">✓</span> One queue. One picture. Every signal weighted for this ICP.
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:var(--signal-green);">✓</span> Contact identified, enriched, and sequenced automatically
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:var(--signal-green);">✓</span> AI-drafted first message built from signal context
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:var(--text-2);">
+            <span style="color:var(--signal-green);">✓</span> Competitors see none of this. It's built for your ICP.
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-stats">
+        <div class="solution-stat">
+          <div class="solution-stat-value">22min</div>
+          <div class="solution-stat-label">avg. daily rep research time</div>
+        </div>
+        <div class="solution-stat">
+          <div class="solution-stat-value">−40%</div>
+          <div class="solution-stat-label">vendor spend (3 tools consolidated)</div>
+        </div>
+        <div class="solution-stat">
+          <div class="solution-stat-value">Yours</div>
+          <div class="solution-stat-label">signal logic. Competitors can't buy it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function reportHeight(){var h=document.documentElement.scrollHeight;if(window.parent!==window&&h>100){window.parent.postMessage({type:"iframeHeight",height:h},"*")}}
+window.addEventListener("load",function(){reportHeight();setTimeout(reportHeight,300);setTimeout(reportHeight,1500)});
+if(typeof ResizeObserver!=="undefined"){new ResizeObserver(reportHeight).observe(document.body)}
+</script>
+</body>
+</html>

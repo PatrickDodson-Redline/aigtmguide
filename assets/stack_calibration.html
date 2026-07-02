@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact-Level Intelligence &amp; Custom Calibration</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0F1117;
+  --nav-dark: #1A1D24;
+  --chart-table: #252B30;
+  --amber: #C87041;
+  --blue: #5D7E8A;
+  --green: #8A9B72;
+  --gold: #C9A44D;
+  --crimson: #9B1C24;
+  --vellum: #E8E4D8;
+  --gray: #6E7388;
+  --graphite: #464B55;
+  --linen: #B8A898;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px;
+  --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+  --r-sm: 2px; --r-md: 4px; --r-lg: 6px; --r-xl: 8px;
+  --font-display: 'Space Grotesk', sans-serif;
+  /* Vellum theme */
+  --page-bg: #FAF8F4;
+  --surface-1: #F0EDE4;
+  --surface-2: #FAF8F4;
+  --border-sub: rgba(0,0,0,0.07);
+  --border-acc: rgba(200,112,65,0.3);
+  --text-1: #1A1D24;
+  --text-2: #464B55;
+  --text-m: #6E7388;
+  --text-code: #5D7E8A;
+  --signal-green: #6A8058;
+  --signal-green-bg: rgba(138,155,114,0.08);
+  --signal-green-border: rgba(138,155,114,0.25);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--page-bg);
+  color: var(--text-1);
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+}
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-m);
+  margin-bottom: 24px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-sub);
+}
+
+/* Signal section */
+.signal-section { margin-bottom: 48px; }
+
+.signal-account-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 32px;
+  background: var(--surface-1);
+  border: 1px solid var(--border-acc);
+  border-radius: 6px 6px 0 0;
+  border-bottom: none;
+}
+
+.signal-account-logo {
+  width: 48px; height: 48px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-sub);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+
+.signal-account-name {
+  font-size: 20px; font-weight: 700;
+  letter-spacing: -0.3px; color: var(--text-1);
+}
+
+.signal-account-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-m);
+  text-transform: uppercase; letter-spacing: 0.12em;
+  margin-top: 3px;
+}
+
+.signal-score-block { margin-left: auto; text-align: right; }
+
+.signal-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px; font-weight: 700;
+  color: #C87041; line-height: 1;
+}
+
+.signal-score-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.15em; color: var(--text-m);
+  margin-top: 4px;
+}
+
+.signal-urgency {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: rgba(200,112,65,0.15);
+  border: 1px solid rgba(200,112,65,0.3);
+  color: #C87041; margin-top: 8px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.signal-urgency-dot { width: 6px; height: 6px; border-radius: 50%; background: #C87041; }
+
+/* Signal grid */
+.signal-grid-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border-acc);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+
+.signal-card {
+  padding: 24px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-sub);
+  border-top: 1px solid var(--border-sub);
+  position: relative;
+}
+
+.signal-card:nth-child(3n) { border-right: none; }
+.signal-card:nth-child(-n+3) { border-top: 1px solid var(--border-acc); }
+
+.signal-type { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+.signal-type-icon {
+  width: 28px; height: 28px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+
+.signal-type-icon.leadership { background: rgba(200,112,65,0.12); border: 1px solid rgba(200,112,65,0.25); }
+.signal-type-icon.hiring { background: rgba(138,155,114,0.12); border: 1px solid rgba(138,155,114,0.25); }
+.signal-type-icon.stack { background: rgba(90,120,170,0.12); border: 1px solid rgba(90,120,170,0.25); }
+
+.signal-type-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.15em; color: var(--text-m);
+}
+
+.signal-heading {
+  font-size: 14px; font-weight: 600;
+  color: var(--text-1); margin-bottom: 6px; line-height: 1.3;
+}
+
+.signal-detail {
+  font-size: 12px; color: var(--text-2);
+  line-height: 1.5; margin-bottom: 12px;
+}
+
+.signal-timestamp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-m);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+
+.signal-freshness {
+  display: inline-block; padding: 2px 8px; border-radius: 2px;
+  font-size: 9px; font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase; letter-spacing: 0.08em;
+}
+.signal-freshness.hot { background: rgba(200,112,65,0.15); color: #C87041; border: 1px solid rgba(200,112,65,0.3); }
+.signal-freshness.warm { background: rgba(201,164,77,0.12); color: #C9A44D; border: 1px solid rgba(201,164,77,0.25); }
+
+/* Contact row */
+.contact-row {
+  grid-column: 1 / -1;
+  background: var(--surface-2);
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-acc);
+  display: flex; align-items: center; gap: 24px;
+}
+
+.contact-row-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.15em; color: var(--text-m);
+  min-width: 110px;
+}
+
+.contact-pill-list { display: flex; gap: 10px; flex-wrap: wrap; flex: 1; }
+
+.contact-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 4px;
+  background: var(--surface-1); border: 1px solid var(--border-sub);
+}
+
+.contact-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface-2); border: 1px solid var(--border-acc);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+
+.contact-name { font-size: 12px; font-weight: 600; color: var(--text-1); }
+
+.contact-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-m);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  margin-top: 1px;
+}
+
+.contact-action {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.1em;
+  background: rgba(200,112,65,0.1);
+  border: 1px solid rgba(200,112,65,0.2);
+  color: #C87041; cursor: pointer; transition: all 0.2s;
+}
+.contact-action:hover { background: rgba(200,112,65,0.2); }
+
+/* Draft message row */
+.draft-row {
+  grid-column: 1 / -1;
+  background: var(--surface-1);
+  border-top: 1px solid var(--border-sub);
+  padding: 20px 24px;
+}
+
+.draft-row-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.15em; color: #C87041;
+  margin-bottom: 10px;
+}
+
+.draft-message {
+  font-size: 13px; color: var(--text-2); line-height: 1.6;
+  padding: 16px; background: var(--surface-2); border-radius: 4px;
+  border-left: 3px solid rgba(200,112,65,0.4); font-style: italic;
+}
+.draft-message strong { color: var(--text-1); font-style: normal; }
+
+/* Calibration section */
+.calibration-section { margin-bottom: 32px; }
+
+.calibration-grid {
+  display: grid; grid-template-columns: 320px 1fr;
+  gap: 2px; border: 1px solid var(--border-sub);
+  border-radius: 6px; overflow: hidden;
+}
+
+.calibration-sidebar {
+  background: var(--surface-1);
+  padding: 32px; border-right: 1px solid var(--border-sub);
+}
+
+.calibration-client-badge {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px; background: var(--surface-2);
+  border-radius: 6px; margin-bottom: 24px;
+  border: 1px solid var(--border-acc);
+}
+
+.calibration-client-logo {
+  width: 40px; height: 40px; border-radius: 6px;
+  background: rgba(200,112,65,0.15);
+  border: 1px solid rgba(200,112,65,0.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+
+.calibration-client-name { font-size: 15px; font-weight: 700; color: var(--text-1); }
+
+.calibration-client-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-m);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-top: 2px;
+}
+
+.calibration-sidebar-title {
+  font-size: 11px; font-family: 'JetBrains Mono', monospace;
+  color: var(--text-m); letter-spacing: 0.15em;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+
+.icp-attribute {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border-sub);
+}
+.icp-attribute:last-child { border-bottom: none; }
+
+.icp-attr-dot { width: 6px; height: 6px; border-radius: 50%; background: #C87041; margin-top: 5px; flex-shrink: 0; }
+
+.icp-attr-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text-m); line-height: 1.4;
+}
+
+.icp-attr-value { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+/* Calibration main */
+.calibration-main { background: var(--surface-2); padding: 32px; }
+
+.calibration-main-title {
+  font-size: 18px; font-weight: 700;
+  letter-spacing: -0.3px; color: var(--text-1); margin-bottom: 6px;
+}
+
+.calibration-main-sub {
+  font-size: 13px; color: var(--text-2); margin-bottom: 28px;
+}
+
+.signal-rule-list { display: flex; flex-direction: column; gap: 12px; }
+
+.signal-rule {
+  display: flex; align-items: flex-start; gap: 16px;
+  padding: 16px; background: var(--surface-1);
+  border-radius: 4px; border: 1px solid var(--border-sub);
+  position: relative; overflow: hidden;
+}
+
+.signal-rule::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--rule-color, #C87041);
+}
+
+.signal-rule-icon { font-size: 18px; min-width: 32px; text-align: center; }
+.signal-rule-body { flex: 1; }
+
+.signal-rule-title { font-size: 13px; font-weight: 600; color: var(--text-1); margin-bottom: 4px; }
+.signal-rule-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+
+.signal-rule-weight { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 70px; }
+
+.weight-bar-bg { width: 60px; height: 4px; background: var(--border-sub); border-radius: 2px; overflow: hidden; }
+.weight-bar-fill { height: 100%; border-radius: 2px; background: var(--rule-color, #C87041); transition: width 0.3s; }
+
+.weight-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-m);
+  text-transform: uppercase; letter-spacing: 0.1em;
+}
+
+/* Generic vs proprietary */
+.generic-vs-prop {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  gap: 16px; align-items: center; margin-top: 24px;
+  padding: 20px; background: var(--surface-1);
+  border-radius: 4px; border: 1px solid var(--border-sub);
+}
+
+.generic-box, .prop-box { text-align: center; padding: 16px; border-radius: 4px; }
+.generic-box { background: rgba(155,28,36,0.08); border: 1px solid rgba(155,28,36,0.2); }
+.prop-box { background: rgba(200,112,65,0.08); border: 1px solid rgba(200,112,65,0.2); }
+
+.vs-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-m); font-weight: 700; }
+
+.compare-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; text-transform: uppercase;
+  letter-spacing: 0.12em; margin-bottom: 8px;
+}
+.generic-box .compare-title { color: #C06060; }
+.prop-box .compare-title { color: #C87041; }
+
+.compare-vendors { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+
+.vendor-tag {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  padding: 3px 8px; border-radius: 2px;
+}
+.generic-box .vendor-tag { background: rgba(155,28,36,0.15); color: #C06060; border: 1px solid rgba(155,28,36,0.25); }
+.prop-box .vendor-tag { background: rgba(200,112,65,0.12); color: #C87041; border: 1px solid rgba(200,112,65,0.25); }
+
+</style>
+</head>
+<body>
+<div class="page">
+<!-- SECTION 03: Custom Calibrated to Your Business -->
+  <div class="calibration-section">
+    <div class="section-label">Custom Calibrated to Your Business</div>
+
+    <div style="font-size:15px; color:var(--text-2); margin-bottom:28px; max-width:720px;">
+      Generic intelligence platforms sell the same signals to every company in your category. Redline Growth builds a signal architecture through collaborative discovery, calibrated to what actually predicts a purchase in your specific market, not your competitors' markets.
+    </div>
+
+    <!-- Shared header across both panels -->
+    <div style="background:var(--surface-1); border:1px solid var(--border-acc); border-bottom:none; border-radius:6px 6px 0 0; padding:20px 32px; display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--text-1); letter-spacing:-0.3px;">Custom Signal Rules, Built for Apex Cloud's ICP</div>
+        <div style="font-size:13px; color:var(--text-2); margin-top:4px;">These are not generic intent scores. Each rule was defined through discovery conversations with Apex's revenue leadership and weighted based on historical win/loss data.</div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:4px 10px; border-radius:2px; background:rgba(200,112,65,0.1); color:#C87041; border:1px solid rgba(200,112,65,0.2); white-space:nowrap; margin-left:24px;">Example Client</div>
+    </div>
+
+    <div class="calibration-grid" style="border-radius:0 0 6px 6px;">
+
+      <!-- Sidebar: What Apex Cloud targets -->
+      <div class="calibration-sidebar">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.18em; color:var(--text-m); margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid var(--border-sub);">
+          What Apex Cloud Told Us They Target
+        </div>
+
+        <div class="calibration-client-badge">
+          <div class="calibration-client-logo">&#128300;</div>
+          <div>
+            <div class="calibration-client-name">Apex Cloud</div>
+            <div class="calibration-client-meta">Redline Growth Client · Series C · $180M ARR</div>
+          </div>
+        </div>
+
+        <div class="calibration-sidebar-title">Discovery Output: Their Ideal Buyer</div>
+
+        <div class="icp-attribute">
+          <div class="icp-attr-dot"></div>
+          <div>
+            <div class="icp-attr-label">Target Company Profile</div>
+            <div class="icp-attr-value">PE-backed SaaS, $100-400M ARR, 50-300 person revenue org, using Salesforce + Outreach</div>
+          </div>
+        </div>
+
+        <div class="icp-attribute">
+          <div class="icp-attr-dot"></div>
+          <div>
+            <div class="icp-attr-label">Trigger Event Pattern</div>
+            <div class="icp-attr-value">CRO or VP RevOps hire in last 60 days OR operating partner review flagged in last quarter</div>
+          </div>
+        </div>
+
+        <div class="icp-attribute">
+          <div class="icp-attr-dot"></div>
+          <div>
+            <div class="icp-attr-label">Stack Signal (entry condition)</div>
+            <div class="icp-attr-value">Has ZoomInfo + 6sense + one enrichment tool but no orchestration layer</div>
+          </div>
+        </div>
+
+        <div class="icp-attribute">
+          <div class="icp-attr-dot"></div>
+          <div>
+            <div class="icp-attr-label">Negative Filter</div>
+            <div class="icp-attr-value">Bootstrapped, below $80M ARR, or has internal RevOps build in progress</div>
+          </div>
+        </div>
+
+        <div class="icp-attribute">
+          <div class="icp-attr-dot"></div>
+          <div>
+            <div class="icp-attr-label">Avg. Deal Velocity</div>
+            <div class="icp-attr-value">6-10 week sales cycle. Champions at VP RevOps or CRO level.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; padding:14px; background:rgba(200,112,65,0.06); border:1px solid rgba(200,112,65,0.15); border-radius:4px;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:9px; text-transform:uppercase; letter-spacing:0.12em; color:#C87041; margin-bottom:6px;">Signal Architecture</div>
+          <div style="font-size:12px; color:var(--text-2);">This logic is unique to Apex Cloud. Competitors cannot buy it. It lives in the Redline Growth-managed engine and is continuously refined.</div>
+        </div>
+      </div>
+
+      <!-- Main: How Redline Growth translates that into scoring -->
+      <div class="calibration-main">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.15em; color:var(--text-m); margin-bottom:20px;">How Redline Growth Turns Discovery Into Scoring Logic</div>
+
+        <div class="signal-rule-list">
+
+          <div class="signal-rule" style="--rule-color: #C87041;">
+            <div class="signal-rule-icon">&#128260;</div>
+            <div class="signal-rule-body">
+              <div class="signal-rule-title">New CRO or VP RevOps hire (60-day window)</div>
+              <div class="signal-rule-desc">New revenue leadership creates a 60-day window of maximum receptiveness to stack evaluation. This is Apex Cloud's highest-confidence buying trigger, validated across 8 closed deals in the last 12 months.</div>
+            </div>
+            <div class="signal-rule-weight">
+              <div class="weight-bar-bg"><div class="weight-bar-fill" style="width:92%;"></div></div>
+              <div class="weight-label">Weight: 92</div>
+            </div>
+          </div>
+
+          <div class="signal-rule" style="--rule-color: #C9A44D;">
+            <div class="signal-rule-icon">&#128200;</div>
+            <div class="signal-rule-body">
+              <div class="signal-rule-title">SDR headcount increase of 25% or more in 90 days</div>
+              <div class="signal-rule-desc">Fast-growing SDR teams create infrastructure pressure quickly. When headcount outpaces signal quality, rep productivity falls. This pattern showed up in 6 of Apex's last 10 enterprise deals.</div>
+            </div>
+            <div class="signal-rule-weight">
+              <div class="weight-bar-bg"><div class="weight-bar-fill" style="width:78%; background:#C9A44D;"></div></div>
+              <div class="weight-label">Weight: 78</div>
+            </div>
+          </div>
+
+          <div class="signal-rule" style="--rule-color: #7A9FC2;">
+            <div class="signal-rule-icon">&#128736;</div>
+            <div class="signal-rule-body">
+              <div class="signal-rule-title">Stack gap: Outreach + Salesforce with no enrichment or signal orchestration layer</div>
+              <div class="signal-rule-desc">Confirmed via technographic data. Companies in this configuration are outbound-active but running without systematic signal infrastructure. This is the exact pre-purchase state of 7 of 9 accounts that converted in 2025.</div>
+            </div>
+            <div class="signal-rule-weight">
+              <div class="weight-bar-bg"><div class="weight-bar-fill" style="width:71%; background:#7A9FC2;"></div></div>
+              <div class="weight-label">Weight: 71</div>
+            </div>
+          </div>
+
+          <div class="signal-rule" style="--rule-color: #6A9B7A;">
+            <div class="signal-rule-icon">&#128172;</div>
+            <div class="signal-rule-body">
+              <div class="signal-rule-title">Champion signal: VP or above posts about "GTM efficiency," "pipeline per rep," or "stack consolidation"</div>
+              <div class="signal-rule-desc">Tracked via LinkedIn + Slack community monitoring. When a decision-maker is publicly framing the problem Redline Growth solves, it signals an active evaluation conversation is likely already happening internally.</div>
+            </div>
+            <div class="signal-rule-weight">
+              <div class="weight-bar-bg"><div class="weight-bar-fill" style="width:65%; background:#6A9B7A;"></div></div>
+              <div class="weight-label">Weight: 65</div>
+            </div>
+          </div>
+
+          <div class="signal-rule" style="--rule-color: #9B6FA0;">
+            <div class="signal-rule-icon">&#128176;</div>
+            <div class="signal-rule-body">
+              <div class="signal-rule-title">PE / operating partner efficiency mandate (inferred from portfolio intelligence)</div>
+              <div class="signal-rule-desc">Cross-referenced against PE firm activity: when a portfolio company's fund is in a hold-and-optimize phase, operating partner efficiency pressure is high. Sourced from fund vintage data and portfolio company press signals.</div>
+            </div>
+            <div class="signal-rule-weight">
+              <div class="weight-bar-bg"><div class="weight-bar-fill" style="width:58%; background:#9B6FA0;"></div></div>
+              <div class="weight-label">Weight: 58</div>
+            </div>
+          </div>
+</div>
+
+<script>
+function reportHeight() {
+  var h = document.documentElement.scrollHeight;
+  if (window.parent !== window && h > 100) {
+    window.parent.postMessage({ type: 'iframeHeight', height: h }, '*');
+  }
+}
+window.addEventListener('load', function() {
+  reportHeight();
+  setTimeout(reportHeight, 300);
+  setTimeout(reportHeight, 1500);
+});
+new ResizeObserver(reportHeight).observe(document.body);
+</script>
+</body>
+</html>

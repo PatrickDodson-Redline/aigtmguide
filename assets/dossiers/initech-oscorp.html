@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oscorp Industries · Account Intelligence Dossier</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--in-bg:#F5F2EC;--in-burgundy:#8B2538;--in-charcoal:#2A2A2A;--in-warm-gray:#6B6357;--in-subtle:#E8E2D6;--in-white:#FFFFFF;--in-border:rgba(42,42,42,0.1);--in-blue:#4A7A9B;--in-blue-light:#EDF4F8}
+body{font-family:'Inter',sans-serif;background:var(--in-bg);color:var(--in-charcoal);line-height:1.5;margin:0}
+.page{max-width:900px;margin:0 auto;padding:36px 32px 48px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid var(--in-burgundy)}
+.brand-name{font-family:'Source Serif 4',serif;font-size:18px;font-weight:700;color:var(--in-burgundy)}
+.brand-sub{font-size:10px;color:var(--in-warm-gray)}
+.brand-tag{font-size:11px;color:var(--in-warm-gray);margin-left:auto}
+.hero{background:var(--in-white);border:1px solid var(--in-subtle);border-radius:4px;padding:28px 32px;margin-bottom:24px}
+.hero-eyebrow{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--in-burgundy);margin-bottom:8px}
+.hero-title{font-family:'Source Serif 4',serif;font-size:26px;font-weight:700;color:var(--in-charcoal);letter-spacing:-0.3px;line-height:1.2;margin-bottom:4px}
+.hero-subtitle{font-size:13px;color:var(--in-warm-gray);margin-bottom:16px}
+.hero-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.hero-tag{font-size:10px;padding:4px 10px;border-radius:3px;background:rgba(139,37,56,0.06);color:var(--in-burgundy);border:1px solid rgba(139,37,56,0.12)}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hero-stat{background:var(--in-bg);border-radius:4px;padding:12px;text-align:center;border:1px solid var(--in-subtle)}
+.hero-stat-val{font-size:18px;font-weight:700;color:var(--in-burgundy)}
+.hero-stat-label{font-size:10px;color:var(--in-warm-gray);margin-top:2px}
+.sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--in-burgundy);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--in-border)}
+.sec.channel{color:var(--in-blue);border-bottom-color:rgba(74,122,155,0.2)}
+.context-text{font-size:13.5px;color:var(--in-charcoal);line-height:1.6;padding:16px 20px;background:var(--in-white);border-radius:4px;border:1px solid var(--in-subtle);border-left:3px solid var(--in-burgundy);margin-bottom:24px}
+.channel-context{background:var(--in-blue-light);border:1px solid rgba(74,122,155,0.15);border-radius:4px;padding:20px 24px;margin-bottom:24px;border-left:3px solid var(--in-blue)}
+.channel-partner-name{font-family:'Source Serif 4',serif;font-size:16px;font-weight:700;color:var(--in-charcoal);margin-bottom:2px}
+.channel-partner-type{font-size:10px;color:var(--in-blue);margin-bottom:10px}
+.channel-text{font-size:13px;color:var(--in-charcoal);line-height:1.6}
+.table-wrap{margin-bottom:24px}
+.ct{width:100%;border-collapse:collapse;background:var(--in-white);border:1px solid var(--in-subtle);border-radius:4px;overflow:hidden}
+.ct th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--in-warm-gray);text-align:left;padding:8px 12px;background:var(--in-bg)}
+.ct.channel th{background:var(--in-blue-light)}
+.ct td{font-size:12px;padding:10px 12px;border-top:1px solid var(--in-subtle);vertical-align:top;line-height:1.5}
+.ct td:first-child{font-weight:600;color:var(--in-charcoal);white-space:nowrap}
+.ct td:nth-child(2){color:var(--in-burgundy);font-weight:500;font-size:11px}
+.ct.channel td:nth-child(2){color:var(--in-blue)}
+.spotlights{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.spot{border-radius:4px;padding:20px;border:1px solid var(--in-subtle)}
+.spot.direct{background:var(--in-white);border-left:3px solid var(--in-burgundy)}
+.spot.partner{background:var(--in-blue-light);border-left:3px solid var(--in-blue)}
+.spot-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.spot.direct .spot-label{color:var(--in-burgundy)}
+.spot.partner .spot-label{color:var(--in-blue)}
+.spot-name{font-family:'Source Serif 4',serif;font-size:15px;font-weight:700;color:var(--in-charcoal);margin-bottom:2px}
+.spot-role{font-size:11px;color:var(--in-warm-gray);margin-bottom:8px}
+.spot-text{font-size:12px;color:var(--in-charcoal);line-height:1.55}
+.playbook{background:var(--in-white);border:1px solid var(--in-subtle);border-radius:4px;padding:24px;margin-bottom:24px}
+.play-title{font-family:'Source Serif 4',serif;font-size:15px;font-weight:700;color:var(--in-charcoal);margin-bottom:12px}
+.play-text{font-size:13px;color:var(--in-charcoal);line-height:1.6;margin-bottom:16px}
+.play-sequence{display:flex;flex-direction:column;gap:8px}
+.play-step{display:flex;gap:12px;padding:10px 14px;background:var(--in-bg);border-radius:4px;align-items:flex-start}
+.play-num{font-size:10px;font-weight:600;min-width:20px;flex-shrink:0;margin-top:2px;color:var(--in-blue)}
+.play-step.warn .play-num{color:var(--in-burgundy)}
+.play-detail{font-size:12px;color:var(--in-charcoal);line-height:1.5}
+.msg-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.msg{border-radius:4px;padding:20px;font-size:12.5px;line-height:1.6}
+.msg.direct{background:var(--in-white);border:1px solid var(--in-subtle);border-top:3px solid var(--in-burgundy)}
+.msg.partner{background:var(--in-blue-light);border:1px solid rgba(74,122,155,0.15);border-top:3px solid var(--in-blue)}
+.msg-label{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px}
+.msg.direct .msg-label{color:var(--in-burgundy)}
+.msg.partner .msg-label{color:var(--in-blue)}
+.msg-subject{font-weight:600;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--in-subtle);color:var(--in-charcoal);font-size:12px}
+.msg p{margin-bottom:8px;color:var(--in-charcoal)}
+.msg p:last-child{margin-bottom:0}
+.method-footer{padding-top:16px;border-top:1px solid var(--in-border);display:flex;gap:12px;align-items:flex-start}
+.method-icon{width:28px;height:28px;border-radius:50%;background:var(--in-subtle);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.method-text{font-size:10px;color:var(--in-warm-gray);line-height:1.5}
+.method-text strong{color:var(--in-charcoal)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div><div class="brand-name">Initech</div><div class="brand-sub">Innovative Technology</div></div>
+    <div class="brand-tag">Account Intelligence Dossier · Hybrid Motion</div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Mid-Market Prospect · Channel-First Recommended</div>
+    <div class="hero-title">Oscorp Industries</div>
+    <div class="hero-subtitle">Industrial-biotech conglomerate · Pharma research, defense biotech, advanced materials</div>
+    <div class="hero-tags">
+      <span class="hero-tag">FDA Compliance</span>
+      <span class="hero-tag">Operational Consistency</span>
+      <span class="hero-tag">Cross-Facility</span>
+      <span class="hero-tag">SI Partnership</span>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-val">Feb</div><div class="hero-stat-label">FDA findings: process consistency gap</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">Q1</div><div class="hero-stat-label">"Single source of truth" on earnings</div></div>
+      <div class="hero-stat"><div class="hero-stat-val">3</div><div class="hero-stat-label">Ops VP roles posted (45 days)</div></div>
+    </div>
+  </div>
+
+  <div class="sec">Why this account matters</div>
+  <div class="context-text">Oscorp is operating under explicit regulatory pressure (FDA findings requiring cross-facility process consistency), explicit strategic mandate ("single source of operational truth" announced on Q1 earnings call), and explicit hiring activity (three operations VP roles posted across labs and supply chain in 45 days). Harry Osborn is in the chair where the operational consistency initiative either succeeds or becomes a visible failure.</div>
+
+  <div class="sec channel">Channel partner context · Strongly recommended path</div>
+  <div class="channel-context">
+    <div class="channel-partner-name">Cyberdyne Systems</div>
+    <div class="channel-partner-type">AppMod &amp; Regulated-Industry SI · FDA Compliance Practice</div>
+    <div class="channel-text">Cyberdyne already holds the Oscorp manufacturing systems modernization contract. Their FDA-compliance practice is deepening across pharma and biotech. They are actively building a vendor portfolio for the workflow and operational intelligence layer, which Cyberdyne does not build themselves. Initech's consolidation positioning fits Cyberdyne's practice mandate cleanly. Cyberdyne's presence in the manufacturing modernization gives them a clear trust-transfer angle that direct Initech outreach cannot match. If direct outreach happens first, Cyberdyne may treat Initech as a competitive vendor rather than a portfolio partner.</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="sec">End customer buying committee</div>
+    <table class="ct">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Norman Osborn</td><td>CEO</td><td>Primary buyer for strategic vendor decisions. Publicly committed to "single source of truth." Final approval.</td></tr>
+        <tr><td>Harry Osborn</td><td>EVP Operations</td><td>Operational owner. Newly promoted, carrying his father's mandate with authority but limited operational depth. Runs the evaluation.</td></tr>
+        <tr><td>Otto Octavius</td><td>Chief Scientist</td><td>Influence-only but powerful. Will object loudly to anything that disrupts research workflows without clear scientific benefit.</td></tr>
+        <tr><td>Mendel Stromm</td><td>CTO</td><td>Technical approval. Long-tenured, will scrutinize architecture decisions for long-term viability.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div class="sec channel">Channel partner buying committee · Cyberdyne Systems</div>
+    <table class="ct channel">
+      <thead><tr><th>Contact</th><th>Role</th><th>Involvement</th></tr></thead>
+      <tbody>
+        <tr><td>Sarah Connor</td><td>MD, Regulated Industries</td><td>Owns the Oscorp account. Decides which vendors enter the operational consistency initiative. Building a vendor portfolio for pharma and biotech.</td></tr>
+        <tr><td>Miles Dyson</td><td>Practice Lead, FDA Compliance</td><td>Technical evaluator. Recommends to Sarah which vendors have the regulated-industry depth to survive Oscorp's requirements.</td></tr>
+        <tr><td>Kyle Reese</td><td>Senior Engagement Mgr</td><td>Day-to-day Oscorp delivery lead. Owns coordination between Cyberdyne and the workflow vendor during deployment.</td></tr>
+        <tr><td>Tarissa Dyson</td><td>Head of Vendor Partnerships</td><td>Approves new vendor relationships. Initech has to clear her economics and compliance-practice review.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sec">Decision-maker spotlights</div>
+  <div class="spotlights">
+    <div class="spot direct">
+      <div class="spot-label">Direct motion · End customer</div>
+      <div class="spot-name">Harry Osborn</div>
+      <div class="spot-role">EVP Operations, Oscorp Industries</div>
+      <div class="spot-text">Newly promoted to lead the operations function. Carrying his father's "single source of truth" mandate, with authority but limited operational depth. Buys vendors who can guide him through implementation rather than expect him to drive it. Norman is the strategic sponsor and final approver, but Harry runs the evaluation.</div>
+    </div>
+    <div class="spot partner">
+      <div class="spot-label">Channel motion · Cyberdyne Systems</div>
+      <div class="spot-name">Sarah Connor</div>
+      <div class="spot-role">MD, Regulated Industries</div>
+      <div class="spot-text">Owns the Oscorp account and the vendor recommendations flowing into the operational consistency initiative. Initech's consolidation story is regulated-industry-specific in a way that helps Sarah's practice positioning. The channel ask is structured as a portfolio-fit conversation, not a one-off vendor pitch.</div>
+    </div>
+  </div>
+
+  <div class="playbook">
+    <div class="play-title">Rep engagement playbook</div>
+    <div class="play-text">Channel-first sequence is strongly recommended because Cyberdyne already has the Oscorp manufacturing modernization engagement and the FDA-compliance practice depth that gives them legitimate trust transfer Initech cannot replicate from outside.</div>
+    <div class="sec" style="margin-top:16px">Recommended sequence</div>
+    <div class="play-sequence">
+      <div class="play-step"><div class="play-num">01</div><div class="play-detail"><strong>Open with Sarah and Miles</strong> to establish portfolio fit. Frame Initech as the workflow layer that makes Cyberdyne's regulated-industries practice more complete on Oscorp.</div></div>
+      <div class="play-step"><div class="play-num">02</div><div class="play-detail"><strong>Cyberdyne co-introduces Initech</strong> into the Oscorp operational consistency initiative alongside the manufacturing modernization work already underway.</div></div>
+      <div class="play-step"><div class="play-num">03</div><div class="play-detail"><strong>Direct outreach to Harry follows Cyberdyne's introduction,</strong> not precedes it. Position as a continuation of the Cyberdyne-led modernization, not an independent vendor pitch.</div></div>
+      <div class="play-step warn"><div class="play-num">&#9888;</div><div class="play-detail">If direct outreach happens first, Cyberdyne may treat Initech as competitive rather than complementary. Sequence matters here.</div></div>
+    </div>
+  </div>
+
+  <div class="sec">Ready-to-send opening messages</div>
+  <div class="msg-grid">
+    <div class="msg direct">
+      <div class="msg-label">Direct · Send after channel intro</div>
+      <div class="msg-subject">Subject: The single source of operational truth initiative</div>
+      <p>Harry,</p>
+      <p>Saw the Q1 earnings commentary about the single source of operational truth initiative, and the three ops VP postings since. The FDA findings from February make this a forcing function, not a strategic option.</p>
+      <p>The thing most industrial conglomerates underestimate is how much of the work is reconciling the workflow chains each facility built independently over years. A platform purchase alone does not solve it.</p>
+      <p>Initech's implementation approach is built for exactly this kind of multi-facility process reconciliation. We are also in conversation with Cyberdyne about how this fits the manufacturing systems work they are leading for Oscorp.</p>
+      <p>Worth 30 minutes? Happy to come prepared with the specific FDA-finding context.</p>
+    </div>
+    <div class="msg partner">
+      <div class="msg-label">Channel · Send first</div>
+      <div class="msg-subject">Subject: Cyberdyne's Oscorp engagement and the operational consistency layer</div>
+      <p>Sarah,</p>
+      <p>Cyberdyne's lead position on the Oscorp manufacturing modernization is the right context for this outreach. The "single source of truth" initiative sits one layer up from manufacturing systems. The workflow consolidation piece is exactly the gap Initech fills, and it is not a layer Cyberdyne builds.</p>
+      <p>Initech makes Cyberdyne's regulated-industries practice more complete on Oscorp without overlapping anything you already deliver. The FDA-finding pressure means Oscorp will move within the next two quarters; the question is whether Cyberdyne brings the workflow layer in or Oscorp shops it independently.</p>
+      <p>The right next step is probably a 30-minute conversation with you and Miles about portfolio fit. Open to a call this week or next?</p>
+    </div>
+  </div>
+
+  <div class="method-footer">
+    <div class="method-icon">&#9881;</div>
+    <div class="method-text"><strong>Intelligence sourcing.</strong> Assembled from publicly available signals (FDA filings, earnings calls, job postings, trade press) combined with proprietary signal scoring. No private data was used. Signal freshness: all signals verified within the past 30 days.</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redline Growth · Impact Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1D24; --graphite:#464B55; --gray:#6E7388; --amber:#C87041; --blue:#5D7E8A;
+  --green:#8A9B72; --gold:#C9A44D; --vellum:#E8E4D8; --linen:#B8A898;
+  --cream:#FAF1EC; --amber50:#E4B8A0; --white:#FFFFFF;
+  --head:'Space Grotesk',Arial,sans-serif; --body:'DM Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:'JetBrains Mono','Courier New',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);color:var(--ink);background:var(--vellum);line-height:1.5;font-size:14px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 50px}
+.kick{font-family:var(--mono);font-size:11px;letter-spacing:2.5px;color:var(--amber);text-transform:uppercase;margin-bottom:6px}
+h1.title{font-family:var(--head);font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.5px}
+.sub{font-size:14.5px;color:var(--graphite);margin-top:6px;max-width:840px;line-height:1.55}
+.rule{height:6px;background:var(--amber);border-radius:3px;margin:14px 0 22px;width:100%}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--graphite);margin-bottom:5px}
+.field .hint{font-size:11px;color:var(--gray);font-weight:400}
+input[type=number],input[type=text],select{width:100%;font-family:var(--body);font-size:14px;color:var(--ink);background:var(--white);border:1.5px solid var(--linen);border-radius:8px;padding:8px 10px}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--amber)}
+input[type=range]{width:100%;accent-color:var(--amber);margin:0}
+.rangeval{font-family:var(--mono);font-size:13px;color:var(--amber);font-weight:500}
+.money{position:relative}
+.money::before{content:"$";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--gray);z-index:1}
+.money input{padding-left:22px}
+.seg{display:flex;gap:5px}
+.seg button{flex:1;font-family:var(--body);font-size:11.5px;font-weight:600;color:var(--graphite);background:var(--white);border:1.5px solid var(--linen);border-radius:7px;padding:7px 3px;cursor:pointer;transition:.12s}
+.seg button.on{background:var(--amber);border-color:var(--amber);color:var(--white)}
+.beat.sup .seg button.on{background:var(--blue);border-color:var(--blue)}
+.modbtn{width:100%;font-family:var(--head);font-weight:700;font-size:13px;color:var(--graphite);background:var(--white);border:1.5px solid var(--linen);border-radius:8px;padding:10px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.modbtn.on{background:var(--ink);border-color:var(--ink);color:var(--cream)}
+.modbtn .st{font-family:var(--mono);font-size:11px}
+.readout{background:var(--white);border:1px solid var(--linen);border-left:4px solid var(--amber);border-radius:0 8px 8px 0;padding:9px 12px;font-size:12.5px;color:var(--graphite);line-height:1.45}
+.readout b{color:var(--ink);font-family:var(--mono)}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}
+.kpi{flex:1 1 120px;background:var(--white);border:1px solid var(--linen);border-radius:9px;padding:11px 12px}
+.kpi .lab{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--gray)}
+.kpi .v{font-family:var(--head);font-weight:700;font-size:20px;margin-top:3px}
+.kpi .v.green{color:var(--green)} .kpi .v.amber{color:var(--amber)} .kpi .v.blue{color:var(--blue)}
+.note{font-size:11.5px;color:var(--graphite);font-style:italic;margin-top:10px;line-height:1.45}
+.illus{font-family:var(--mono);font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px;background:rgba(201,164,77,.14);display:inline-block;padding:2px 7px;border-radius:4px;margin-left:6px;vertical-align:middle}
+.foot{font-family:var(--mono);font-size:11px;color:var(--gray);margin-top:18px;text-align:center}
+.layer{background:var(--cream);border:1px solid var(--linen);border-radius:12px;padding:18px 20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(26,29,36,.05)}
+.layer-eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+.layer h2{font-family:var(--head);font-size:19px;font-weight:700;margin-bottom:9px;letter-spacing:-.3px}
+.story{font-size:13.5px;color:var(--graphite);line-height:1.58;max-width:78ch;margin-bottom:14px}
+.ctrls{display:grid;grid-template-columns:repeat(4,1fr);grid-template-areas:"bill orders amseats recseats" "margin fill accmon candlive" ". . ordearly .";gap:14px 16px;align-items:start;margin-bottom:16px}
+.ga-bill{grid-area:bill}.ga-margin{grid-area:margin}.ga-orders{grid-area:orders}.ga-fill{grid-area:fill}.ga-amseats{grid-area:amseats}.ga-accmon{grid-area:accmon}.ga-ordearly{grid-area:ordearly}.ga-recseats{grid-area:recseats}.ga-candlive{grid-area:candlive}
+.metric{font-family:var(--mono);font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--graphite);font-weight:700;margin-bottom:-5px}
+.ctrls .field{display:flex;flex-direction:column}
+.ctrls .field label{min-height:30px;display:flex;align-items:flex-end;gap:5px}
+.desks{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-bottom:20px}
+@media(max-width:820px){.desks{grid-template-columns:1fr}
+  .desks>:nth-child(1){order:1} /* demand head */
+  .desks>:nth-child(3){order:2} /* D1 */
+  .desks>:nth-child(5){order:3} /* D2 */
+  .desks>:nth-child(7){order:4} /* demand subtotal */
+  .desks>:nth-child(2){order:5} /* recruiting head */
+  .desks>:nth-child(4){order:6} /* S1 */
+  .desks>:nth-child(6){order:7} /* S2 */
+  .desks>:nth-child(8){order:8} /* recruiting subtotal */
+  .ctrls{grid-template-columns:1fr 1fr;grid-template-areas:none}
+  .ctrls .field{grid-area:auto}}
+.colhead{font-family:var(--head);font-weight:700;font-size:15px;display:flex;align-items:center;gap:9px;padding:2px}
+.colhead::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--amber);flex:none}
+.colhead.sup::before{background:var(--blue)}
+.colhead small{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--gray);font-weight:400}
+.beat{background:var(--white);border:1px solid var(--linen);border-radius:11px;padding:15px 16px;display:flex;flex-direction:column;height:100%}
+.beat.lead{background:var(--cream)}
+.beat .bt{font-family:var(--head);font-weight:700;font-size:14.5px;margin-bottom:8px}
+.beat .story{font-size:12.8px;margin-bottom:11px;max-width:none}
+.beat-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.beat-foot .field{margin:0}
+.twobox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tb{background:var(--white);border:1px solid var(--linen);border-radius:9px;padding:9px 11px}
+.tb.up{background:var(--cream);border-left:3px solid var(--amber)}
+.beat.sup .tb.up{border-left-color:var(--blue)}
+.tb .tl{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--gray)}
+.tb .tv{font-family:var(--head);font-weight:700;font-size:18px;margin-top:3px}
+.tv.sm{font-size:13px;line-height:1.25}
+.tb.up .tv{color:var(--amber)}
+.beat.sup .tb.up .tv{color:var(--blue)}
+.tb .ts{font-size:10px;color:var(--gray);margin-top:2px;line-height:1.3}
+.tb .ts b{font-family:var(--mono);color:var(--graphite);font-weight:700}
+.tb.up .ts b{color:var(--amber)}
+.beat.sup .tb.up .ts b{color:var(--blue)}
+.d0row{display:flex;gap:10px;align-items:flex-end}
+.d0row .readout{flex:1}
+.field.narrow{width:92px;flex:none}
+.field.narrow input{padding:8px}
+.desk-sub{background:var(--ink);color:var(--cream);border-radius:11px;padding:13px 16px;font-size:13px;line-height:1.5}
+.desk-sub b{color:#fff;font-family:var(--mono)}
+.pricing{display:flex;flex-wrap:wrap;gap:14px;margin-top:6px}
+.pricing .field{flex:1 1 160px}
+.drawer{margin-top:6px}
+.drawer summary{cursor:pointer;font-family:var(--head);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--graphite);padding:12px 0;list-style:none;border-top:1px solid var(--linen)}
+.drawer summary::-webkit-details-marker{display:none}
+.drawer summary::before{content:"+ ";color:var(--amber)}
+.drawer[open] summary::before{content:"\2013 "}
+.drawer-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 16px;padding:6px 2px 14px}
+</style>
+<style>p,li,span,div,td,h1,h2,h3,h4{text-wrap:pretty}</style></head>
+<body>
+<div class="wrap">
+
+  <div class="kick">Redline Growth · Staffing &amp; Recruiting</div>
+  <h1 class="title">Redline Growth Impact Calculator</h1>
+  <div class="sub">Set the office as it runs today, then walk each desk.<br>The page calculates the impact as you fill out the page fields. Total potential impact is tallied at the bottom.</div>
+  <div class="rule"></div>
+
+  <!-- LAYER 1 -->
+  <div class="layer">
+    <div class="layer-eyebrow">Layer 1 · the firm today</div>
+    <h2>Start with the office as it runs today</h2>
+    <p class="story">A few numbers set the ground everything else moves from, so put in where you are now, not where you want to be.<br>Value is measured against gross profit, the spread you keep, never against bill revenue.</p>
+    <div class="ctrls">
+      <div class="field ga-bill"><label>GP per producer / yr <span class="hint">benchmark</span></label><div class="money"><input type="text" inputmode="numeric" id="gpPerProd" value="120,000"></div></div>
+      <div class="field ga-margin"><label>Gross margin % <span class="hint">the spread</span></label><input type="number" id="gmPct" value="25"></div>
+      <div class="field ga-orders"><label>Job orders / yr, today</label><input type="number" id="orders" value="120"></div>
+      <div class="field ga-fill"><label>Fill rate, today <span class="rangeval" id="fillVal">50%</span></label><input type="range" id="fillRate" min="20" max="90" step="1" value="50"></div>
+      <div class="field ga-amseats"><label>Demand desk · AM seats</label><input type="number" id="salesSeats" value="4"></div>
+      <div class="field ga-recseats"><label>Recruiting desk · recruiter seats</label><input type="number" id="recSeats" value="6"></div>
+      <div class="field ga-accmon"><label>Accounts each AM actively monitors</label><input type="number" id="companiesPerAM" value="20"></div>
+      <div class="field ga-candlive"><label>Candidates each recruiter keeps live</label><input type="number" id="candsPerRec" value="75"></div>
+      <div class="field ga-ordearly"><label>Orders caught early in a year</label><input type="number" id="ordersEarly" value="40"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">Producers</div><div class="v" id="fc_prod">10</div></div>
+      <div class="kpi"><div class="lab">Billed revenue</div><div class="v" id="fc_bill">$4.8M</div></div>
+      <div class="kpi"><div class="lab">Placements / yr</div><div class="v" id="fc_place">60</div></div>
+      <div class="kpi"><div class="lab">GP / placement</div><div class="v" id="fc_gpfill">$10k</div></div>
+      <div class="kpi"><div class="lab">Gross profit today</div><div class="v" id="fc_gp">$600k</div></div>
+    </div>
+  </div>
+
+  <!-- LAYER 2 -->
+  <div class="desks">
+    <div class="colhead">Demand desk <small>accounts</small></div>
+    <div class="colhead sup">Recruiting desk <small>talent</small></div>
+    <!-- D1 -->
+    <div class="beat">
+      <div class="bt">Acquire new accounts</div>
+      <p class="story">Before a company is a client, it is a prospect the AM works to sign as an approved vendor, and a rep can actively monitor only a limited set at once.</p>
+      <div class="beat-foot">
+        <div class="metric">Prospect Accounts monitored</div>
+        <div class="twobox">
+          <div class="tb"><div class="tl">Per AM, today</div><div class="tv" id="d1_seat">20</div><div class="ts"><b id="d1_desk">80</b> across the desk</div></div>
+          <div class="tb up"><div class="tl">With Redline</div><div class="tv sm">Entire serviceable market</div><div class="ts">every account that fits your Ideal Account Profile, not already a client</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- S1 -->
+    <div class="beat sup">
+      <div class="bt">Build and monitor the talent pool</div>
+      <p class="story">A recruiter's standing asset is a pool of known candidates, built before any order exists, then watched for the early signs someone is ready to move.</p>
+      <div class="beat-foot">
+        <div class="metric">Candidates monitored</div>
+        <div class="twobox">
+          <div class="tb"><div class="tl">Per recruiter, today</div><div class="tv" id="s1_seat">75</div><div class="ts"><b id="s1_desk">375</b> across the desk</div></div>
+          <div class="tb up"><div class="tl">With Redline</div><div class="tv sm">Entire qualified pool</div><div class="ts">every candidate matching your Ideal Candidate Profile on first-pass qualifications</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- D2 -->
+    <div class="beat">
+      <div class="bt">Work early orders from the book</div>
+      <p class="story">Once a company is a client, reqs open across the book at their own pace, and a strong relationship can surface them early, but no rep can stay deep across every account at once.</p>
+      <div class="beat-foot">
+        <div class="metric">Orders caught early</div>
+        <div class="twobox">
+          <div class="tb"><div class="tl">Per AM, today</div><div class="tv" id="d2_seat">10</div><div class="ts"><b id="d2_desk">40</b> orders / yr</div></div>
+          <div class="tb up"><div class="tl">Per AM, with Redline</div><div class="tv" id="d2_tot_seat">13</div><div class="ts"><b id="d2_tot_desk">50</b> orders / yr</div></div>
+        </div>
+        <div class="hint" id="d2_hint"></div>
+      </div>
+    </div>
+    <!-- S2 -->
+    <div class="beat sup">
+      <div class="bt">Match and fill the orders</div>
+      <p class="story">The talent you actually want is mapped to the companies that hold it and reached before they hit the market, so the same recruiters fill more of the orders they work.</p>
+      <div class="beat-foot">
+        <div class="metric">Order fill rate</div>
+        <div class="twobox">
+          <div class="tb"><div class="tl">Desk today</div><div class="tv" id="s2_base">50%</div><div class="ts" id="s2_base_s">60 placements / yr</div></div>
+          <div class="tb up"><div class="tl">Desk with Redline</div><div class="tv" id="s2_tot">63%</div><div class="ts" id="s2_tot_s">75 placements / yr</div></div>
+        </div>
+        <div class="hint" id="s2_hint"></div>
+      </div>
+    </div>
+
+    <!-- subtotals -->
+    <div class="desk-sub">Signing more of the right accounts and working their orders earlier, the accounts desk drives <b id="d_sub">$50k</b> of the added gross profit a year.</div>
+    <div class="desk-sub sup">Filling more, and faster, from a deeper pre-built pool, the recruiting desk drives <b id="s_sub">$50k</b> of the added gross profit a year.</div>
+  </div>
+
+  <!-- FOOT -->
+  <div class="layer">
+    <div class="layer-eyebrow">The office, after</div>
+    <h2>Put both desks together</h2>
+    <p class="story">The accounts desk brings in more orders, the recruiting desk fills more of the ones it works, and because those two compound, the office wins more and keeps more of it. Here is the same office, after.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">New gross profit / yr</div><div class="v green" id="f_incr">$100k</div></div>
+      <div class="kpi"><div class="lab">GP uplift</div><div class="v amber" id="f_uplift">+17%</div></div>
+      <div class="kpi"><div class="lab">Subscription / mo</div><div class="v" id="f_fee">$10k</div></div>
+      <div class="kpi"><div class="lab">Return</div><div class="v blue" id="f_roi">1.9&#215;</div></div>
+    </div>
+    <div class="note" id="f_net"></div>
+  </div>
+
+  <details class="drawer">
+    <summary>Pricing and assumptions, all adjustable</summary>
+    <div class="illus" style="margin:2px 0 10px">Illustrative defaults · refine with pilot data</div>
+    <div class="pricing">
+      <div class="field"><button class="modbtn on" id="modA"><span>Account Acquisition</span><span class="st">ON</span></button></div>
+      <div class="field"><button class="modbtn on" id="modB"><span>Recruiter Support</span><span class="st">ON</span></button></div>
+    </div>
+    <div class="illus" style="margin:10px 0 0">Subscription set by gross profit band · billed quarterly</div>
+    <div class="bandref" id="bandref"></div>
+    <div class="drawer-body" style="margin-top:6px">
+      <div class="field"><label>Early-catch lift % <span class="hint">ceiling ~40</span></label><input type="number" id="earlyLift" value="25"></div>
+      <div class="field"><label>Placement lift %</label><input type="number" id="placeLift" value="25"></div>
+      <div class="field"><label>Fill rate ceiling %</label><input type="number" id="fillCeil" value="85"></div>
+      <div class="field"><label>Recruiter hrs/yr</label><input type="number" id="recHrs" value="1500"></div>
+      <div class="field"><label>Sourcing share of time %</label><input type="number" id="srcFrac" value="40"></div>
+      <div class="field"><label>Sourcing time recovered %</label><input type="number" id="srcRec" value="30"></div>
+    </div>
+  </details>
+
+  <div class="foot">Redline Growth Impact Calculator · illustrative, every input adjustable · not a quote</div>
+</div>
+
+<style>
+.bandref{margin-top:8px}
+.bandrow{display:flex;justify-content:space-between;font-family:'JetBrains Mono','Courier New',monospace;font-size:11.5px;padding:4px 9px;color:#464B55;border-bottom:1px solid rgba(0,0,0,.06)}
+.bandrow:last-child{border-bottom:none}
+.bandrow.act{background:#F1DBCF;color:#1A1D24;font-weight:600;border-bottom:none;border-radius:5px}
+</style>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var ST={modA:true,modB:true};
+function fmt$(n){n=Math.round(n);var s=n<0?"-":"";n=Math.abs(n);if(n>=1e6)return s+"$"+(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M";if(n>=1e3)return s+"$"+Math.round(n/1e3)+"k";return s+"$"+n;}
+function fmtPct(x,d){return (x*100).toFixed(d==null?1:d)+"%"}
+function num(id){var v=parseFloat(String($(id).value).replace(/,/g,""));return isNaN(v)?0:v}
+function fmtMoneyField(id){var el=$(id);var dg=el.value.replace(/[^0-9]/g,"");el.value=dg?Number(dg).toLocaleString("en-US"):"";}
+function cf(m){return m===1?0.34:m===2?0.67:1.0;}
+function n0(n){return Math.round(n).toLocaleString("en-US");}
+var BANDS=[[1200000,1700000,10000],[1700000,2400000,14000],[2400000,3400000,20000],[3400000,4800000,28000],[4800000,6800000,40000]];
+function subMo(gp){for(var i=0;i<BANDS.length;i++){if(gp<BANDS[i][1])return BANDS[i][2];}return null;}
+
+function compute(){
+  var gpPerProd=num("gpPerProd"), gmPct=num("gmPct")/100, orders=num("orders"), fillRate=num("fillRate")/100;
+  var salesSeats=num("salesSeats"), recSeats=num("recSeats");
+  var fillCeil=num("fillCeil")/100;
+  var recHrs=num("recHrs"), srcFrac=num("srcFrac")/100, srcRec=num("srcRec")/100;
+  var accPerAM=num("companiesPerAM"), candPerRec=num("candsPerRec"), ordersEarly=num("ordersEarly");
+  var earlyLift=num("earlyLift")/100, placeLift=num("placeLift")/100;
+
+  var producers=salesSeats+recSeats;
+  var GP=producers*gpPerProd, bill=gmPct>0?GP/gmPct:0, fills=orders*fillRate, gpPerFill=fills>0?GP/fills:0;
+
+  var newFillRate=Math.min(fillCeil,fillRate*(1+placeLift)), newFills=orders*newFillRate;
+  var realPlaceLift=fillRate>0?(newFillRate-fillRate)/fillRate:0;
+  var GP_CAP=1.60;
+  var effDemand=ST.modA?(orders>0?earlyLift*ordersEarly/orders:0):0;
+  var effSupply=ST.modB?realPlaceLift:0;
+  var upliftGP=Math.min(GP_CAP,(1+effDemand)*(1+effSupply)), incrGP=GP*(upliftGP-1);
+  var ld=Math.log(1+effDemand), ls=Math.log(1+effSupply), lt=ld+ls;
+  var shareD=lt>0?ld/lt:0, shareS=lt>0?ls/lt:0;
+  var demandGP=incrGP*shareD, supplyGP=incrGP*shareS;
+
+  var hrsFreed=recSeats*recHrs*srcFrac*srcRec;
+
+  // first cards: today number vs qualitative ceiling
+  var d1Seat=accPerAM, d1Desk=accPerAM*salesSeats;
+  var s1Seat=candPerRec, s1Desk=candPerRec*recSeats;
+  // demand card 2: early orders caught today, +lift
+  var d2Desk=ordersEarly, d2Seat=salesSeats?ordersEarly/salesSeats:0;
+  var d2TotDesk=ordersEarly*(1+earlyLift), d2TotSeat=salesSeats?d2TotDesk/salesSeats:0;
+  // supply card 2: fill rate and placements, capped delta computed above
+
+  var feeMo=subMo(GP), custom=(feeMo===null);
+  var feeYr=custom?0:feeMo*12, feeQ=custom?0:feeYr/4;
+  var feePctGP=(custom||GP<=0)?0:feeYr/GP, net=custom?0:incrGP-feeYr, roi=custom?0:(feeYr>0?incrGP/feeYr:0);
+
+  return {GP:GP,orders:orders,fillRate:fillRate,fills:fills,gpPerFill:gpPerFill,upliftGP:upliftGP,incrGP:incrGP,
+    demandGP:demandGP,supplyGP:supplyGP,hrsFreed:hrsFreed,
+    d1Seat:d1Seat,d1Desk:d1Desk,s1Seat:s1Seat,s1Desk:s1Desk,
+    d2Seat:d2Seat,d2Desk:d2Desk,d2TotSeat:d2TotSeat,d2TotDesk:d2TotDesk,earlyLift:earlyLift,
+    fillRate2:newFillRate,fills2:newFills,placeLift:placeLift,
+    salesSeats:salesSeats,recSeats:recSeats,producers:producers,bill:bill,
+    feeMo:feeMo,feeYr:feeYr,feeQ:feeQ,custom:custom,feePctGP:feePctGP,net:net,roi:roi};
+}
+function render(){
+  var d=compute();
+  $("fc_gp").textContent=fmt$(d.GP);
+  $("fc_prod").textContent=Math.round(d.producers);
+  $("fc_bill").textContent=fmt$(d.bill);
+  $("fc_place").textContent=Math.round(d.fills);
+  $("fc_gpfill").textContent=fmt$(d.gpPerFill);
+
+
+  $("d1_seat").textContent=n0(d.d1Seat); $("d1_desk").textContent=n0(d.d1Desk);
+  $("s1_seat").textContent=n0(d.s1Seat); $("s1_desk").textContent=n0(d.s1Desk);
+  $("d2_seat").textContent=n0(d.d2Seat); $("d2_desk").textContent=n0(d.d2Desk);
+  $("d2_tot_seat").textContent=n0(d.d2TotSeat)+"+"; $("d2_tot_desk").textContent=n0(d.d2TotDesk)+"+";
+  $("d2_hint").innerHTML="A "+Math.round(d.earlyLift*100)+"% lift from automated monitoring and alerting on the book. Signal-enriched prospect identification has shown up to 40% in comparable sales data, so 25% is the conservative setting.";
+  $("s2_base").textContent=fmtPct(d.fillRate,0); $("s2_base_s").innerHTML="<b>"+n0(d.fills)+"</b> placements / yr";
+  $("s2_tot").textContent=fmtPct(d.fillRate2,0); $("s2_tot_s").innerHTML="<b>"+n0(d.fills2)+"+</b> placements / yr";
+  $("s2_hint").innerHTML="The same coverage that lifts the fill rate, mapped pools and availability signals in place of manual board work, returns about "+n0(d.hrsFreed)+" sourcing hours to the desk a year, so it fills more without adding a recruiter.";
+
+  $("d_sub").textContent=fmt$(d.demandGP);
+  $("s_sub").textContent=fmt$(d.supplyGP);
+
+  $("f_incr").textContent=fmt$(d.incrGP);
+  $("f_uplift").textContent="+"+Math.round((d.upliftGP-1)*100)+"%";
+  $("f_fee").textContent=d.custom?"Custom":fmt$(d.feeMo);
+  $("f_roi").textContent=d.custom?"\u2014":d.roi.toFixed(1)+"\u00D7";
+  $("f_net").innerHTML=d.custom
+    ? "Above <b>$6.8M</b> of gross profit the engagement moves to a custom scope, so the bands stop here. Let's scope it."
+    : "At <b>"+fmt$(d.feeMo)+"</b> a month, <b>"+fmt$(d.feeQ)+"</b> billed quarterly, about <b>"+fmtPct(d.feePctGP,0)+"</b> of gross profit. After the subscription the office is ahead by <b>"+fmt$(d.net)+"</b>.";
+  var br="";for(var bi=0;bi<BANDS.length;bi++){var b=BANDS[bi],act=(d.GP>=b[0]&&d.GP<b[1]);br+="<div class='bandrow"+(act?" act":"")+"'><span>"+fmt$(b[0])+" to "+fmt$(b[1])+" GP</span><span>"+fmt$(b[2])+" / mo</span></div>";}
+  br+="<div class='bandrow"+(d.GP>=6800000?" act":"")+"'><span>$6.8M+ GP</span><span>Custom</span></div>";
+  $("bandref").innerHTML=br;
+  equalizeStories();reportHeight();
+}
+function equalizeStories(){
+  var st=document.querySelectorAll(".desks .beat .story");
+  for(var i=0;i<st.length;i+=2){
+    if(!st[i+1])break;
+    st[i].style.minHeight="0px"; st[i+1].style.minHeight="0px";
+    var h=Math.max(st[i].offsetHeight,st[i+1].offsetHeight);
+    st[i].style.minHeight=h+"px"; st[i+1].style.minHeight=h+"px";
+  }
+}
+function reportHeight(){try{parent.postMessage({type:"resize",height:document.body.scrollHeight},"*");}catch(e){}}
+
+document.querySelectorAll(".seg").forEach(function(seg){
+  seg.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      seg.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on"); ST[seg.dataset.k]=parseInt(b.dataset.s,10); render();
+    });
+  });
+});
+function wireMod(id,key){$(id).addEventListener("click",function(){
+  ST[key]=!ST[key]; $(id).classList.toggle("on",ST[key]); $(id).querySelector(".st").textContent=ST[key]?"ON":"OFF"; render();
+});}
+wireMod("modA","modA"); wireMod("modB","modB");
+$("fillRate").addEventListener("input",function(){$("fillVal").textContent=num("fillRate")+"%";render()});
+["gmPct","orders","salesSeats","recSeats","fillCeil","recHrs","srcFrac","srcRec","companiesPerAM","candsPerRec","ordersEarly","earlyLift","placeLift"].forEach(function(id){$(id).addEventListener("input",render)});
+$("gpPerProd").addEventListener("input",function(){fmtMoneyField("gpPerProd");render()});
+window.addEventListener("resize",function(){equalizeStories();reportHeight();});setTimeout(function(){equalizeStories();reportHeight();},300);
+if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){equalizeStories();reportHeight();});}
+fmtMoneyField("gpPerProd"); $("fillVal").textContent=num("fillRate")+"%"; render(); equalizeStories(); reportHeight();
+</script>
+</body>
+</html>

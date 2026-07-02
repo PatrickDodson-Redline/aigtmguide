@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline Impact Calculator · Redline Growth</title>
+<style>
+/* ─── MERIDIAN DESIGN TOKENS ────────────────────────────────────────────── */
+:root {
+  --nav-dark:        #E8E4D8;
+  --chart-table:     #EDE9E0;
+  --amber:           #C87041;
+  --amber-dark:      #A85E2C;
+  --amber-light:     #D69471;
+  --amber-faint:     #FAF1EC;
+  --blue:            #5D7E8A;
+  --blue-dark:       #466B72;
+  --blue-faint:      #EFF2F3;
+  --green:           #8A9B72;
+  --green-dark:      #6A7B58;
+  --green-faint:     #F3F5F1;
+  --vellum:          #E8E4D8;
+  --vellum-dark:     #D4CFC4;
+  --instrument-gray: #6E7388;
+  --graphite:        #464B55;
+  --worn-linen:      #B8A898;
+  --surface-1:       #F0EDE4;
+  --surface-2:       #FAF8F4;
+  --surface-3:       #F0EDE4;
+  --border-subtle:   rgba(0,0,0,0.07);
+  --border-mid:      rgba(0,0,0,0.12);
+  --border-strong:   rgba(200,112,65,0.3);
+  --text-primary:    #1A1D24;
+  --text-secondary:  #464B55;
+  --text-muted:      #6E7380;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+
+/* ─── SEGMENT PRESET CHIPS ──────────────────────────────────────────────── */
+.segment-preset {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.segment-preset-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+.segment-chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+.chip-segment {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-mid);
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: var(--surface-2);
+  font-family: var(--font-sans);
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.chip-segment:hover { border-color: var(--amber); }
+.chip-segment.on {
+  border-color: var(--amber);
+  border-width: 1.5px;
+  background: var(--amber-faint);
+  color: var(--amber);
+}
+.chip-segment .seg-name { font-size: 10px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+.chip-segment .seg-desc { font-size: 9px; opacity: 0.7; font-weight: 400; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+
+
+
+
+/* ─── PRINT-FRIENDLY PDF MODE (Style Guide §3.5) ─────────────────────── */
+.snap-b.print-mode {
+  background: #FFFFFF !important;
+  color: #1A1D24 !important;
+}
+.print-mode .snap-eyebrow { color: #A85E2C !important; }
+.print-mode .snap-headline { color: #1A1D24 !important; }
+.print-mode .snap-headline em { color: #A85E2C !important; }
+/* Lever cards: no fill, stroke-only */
+.print-mode .snap-lever {
+  background: transparent !important;
+  border: 1pt solid #D4D0C8 !important;
+}
+.print-mode .snap-lever-badge.l1 {
+  background: transparent !important;
+  color: #466872 !important;
+  border: 1pt solid #466872 !important;
+}
+.print-mode .snap-lever-badge.l2 {
+  background: transparent !important;
+  color: #6A8058 !important;
+  border: 1pt solid #6A8058 !important;
+}
+.print-mode .snap-lever-tag { color: #6E7388 !important; }
+.print-mode .snap-lever-body { color: #464B55 !important; }
+.print-mode .snap-lever-body strong { color: #1A1D24 !important; }
+/* Table: no fills, stroke-only borders */
+.print-mode .snap-table { border: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-col-inputs { background: transparent !important; border-right: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-col-base { border-right: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-col-impact { background: transparent !important; border-right: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-col-combo { background: transparent !important; }
+.print-mode .snap-col-hdr { border-bottom: 1.5pt solid #C87041 !important; }
+.print-mode .snap-col-eyebrow { color: #6E7388 !important; }
+.print-mode .snap-col-title.neutral { color: #1A1D24 !important; }
+.print-mode .snap-col-title.amber { color: #A85E2C !important; }
+.print-mode .snap-col-title.green { color: #6A8058 !important; }
+.print-mode .snap-inputs-hdr { color: #6E7388 !important; border-bottom: 1.5pt solid #C87041 !important; }
+.print-mode .snap-input-row { border-bottom: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-input-lbl { color: #6E7388 !important; }
+.print-mode .snap-input-val { color: #1A1D24 !important; }
+.print-mode .snap-input-val.amber { color: #A85E2C !important; }
+.print-mode .snap-cell { border-bottom: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-cell-num.neutral { color: #1A1D24 !important; }
+.print-mode .snap-cell-num.amber { color: #A85E2C !important; }
+.print-mode .snap-cell-num.green { color: #6A8058 !important; }
+.print-mode .snap-cell-sub { color: #6E7388 !important; }
+/* Bottom line */
+.print-mode .snap-bottomline { border: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-bl-lbl { background: transparent !important; border-right: 1pt solid #D4D0C8 !important; }
+.print-mode .snap-bl-tag { color: #6E7388 !important; }
+.print-mode .snap-bl-copy { color: #464B55 !important; }
+/* Tiles: no fill, stroke-only */
+.print-mode .snap-tile {
+  background: transparent !important;
+  border: 1pt solid #D4D0C8 !important;
+}
+.print-mode .snap-tile-lbl { color: #6E7388 !important; }
+.print-mode .snap-tile-val { color: #1A1D24 !important; }
+.print-mode .snap-tile-val.green-print { color: #6A8058 !important; }
+.print-mode .snap-tile-val.graphite { color: #464B55 !important; }
+.print-mode .snap-tile-sub { color: #6E7388 !important; border-top: 1pt solid #D4D0C8 !important; }
+/* Inline styled elements */
+.print-mode [style*="background:var(--surface-1)"] { background: transparent !important; }
+.print-mode [style*="background:var(--surface-2)"] { background: transparent !important; }
+.print-mode [style*="border-mid"] { background: #D4D0C8 !important; }
+.print-mode [style*="color:#6A7B58"] { color: #6A8058 !important; }
+/* Logo swap: hide theme logo, show print logo */
+.print-mode .snap-logo-theme { display: none !important; }
+.print-mode .snap-logo-print { display: flex !important; }
+.snap-logo-print { display: none; }
+.print-mode .snap-logo-theme svg { display: none !important; }
+.print-mode [style*="align-items:flex-end;gap:5px"] { background: transparent !important; }
+/* Print footer */
+.snap-print-footer { display: none; }
+.print-mode .snap-print-footer {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 0.5pt solid #6E7388;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: #6E7388;
+  letter-spacing: 0.04em;
+}
+
+/* ─── ATTAINMENT BAR 100% MARKER ──────────────────────────────────────── */
+.abw {
+  position: relative;
+}
+.abw .ab-mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 66.67%;
+  width: 1.5px;
+  background: var(--text-primary);
+  opacity: 0.7;
+  z-index: 2;
+  pointer-events: none;
+}
+.abw .ab-mark::after {
+  content: '100%';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 7px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+/* ─── HOVER TOOLTIPS ──────────────────────────────────────────────────── */
+.has-tip { position: relative; cursor: help; border-bottom: 1px dotted var(--text-muted); }
+.has-tip .tip-box {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-1);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 400;
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  line-height: 1.45;
+  width: max-content;
+  max-width: 260px;
+  z-index: 50;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.has-tip .tip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--border-mid);
+}
+.has-tip:hover .tip-box { visibility: visible; opacity: 1; }
+/* ─── RESET & BASE ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; hyphens: none; -webkit-hyphens: none; overflow-wrap: normal; word-break: normal; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--vellum);
+  color: var(--text-primary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER / NAV ───────────────────────────────────────────────────────── */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(245,242,236,0.97);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.nav-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  position: relative;
+}
+.logo-wordmark {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+.logo-wordmark span {
+  color: var(--amber);
+}
+.nav-badge {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 99px;
+  background: var(--amber-faint);
+  border-color: rgba(168,94,44,0.35);
+}
+
+/* ─── HERO ───────────────────────────────────────────────────────────────── */
+.hero {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 80px 48px 64px;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 48px;
+  align-items: center;
+}
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.eyebrow-rule {
+  width: 32px;
+  height: 1px;
+  background: var(--amber);
+}
+.eyebrow-text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-family: var(--font-mono);
+}
+.hero-headline {
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.hero-headline em {
+  font-style: normal;
+  color: var(--amber);
+}
+.hero-body {
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+  max-width: 480px;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--amber);
+  color: var(--nav-dark);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.1s;
+}
+.hero-cta:hover { background: var(--amber-light); transform: translateY(-1px); }
+.hero-cta:active { transform: translateY(0); }
+.hero-cta-arrow { font-size: 16px; }
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.hero-stat-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--amber);
+  opacity: 0.8;
+}
+.hero-stat-card.blue::before { background: var(--blue); }
+.hero-stat-card.green::before { background: var(--green); }
+.hero-stat-card.linen::before { background: var(--worn-linen); }
+.stat-number {
+  font-size: clamp(24px, 3.5vw, 44px);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.stat-number .stat-unit { font-size: clamp(13px, 1.8vw, 22px); color: var(--amber); }
+.stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.stat-source {
+  font-size: 10px;
+  color: var(--instrument-gray);
+  margin-top: 8px;
+  font-family: var(--font-mono);
+}
+
+
+/* ─── CALCULATOR SECTION ─────────────────────────────────────────────────── */
+.calc-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 48px 96px;
+}
+.calc-section-header {
+  margin-bottom: 40px;
+}
+.calc-section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-family: var(--font-mono);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.calc-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+.calc-section-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.calc-section-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+/* ─── CALCULATOR SHELL ───────────────────────────────────────────────────── */
+.calc-shell {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+.calc-shell-bar {
+  background: var(--surface-3);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.shell-dot { width: 10px; height: 10px; border-radius: 50%; }
+.shell-dot-r { background: rgba(200,60,40,0.45); }
+.shell-dot-y { background: rgba(200,150,40,0.45); }
+.shell-dot-g { background: rgba(40,160,40,0.45); }
+.shell-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  margin-left: 4px;
+}
+.calc-inner { padding: 32px; }
+
+/* ─── CALCULATOR COMPONENT STYLES ───────────────────────────────────────── */
+* { box-sizing: border-box; }
+.calc-wrap { font-family: var(--font-sans); }
+
+/* Two-column input panel */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.col-left { padding: 24px; background: var(--surface-2); }
+.col-right { padding: 24px; background: var(--surface-3); border-left: 1px solid var(--border-subtle); }
+
+/* Section blocks: Current State and Redline Growth Impact */
+.cs-block, .ri-block {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.cs-block { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: none; }
+.ri-block { border-radius: 0; border-top: none; border-bottom: none; margin-bottom: 14px; }
+.cs-block-header, .ri-block-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 24px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+}
+.cs-block-header .panel-title, .ri-block-header .panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+.cs-block .two-col, .ri-block .two-col {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+.cs-block .two-col:first-of-type, .ri-block .two-col:first-of-type {
+  border-top: none;
+}
+.ri-summary {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+}
+.ri-summary-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #464855;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+.ri-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+
+/* Current State summary footer (full-width pipeline target summary) */
+.cs-summary {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-2);
+}
+.cs-summary-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #464855;
+  font-family: var(--font-mono);
+  margin-bottom: 10px;
+}
+.cs-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cs-summary-tile {
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  text-align: center;
+}
+.cs-summary-tile-eyebrow {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.cs-summary-tile-label {
+  font-size: 11px;
+  color: #464B55;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+.cs-summary-tile-val {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--amber);
+  font-family: var(--font-mono);
+}
+.cs-summary-tile-sub {
+  font-size: 9px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.3;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.panel-tag { white-space: nowrap;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 99px;
+  letter-spacing: 0.05em;
+  font-family: var(--font-mono);
+}
+.tag-neutral { background: rgba(110,115,128,0.3); color: var(--text-secondary); border: 1px solid rgba(110,115,128,0.55); }
+.tag-amber   { background: var(--amber-faint); color: var(--amber); border: 1px solid var(--border-strong); }
+.tag-red     { background: rgba(168,94,44,0.15); color: #E09060; border: 1px solid rgba(168,94,44,0.3); }
+.tag-graphite { background: rgba(70,72,85,0.18); color: #252830; border: 1px solid rgba(70,72,85,0.55); }
+.tag-green-print { background: rgba(106,123,88,0.18); color: #6A7B58; border: 1px solid rgba(106,123,88,0.5); }
+.tag-source  { background: rgba(70,72,85,0.4); color: var(--instrument-gray); border: 1px solid var(--border-subtle); }
+.panel-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+
+.ctrl { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.ctrl:last-child { margin-bottom: 0; }
+.ctrl-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.ctrl-val { font-weight: 500; color: var(--text-primary); font-family: var(--font-mono); white-space: nowrap; }
+.ctrl-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+
+/* Sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  border-radius: 2px;
+  background: #CCC8C0;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--surface-1);
+  box-shadow: 0 0 0 1px var(--amber);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+input[type="range"]::-moz-range-thumb {
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 2px solid var(--surface-1);
+  cursor: pointer;
+}
+
+/* Chips */
+.chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+.chips-l1 { flex-wrap: wrap; justify-content: flex-start; }
+.chips-l1 .chip { white-space: nowrap; flex: 0 0 auto; min-width: 60px; text-align: center; }
+.chips-l2 { flex-wrap: nowrap; justify-content: space-between; }
+.chips-l2 .chip { white-space: nowrap; flex: 0 1 auto; }
+@media (max-width: 980px) { .chips-l2 { flex-wrap: wrap; } }
+.chip {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--border-mid);
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: var(--surface-2);
+  font-family: var(--font-sans);
+  transition: all 0.12s;
+}
+.chip-blue.on, .chip-blue:hover  { border-color: var(--blue); color: var(--blue-dark); background: var(--blue-faint); }
+.chip-teal.on, .chip-teal:hover  { border-color: var(--green); color: var(--green-dark); background: var(--green-faint); }
+.chip-gray.on, .chip-gray:hover  { border-color: var(--graphite); color: #FFFFFF; background: var(--graphite); }
+
+/* Lever blocks */
+.lev {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.lev:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.lev-header { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; }
+.lev-badge {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+}
+.badge-blue  { background: var(--blue-faint); color: var(--blue-dark); border: 1px solid rgba(70,107,114,0.4); }
+.badge-teal  { background: var(--green-faint); color: var(--green-dark); border: 1px solid rgba(106,123,88,0.4); }
+.lev-title { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.lev-desc { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin: 0 0 10px; }
+.cnote { font-size: 10px; color: var(--instrument-gray); margin: 5px 0 0; font-style: italic; }
+
+/* Stats panel */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.stats-col { padding: 20px 24px; }
+.stats-left { background: var(--surface-2); }
+.stats-right { background: var(--surface-3); border-left: 1px solid var(--border-subtle); }
+
+.sd {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--instrument-gray);
+  font-family: var(--font-mono);
+  padding: 8px 0 5px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 0;
+}
+.sr-row { padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+.sr-row:last-child { border-bottom: none; padding-bottom: 0; }
+.sr-row:first-of-type { padding-top: 0; }
+.sr-row.hl {
+  background: rgba(203,121,65,0.06);
+  margin: 0 -24px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.slbl { font-size: 11px; color: var(--text-muted); margin: 0 0 2px; }
+.sval { font-size: 20px; font-weight: 500; color: var(--text-primary); line-height: 1.15; font-family: var(--font-mono); }
+.sval.s-amber { color: #C87041; }
+.sval.s-blue  { color: #2E5058; }
+.sval.s-teal  { color: #4E5E40; }
+.sval.s-green { color: #4E5E40; }
+.sval.big     { font-size: 24px; }
+.srep { font-size: 10px; color: var(--instrument-gray); margin-top: 2px; }
+
+/* Attainment bar */
+.abw { margin-top: 7px; border-radius: 3px; height: 5px; overflow: hidden; position: relative; background: var(--border-mid); }
+.abf { height: 5px; border-radius: 3px; transition: width 0.25s ease; position: absolute; left: 0; top: 0; }
+.abo { height: 5px; border-radius: 3px; position: absolute; left: 0; top: 0; opacity: 0.4; }
+
+/* Bottom line summary */
+.blsummary {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.blh {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+}
+.blb { padding: 20px 24px; background: var(--surface-1); }
+.blb.collapsed { display: none; }
+.assump-body.collapsed { display: none; }
+.roi-b.collapsed { display: none; }
+.sum3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.sc {
+  border-radius: var(--radius-md);
+  padding: 16px 14px;
+  text-align: center;
+}
+.sc-n { background: var(--surface-2); border: 1px solid var(--border-subtle); }
+.sc-b { background: rgba(93,126,138,0.12); border: 1px solid rgba(93,126,138,0.3); }
+.sc-t { background: rgba(138,155,114,0.12); border: 1px solid rgba(138,155,114,0.3); }
+.sc-lbl { font-size: 11px; color: var(--text-muted); margin: 0 0 5px; }
+.sc-val { font-size: clamp(14px,2vw,22px); font-weight: 500; color: var(--text-primary); font-family: var(--font-mono); }
+.sc-val.blue  { color: #2E5058; }
+.sc-val.green { color: #4E5E40; }
+.sc-sub { font-size: 10px; color: var(--instrument-gray); margin: 3px 0 0; }
+
+/* Waterfall */
+.wfd { border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0; }
+.leg { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.li { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-muted); }
+.lsw { width: 10px; height: 10px; border-radius: 2px; }
+.wfrows { display: flex; flex-direction: column; gap: 6px; }
+.wfrow { display: flex; align-items: center; gap: 10px; }
+.wflbl { color: var(--text-muted); width: 120px; min-width: 120px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+.wflbl.wftot { font-weight: 500; color: var(--text-secondary); }
+.wfarea { flex: 1; display: flex; align-items: center; height: 26px; }
+.wfseg {
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  padding: 0 8px;
+  transition: width 0.25s ease;
+  overflow: hidden;
+  min-width: 0;
+  font-family: var(--font-mono);
+}
+.wfghost { height: 26px; flex-shrink: 0; }
+.ws-base { background: #6E7380; color: #fff; border-radius: 4px; }
+.ws-l1   { background: var(--blue-dark); color: #fff; border-radius: 4px; }
+.ws-l2   { background: var(--green-dark); color: #fff; border-radius: 4px; }
+.ws-tb   { background: #6E7380; color: #fff; border-radius: 4px 0 0 4px; }
+.ws-t1   { background: var(--blue-dark); color: #fff; border-radius: 0; }
+.ws-t2   { background: var(--green-dark); color: #fff; border-radius: 0 4px 4px 0; }
+
+/* ROI Section */
+.roi-section {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.roi-h {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+}
+.roi-b { padding: 24px; background: var(--surface-1); }
+
+/* Pilot toggle */
+.pilot-toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+}
+.pilot-lbl { font-size: 12px; color: var(--text-secondary); flex: 1; line-height: 1.5; }
+.pilot-lbl strong { font-weight: 500; color: var(--text-primary); }
+.toggle-wrap { display: flex; border: 1px solid var(--border-mid); border-radius: 99px; overflow: hidden; flex-shrink: 0; }
+.toggle-btn {
+  font-size: 11px;
+  padding: 5px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  font-family: var(--font-sans);
+  transition: all 0.15s;
+}
+.toggle-btn.on { background: var(--amber); color: var(--nav-dark); font-weight: 500; }
+
+/* Tier cards */
+.tier-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 16px; }
+.tier-card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 12px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface-2);
+  text-align: center;
+}
+.tier-card:hover { border-color: var(--amber); background: var(--surface-3); }
+.tier-card.on { border-color: var(--amber); background: var(--amber-faint); }
+.tier-name { font-size: 13px; font-weight: 500; color: var(--text-primary); margin: 0 0 2px; }
+.tier-card.on .tier-name { color: var(--amber-light); }
+.tier-seg { font-size: 10px; color: var(--text-muted); margin: 0 0 8px; }
+.tier-price { font-size: 20px; font-weight: 600; color: var(--text-primary); margin: 4px 0 1px; font-family: var(--font-mono); }
+.tier-card.on .tier-price { color: var(--amber); }
+.tier-mo { font-size: 10px; color: var(--instrument-gray); }
+.tier-fit { font-size: 10px; color: var(--text-muted); margin: 8px 0 0; line-height: 1.4; }
+
+/* Custom inputs */
+.custom-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.custom-label { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.custom-input {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--surface-2);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  width: 100px;
+}
+.custom-input:focus { outline: none; border-color: var(--amber); }
+
+/* Inv breakdown */
+.inv-bd {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  line-height: 1.8;
+  font-family: var(--font-mono);
+}
+.inv-bd span { font-weight: 500; color: var(--amber); }
+
+/* Ramp section */
+.ramp-section {
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.ramp-title { font-size: 11px; font-weight: 500; color: var(--text-muted); margin: 0 0 10px; letter-spacing: 0.02em; }
+.ramp-bars { display: flex; gap: 3px; align-items: flex-end; height: 36px; margin-bottom: 6px; }
+.ramp-bar-wrap { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.ramp-bar { width: 100%; border-radius: 2px 2px 0 0; min-height: 2px; }
+.ramp-months { display: flex; gap: 3px; margin-bottom: 14px; }
+.ramp-mo { flex: 1; text-align: center; font-size: 9px; color: var(--instrument-gray); font-family: var(--font-mono); }
+.ramp-ctrl { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.ramp-ctrl-lbl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); }
+.ramp-ctrl-lbl .ctrl-val { color: var(--amber); }
+.ramp-note { font-size: 10px; color: var(--instrument-gray); line-height: 1.5; }
+
+/* ROI grid */
+.roi-grid { display: grid; grid-template-columns: repeat(4,minmax(120px,1fr)); gap: 10px; margin-bottom: 14px; }
+.roi-card { border-radius: var(--radius-md); padding: 14px 12px; text-align: center; overflow: hidden; min-width: 0; display: flex; flex-direction: column; align-items: center; min-height: 110px; }
+.rc-n { background: var(--surface-2); border: 1px solid var(--border-subtle); }
+.rc-amber { background: var(--amber-faint); border: 1px solid rgba(203,121,65,0.3); }
+.rc-blue  { background: var(--blue-faint); border: 1px solid rgba(93,126,138,0.35); }
+.rc-green { background: rgba(106,123,88,0.15); border: 1px solid rgba(138,155,114,0.35); }
+.rc-red   { background: rgba(168,94,44,0.12); border: 1px solid rgba(168,94,44,0.3); }
+.roi-lbl { font-size: 11px; color: var(--text-muted); margin: 0 0 auto; line-height: 1.4; text-wrap: pretty; overflow-wrap: break-word; width: 100%; }
+.roi-val { font-size: clamp(13px,1.6vw,20px); font-weight: 600; color: var(--text-primary); font-family: var(--font-mono); line-height: 1.15; overflow: hidden; flex-shrink: 0; margin: auto 0; padding: 8px 0; width: 100%; }
+.rv-amber { color: #C87041; }
+.rv-blue  { color: #2E5058; }
+.rv-green { color: #4E5E40; }
+.rv-red   { color: #8A3A1E; }
+.roi-sub { font-size: 10px; color: var(--instrument-gray); margin: auto 0 0; line-height: 1.45; text-wrap: pretty; overflow-wrap: break-word; width: 100%; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
+
+/* Arithmetic */
+.roi-arith {
+  font-size: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  line-height: 2;
+}
+.eq-line { display: flex; gap: 10px; align-items: baseline; }
+.eq-label { color: var(--text-muted); width: 190px; flex-shrink: 0; font-size: 11px; }
+.eq-val { font-weight: 500; font-family: var(--font-mono); color: var(--text-primary); font-size: 12px; }
+.eq-val.blue  { color: #2E5058; }
+.eq-val.amber { color: var(--amber); }
+.eq-val.green { color: #4E5E40; }
+.eq-val.red   { color: #8A3A1E; }
+.eq-sep { border-top: 1px solid var(--border-mid); margin: 4px 0; }
+
+/* Payback */
+.payback {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+}
+.payback-text { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+.payback-text strong { font-weight: 500; color: var(--text-primary); }
+.formula-note {
+  font-size: 10px;
+  color: var(--instrument-gray);
+  margin-top: 10px;
+  line-height: 1.6;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+}
+
+/* Citations */
+.cites-section {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.cites-h {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-2);
+}
+.cites-b { padding: 20px 24px; }
+.cites-b.collapsed { display: none; }
+.cites-toggle {
+  margin-left: auto;
+  background: none;
+  border: 1px solid var(--border-mid);
+  border-radius: 99px;
+  color: var(--instrument-gray);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.cites-toggle:hover { border-color: var(--amber); color: var(--amber); }
+.cites-arrow { display: inline-block; transition: transform 0.2s ease; font-style: normal; }
+.cites-toggle.open .cites-arrow { transform: rotate(180deg); }
+.cite-group { margin-bottom: 20px; }
+.cite-group:last-child { margin-bottom: 0; }
+.cite-group-title {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--instrument-gray);
+  font-family: var(--font-mono);
+  margin: 0 0 10px;
+}
+.cite-item { display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+.cite-item:last-child { border-bottom: none; padding-bottom: 0; }
+.cite-num { font-size: 10px; font-weight: 500; color: var(--instrument-gray); width: 18px; flex-shrink: 0; padding-top: 2px; font-family: var(--font-mono); }
+.cite-body { flex: 1; }
+.cite-stat { font-size: 11px; color: var(--text-secondary); line-height: 1.55; margin: 0 0 3px; }
+.cite-source { font-size: 10px; color: var(--instrument-gray); margin: 0; font-family: var(--font-mono); }
+.cite-used {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+  background: var(--amber-faint);
+  border: 1px solid rgba(203,121,65,0.25);
+  padding: 1px 7px;
+  border-radius: 99px;
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────────────────────── */
+.site-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-3);
+}
+.footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.footer-brand p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 10px;
+  line-height: 1.6;
+  max-width: 260px;
+}
+.footer-tagline {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--amber);
+  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  margin-top: 14px;
+}
+.footer-col-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--instrument-gray);
+  font-family: var(--font-mono);
+  margin-bottom: 14px;
+}
+.footer-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+.footer-note strong { color: var(--text-secondary); font-weight: 500; }
+.footer-bottom {
+  border-top: 1px solid var(--border-subtle);
+  padding: 16px 32px;
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy { font-size: 11px; color: var(--instrument-gray); font-family: var(--font-mono); }
+.footer-conf { font-size: 10px; color: var(--instrument-gray); font-family: var(--font-mono); display: flex; align-items: center; gap: 6px; }
+.conf-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); opacity: 0.6; }
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .hero-stats { grid-template-columns: repeat(3, 1fr); }
+  .roi-grid { grid-template-columns: repeat(3, minmax(120px,1fr)); }
+}
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding: 48px 24px 40px; }
+  .hero-stats { order: -1; grid-template-columns: 1fr; }
+  .hero-headline { font-size: 36px; }
+  .calc-inner { padding: 20px; }
+  .two-col, .stats-grid { grid-template-columns: 1fr; }
+  .col-right, .stats-right { border-left: none; border-top: 1px solid var(--border-subtle); }
+  .sum3, .roi-grid { grid-template-columns: 1fr 1fr; }
+  .tier-grid { grid-template-columns: 1fr 1fr; }
+  .wflbl { width: 90px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 28px; }
+  .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+}
+@media (max-width: 600px) {
+  .nav-inner { padding: 0 20px; }
+  .calc-section { padding: 0 20px 64px; }
+  .calc-inner { padding: 16px; }
+  .hero { padding: 40px 20px 32px; }
+  .hero-headline { font-size: 30px; }
+  .hero-stats { grid-template-columns: 1fr 1fr 1fr; }
+  .sum3, .roi-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── SNAPSHOT ───────────────────────────────────────────────────────────── */
+.snap-section { border:1px solid var(--border-subtle); border-radius:var(--radius-lg); overflow:hidden; margin-bottom:16px; }
+.snap-h { padding:12px 20px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center; gap:8px; background:var(--surface-2); cursor:pointer; }
+.snap-b { padding:24px; background:var(--surface-1); }
+.snap-b.collapsed { display:none; }
+.snap-eyebrow { font-size:10px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--amber); font-family:var(--font-mono); margin-bottom:6px; }
+.snap-headline { font-size:clamp(18px,2.2vw,28px); font-weight:700; color:var(--text-primary); line-height:1.15; margin-bottom:18px; }
+.snap-headline em { color:var(--amber); font-style:normal; }
+.snap-levers { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+.snap-lever { background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:12px 14px; }
+.snap-lever-hdr { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-bottom:8px; border-bottom:1px solid var(--border-subtle); padding-bottom:6px; }
+.snap-lever-badge { font-size:10px; font-weight:700; letter-spacing:0.06em; padding:2px 8px; border-radius:3px; font-family:var(--font-mono); white-space:nowrap; }
+.snap-lever-badge.l1 { background:var(--blue-faint); color:var(--blue); border:1px solid rgba(93,126,138,0.4); }
+.snap-lever-badge.l2 { background:var(--green-faint); color:var(--green); border:1px solid rgba(138,155,114,0.4); }
+.snap-lever-tag { font-size:9px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); }
+.snap-lever-body { font-size:11px; color:var(--text-secondary); line-height:1.6; }
+.snap-lever-body strong { color:var(--text-primary); font-weight:600; }
+.snap-table { display:grid; grid-template-columns:170px 1fr 1fr 1fr; gap:0; border:1px solid var(--border-subtle); border-radius:var(--radius-md); overflow:hidden; margin-bottom:14px; }
+.snap-col-inputs { background:var(--surface-2); border-right:1px solid var(--border-subtle); }
+.snap-col-base   { border-right:1px solid var(--border-subtle); }
+.snap-col-impact { background:rgba(168,94,44,0.07); border-right:1px solid var(--border-subtle); }
+.snap-col-combo  { background:rgba(106,123,88,0.08); }
+.snap-col-hdr { padding:8px 12px; border-bottom:1px solid var(--border-subtle); min-height:52px; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; text-align:center; padding-top:10px; }
+.snap-col-eyebrow { font-size:8px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:3px; text-align:center; }
+.snap-col-title { font-size:13px; font-weight:700; }
+.snap-col-title.neutral { color:var(--text-primary); }
+.snap-col-title.amber { color:var(--amber); }
+.snap-col-title.green { color:var(--green); }
+.snap-inputs-hdr { padding:8px 12px; border-bottom:1px solid var(--border-subtle); font-size:8px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); font-family:var(--font-mono); min-height:52px; display:flex; align-items:flex-start; line-height:1.6; padding-top:10px; }
+.snap-input-rows { padding:6px 10px; }
+.snap-input-row { display:flex; justify-content:space-between; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--border-subtle); font-size:11px; gap:6px; }
+.snap-input-row:last-child { border-bottom:none; }
+.snap-input-lbl { color:var(--text-muted); flex-shrink:0; }
+.snap-input-val { font-weight:600; color:var(--text-primary); font-family:var(--font-mono); font-size:11px; text-align:right; }
+.snap-input-val.amber { color:var(--amber); }
+.snap-cell { padding:12px 10px; border-bottom:1px solid var(--border-subtle); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.snap-cell:last-child { border-bottom:none; }
+.snap-cell-num { font-family:var(--font-mono); font-size:clamp(16px,1.8vw,24px); font-weight:700; line-height:1.1; white-space:nowrap; }
+.snap-cell-num.neutral { color:var(--text-primary); }
+.snap-cell-num.amber   { color:var(--amber); }
+.snap-cell-num.green   { color:var(--green); }
+.snap-cell-sub { font-size:9px; color:var(--text-muted); margin-top:3px; }
+.snap-bottomline { display:grid; grid-template-columns:180px 1fr; border:1px solid var(--border-subtle); border-radius:var(--radius-md); overflow:hidden; }
+.snap-bl-lbl { background:var(--surface-2); padding:14px 14px; border-right:1px solid var(--border-subtle); }
+.snap-bl-tag { font-size:8px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); font-family:var(--font-mono); margin-bottom:8px; }
+.snap-bl-copy { font-size:11px; color:var(--text-secondary); line-height:1.65; text-wrap:pretty; hyphens:none; }
+.snap-bl-tiles { background:var(--surface-1); padding:10px 12px; display:grid; grid-template-columns:repeat(5,1fr); gap:8px; align-items:stretch; }
+.snap-tile { text-align:center; padding:10px 6px; border:1px solid var(--border-subtle); border-radius:var(--radius-md); background:var(--surface-2); display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-width:0; }
+.snap-tile-lbl { font-size:8px; font-weight:600; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-muted); font-family:var(--font-mono); line-height:1.4; }
+.snap-tile-val { font-family:var(--font-mono); font-size:clamp(16px,1.8vw,24px); font-weight:700; color:var(--text-primary); white-space:nowrap; }
+.snap-tile-val.amber { color:var(--amber); }
+.snap-tile-val.green { color:var(--green); }
+.snap-tile-val.green-print { color:#6A8058; }
+.snap-tile-val.graphite { color:#464B55; }
+.snap-tile-sub { font-size:8px; color:var(--instrument-gray); line-height:1.4; }
+
+/* ─── PIPELINE QUALITY ASSESSMENT BLOCK ───────────────────── */
+.pq-block {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+.pq-block-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pq-block-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pq-block-help {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.pq-block-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+.pq-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 10px 0 8px;
+}
+.pq-divider-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 8px 0 6px;
+}
+.pq-q {
+  margin-bottom: 12px;
+}
+.pq-q:last-child { margin-bottom: 4px; }
+.pq-q-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12px;
+  font-weight: 500;
+  color: #464855;
+  margin-bottom: 3px;
+}
+.pq-q-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--amber);
+  font-weight: 700;
+  margin-right: 6px;
+}
+.pq-q-current {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--amber);
+  white-space: nowrap;
+}
+.pq-q input[type="range"] {
+  width: 100%;
+}
+.pq-q-tip {
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 2px;
+  margin-bottom: 6px;
+}
+.pq-derived {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pq-derived-cell {
+  background: rgba(200,112,65,0.05);
+  border: 1px solid rgba(200,112,65,0.25);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+.pq-derived-lbl {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.pq-derived-val {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+}
+.pq-derived-sub {
+  font-size: 10px;
+  color: #464B55;
+  margin-top: 1px;
+}
+
+/* Methodology bridge callout in citations section */
+.cite-methodology {
+  margin: 14px 0 8px;
+  padding: 12px 14px;
+  background: rgba(200,112,65,0.05);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+.cite-methodology-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.cite-methodology-body {
+  font-size: 12px;
+  color: #464B55;
+  line-height: 1.55;
+  font-style: italic;
+}
+
+/* ROI credibility note (conditional, shown when combined > 5x) */
+.roi-credibility {
+  display: none;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(200,112,65,0.05);
+  border-left: 3px solid var(--amber);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 11px;
+  color: #464B55;
+  line-height: 1.5;
+  font-style: italic;
+}
+.roi-credibility.on { display: block; }
+.roi-credibility strong { color: var(--amber); font-style: normal; }
+
+</style>
+</head>
+<body>
+<!-- ─── NAV ─────────────────────────────────────────────────────────────── -->
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="logo" href="#" style="gap:6px;align-items:flex-end;"><img src="Redline_Big_R_Logo_light.svg" alt="Redline Growth" style="height:28px;width:auto;"></a>
+    <span class="nav-badge">Pipeline Impact Calculator</span>
+  </div>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-rule"></div>
+      <span class="eyebrow-text">Detect · Translate · Activate</span>
+    </div>
+    <h1 class="hero-headline">Quantify the<br><em>intelligence gap</em><br>in your revenue org</h1>
+    <p class="hero-body">This calculator models the <em style="font-style:italic">potential</em> impact of Redline Growth's signal-based intelligence engine on your team's outreach capacity and pipeline quality, for both direct rep teams and indirect channel motions. Inputs are benchmarked against published&nbsp;B2B research.</p>
+    <a class="hero-cta" href="#calculator">Build your model <span class="hero-cta-arrow">↓</span></a>
+  </div>
+  <div class="hero-stats" style="grid-template-columns:repeat(3,1fr);">
+    <div class="hero-stat-card">
+      <div class="stat-number" style="font-size:clamp(24px,3.5vw,44px);letter-spacing:-0.02em;color:var(--amber);">2-4<span class="stat-unit" style="font-size:clamp(13px,1.8vw,22px);margin-left:4px;">hrs</span></div>
+      <div class="stat-label">Average time spent per day on active outreach for direct and indirect sellers</div>
+    </div>
+    <div class="hero-stat-card blue">
+      <div class="stat-number" style="color:#2E5058;font-size:clamp(24px,3.5vw,44px);">23<span style="font-size:clamp(13px,1.8vw,22px);color:#466B72">%</span></div>
+      <div class="stat-label">Average amount of B2B pipeline that is high-ICP fit.<br>Most teams are working low-quality opportunities.</div>
+    </div>
+    <div class="hero-stat-card green">
+      <div class="stat-number" style="color:#4E5E40;font-size:clamp(22px,3.2vw,40px);letter-spacing:-0.02em;">37-47<span style="font-size:clamp(13px,1.8vw,22px);color:#6A7B58">%</span></div>
+      <div class="stat-label">Greater conversion on signal-triggered outreach vs. cold or unqualified pipeline</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CALCULATOR ────────────────────────────────────────────────────────── -->
+<section class="calc-section" id="calculator">
+  <div class="calc-section-header">
+    <h2 class="calc-section-title">Build your pipeline case</h2>
+    <p class="calc-section-desc">Set your team baseline and answer the five-question pipeline quality assessment in the Current State section. The Redline Growth Impact section derives Lever 1 (capacity recovered) from your active outreach hours and Lever 2 (pipeline quality multiplier) from the assessment. Both levers are manually overridable via the sliders. Outreach capacity and pipeline quality compound to project potential pipeline growth, with an indicative revenue estimate for ROI context.</p>
+  </div>
+  <div class="calc-shell">
+    <div class="calc-shell-bar">
+      <div class="shell-dot shell-dot-r"></div><div class="shell-dot shell-dot-y"></div><div class="shell-dot shell-dot-g"></div>
+    </div>
+    <div class="calc-inner">
+      <div class="calc-wrap">
+
+<!-- INPUT PANEL -->
+
+<!-- CURRENT STATE BLOCK -->
+<div class="cs-block">
+  <div class="cs-block-header">
+    <span class="panel-tag tag-neutral">Current State</span>
+    <span class="panel-title">Your team baseline + pipeline quality assessment</span>
+  </div>
+  <div class="two-col">
+    <div class="col-left">
+    <div class="segment-preset">
+      <div class="segment-preset-label" style="color:#464855;">Team size preset</div>
+      <div class="segment-chips">
+        <button class="chip-segment on" id="seg-seriesb" onclick="setSegment('seriesb')">
+          <span class="seg-name">5-15 reps · $15-50M ARR</span>
+          <span class="seg-desc">Series B / Smaller Sales Team</span>
+        </button>
+        <button class="chip-segment" id="seg-seriesc" onclick="setSegment('seriesc')">
+          <span class="seg-name">15-30 reps · $50-150M ARR</span>
+          <span class="seg-desc">Series C / Medium Sized Sales Team</span>
+        </button>
+        <button class="chip-segment" id="seg-midmarket" onclick="setSegment('midmarket')">
+          <span class="seg-name">30-50 reps · $150-500M ARR</span>
+          <span class="seg-desc">MidMarket Sized Sales Team</span>
+        </button>
+      </div>
+    </div>
+    <div class="ctrl"><div class="ctrl-label" style="color:#464855;">Team size (reps)<span class="ctrl-val" id="oTeam">7</span></div><input type="range" min="5" max="75" step="1" value="7" id="iTeam"></div>
+    <div class="ctrl"><div class="ctrl-label" style="color:#464855;">Avg quota per rep / yr<span class="ctrl-val" id="oQuota">$600K</span></div><input type="range" min="100" max="2000" step="50" value="600" id="iQuota"></div>
+    <div class="ctrl"><div class="ctrl-label" style="color:#464855;">Avg deal size<span class="ctrl-val" id="oAvgDeal">$50K</span></div><input type="range" min="5" max="500" step="1" value="50" id="iAvgDeal"></div>
+
+    <div class="ctrl">
+      <div class="ctrl-label" style="color:#464855;"><span class="has-tip">Close rate (qualified opps)<span class="tip-box">The percentage of qualified opportunities that convert to closed-won deals. This is applied against your pipeline to derive the bookings target.</span></span><span class="ctrl-val" id="oWin">20%</span></div>
+      <input type="range" min="10" max="40" step="1" value="20" id="iWin">
+      <div class="chips" style="margin-top:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+        <div>
+          <span class="chip chip-gray chip-winrate on" onclick="setWinRate(this,20)">~20% direct avg</span>
+          <span class="chip chip-gray chip-winrate" onclick="setWinRate(this,33)">~33% indirect/channel</span>
+        </div>
+        <span style="font-size:11px;color:var(--text-muted);"><span class="has-tip">Pipeline coverage<span class="tip-box">The ratio of total pipeline value to your bookings target. Higher coverage compensates for deal fallout and provides a margin of safety.</span></span>: <span style="font-weight:700;color:var(--amber);font-family:var(--font-mono);" id="oPipeRatio">3.0×</span><span id="pipeRatioDesc" style="display:none;"></span></span>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="ctrl-label" style="color:#464855;"><span class="has-tip">Quota attainment (avg)<span class="tip-box">The average percentage of quota your reps are currently hitting. Industry benchmarks: 38% enterprise (SalesSo), 47% average (Forrester), 58% enterprise (ICONIQ 2025).</span></span><span class="ctrl-val" id="oAttain">47%</span></div>
+      <input type="range" min="20" max="95" step="1" value="47" id="iAttain">
+      <div class="chips" style="margin-top:8px;flex-wrap:wrap;">
+        <span class="chip chip-gray chip-attain" onclick="setAttain(this,38)">38%</span>
+        <span class="chip chip-gray chip-attain on" onclick="setAttain(this,47)">47%</span>
+        <span class="chip chip-gray chip-attain" onclick="setAttain(this,58)">58%</span>
+        <span class="chip chip-gray chip-attain" onclick="setAttain(this,70)">70%</span>
+      </div>
+    </div>
+
+    <div class="ctrl" style="margin-bottom:0">
+      <div class="ctrl-label" style="color:#464855;"><span class="has-tip">Active outreach hrs/day/rep<span class="tip-box">The number of hours each rep spends per day on direct outreach, prospecting, and partner engagement. Industry benchmarks range from 2.0 to 3.1 hours; the rest is consumed by admin, CRM, and research.</span></span><span class="ctrl-val" id="oSellHrs">2.8 hrs</span></div>
+      <input type="range" min="1.0" max="5.0" step="0.1" value="2.8" id="iSellHrs">
+      <div class="chips" style="margin-top:8px;flex-wrap:wrap;">
+        <span class="chip chip-gray" onclick="setSellHrs(this,2.0)">2.0 · low</span>
+        <span class="chip chip-gray on" onclick="setSellHrs(this,2.8)">2.8 · mid</span>
+        <span class="chip chip-gray" onclick="setSellHrs(this,3.1)">3.1 · high</span>
+        <span class="chip chip-gray" onclick="setSellHrs(this,4.0)">4.0 · indirect/channel</span>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:#464B55;font-family:var(--font-mono);margin-bottom:10px;">Pipeline target summary</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 12px;text-align:center;">
+          <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;font-family:var(--font-mono);letter-spacing:0.04em;text-transform:uppercase;">Step 1</div>
+          <div style="font-size:11px;color:#464B55;margin-bottom:6px;line-height:1.35;">Total Pipeline Target</div>
+          <div style="font-size:20px;font-weight:700;color:var(--amber);font-family:var(--font-mono);" id="pipeBoxPipeline"> · </div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:4px;line-height:1.3;" id="pipeBoxPipelineCtx">Pipeline needed at current close rate</div>
+        </div>
+        <div style="background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 12px;text-align:center;">
+          <div style="font-size:10px;color:var(--text-muted);margin-bottom:2px;font-family:var(--font-mono);letter-spacing:0.04em;text-transform:uppercase;">Step 2</div>
+          <div style="font-size:11px;color:#464B55;margin-bottom:6px;line-height:1.35;">To Achieve the Total Bookings Target</div>
+          <div style="font-size:20px;font-weight:700;color:var(--amber);font-family:var(--font-mono);" id="pipeBoxBookings"> · </div>
+          <div style="font-size:9px;color:var(--text-muted);margin-top:4px;line-height:1.3;" id="pipeBoxBookingsCtx">Quota × attainment = bookings goal</div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="col-right">
+    <div class="pq-block">
+      <div class="pq-block-hdr">
+        <span class="pq-block-label">Pipeline Quality Assessment</span>
+        <span class="pq-block-help">drives Lever 2 multiplier</span>
+      </div>
+
+      <div class="pq-q">
+        <div class="pq-q-label"><span><span class="pq-q-num">Q1</span>Signal infrastructure</span><span class="pq-q-current" id="oQ1">Firmographic filters</span></div>
+        <div class="pq-q-tip">How does your team identify which accounts to prioritize?</div>
+        <input type="range" min="1" max="4" step="1" value="2" id="iQ1">
+        <div class="chips" style="margin-top:8px;">
+          <span class="chip chip-gray pq-opt" data-q="iQ1" data-v="1" onclick="setPQ(this,'iQ1',1)">Manual research</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ1" data-v="2" onclick="setPQ(this,'iQ1',2)">Firmographic filters</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ1" data-v="3" onclick="setPQ(this,'iQ1',3)">Account intent</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ1" data-v="4" onclick="setPQ(this,'iQ1',4)">Custom signal taxonomy</span>
+        </div>
+      </div>
+
+      <div class="pq-q">
+        <div class="pq-q-label"><span><span class="pq-q-num">Q2</span>Intelligence state</span><span class="pq-q-current" id="oQ2">Account lists</span></div>
+        <div class="pq-q-tip">What does account and contact intelligence look like when it reaches reps?</div>
+        <input type="range" min="1" max="4" step="1" value="2" id="iQ2">
+        <div class="chips" style="margin-top:8px;">
+          <span class="chip chip-gray pq-opt" data-q="iQ2" data-v="1" onclick="setPQ(this,'iQ2',1)">Raw inputs</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ2" data-v="2" onclick="setPQ(this,'iQ2',2)">Account lists</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ2" data-v="3" onclick="setPQ(this,'iQ2',3)">Annotated accounts</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ2" data-v="4" onclick="setPQ(this,'iQ2',4)">Synthesized briefs</span>
+        </div>
+      </div>
+
+      <div class="pq-q">
+        <div class="pq-q-label"><span><span class="pq-q-num">Q3</span>Knowledge compounding</span><span class="pq-q-current" id="oQ3">Ad hoc sharing</span></div>
+        <div class="pq-q-tip">How does selling intelligence scale across your revenue team?</div>
+        <input type="range" min="1" max="4" step="1" value="2" id="iQ3">
+        <div class="chips" style="margin-top:8px;">
+          <span class="chip chip-gray pq-opt" data-q="iQ3" data-v="1" onclick="setPQ(this,'iQ3',1)">Siloed</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ3" data-v="2" onclick="setPQ(this,'iQ3',2)">Ad hoc sharing</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ3" data-v="3" onclick="setPQ(this,'iQ3',3)">Documented playbooks</span>
+          <span class="chip chip-gray pq-opt" data-q="iQ3" data-v="4" onclick="setPQ(this,'iQ3',4)">Self-improving engine</span>
+        </div>
+      </div>
+
+      <div class="pq-divider-label">TAM scope modifier</div>
+
+      <div class="pq-q">
+        <div class="pq-q-label"><span><span class="pq-q-num">S1</span>Universe size</span><span class="pq-q-current" id="oS1">15K-50K</span></div>
+        <div class="pq-q-tip">How large is your active target universe of qualified accounts?</div>
+        <input type="range" min="1" max="4" step="1" value="2" id="iS1">
+        <div class="chips" style="margin-top:8px;">
+          <span class="chip chip-gray pq-opt" data-q="iS1" data-v="1" onclick="setPQ(this,'iS1',1)">Under 15K</span>
+          <span class="chip chip-gray pq-opt" data-q="iS1" data-v="2" onclick="setPQ(this,'iS1',2)">15K-50K</span>
+          <span class="chip chip-gray pq-opt" data-q="iS1" data-v="3" onclick="setPQ(this,'iS1',3)">50K-100K</span>
+          <span class="chip chip-gray pq-opt" data-q="iS1" data-v="4" onclick="setPQ(this,'iS1',4)">100K+</span>
+        </div>
+      </div>
+
+      <div class="pq-q">
+        <div class="pq-q-label"><span><span class="pq-q-num">S2</span>Revenue concentration</span><span class="pq-q-current" id="oS2">Mixed, leaning simple</span></div>
+        <div class="pq-q-tip">Where does your revenue concentration fall along on the simple-to-complex account spectrum?</div>
+        <input type="range" min="1" max="4" step="1" value="2" id="iS2">
+        <div class="chips" style="margin-top:8px;">
+          <span class="chip chip-gray pq-opt" data-q="iS2" data-v="1" onclick="setPQ(this,'iS2',1)">Mostly simple</span>
+          <span class="chip chip-gray pq-opt" data-q="iS2" data-v="2" onclick="setPQ(this,'iS2',2)">Mixed, leaning simple</span>
+          <span class="chip chip-gray pq-opt" data-q="iS2" data-v="3" onclick="setPQ(this,'iS2',3)">Mixed, leaning complex</span>
+          <span class="chip chip-gray pq-opt" data-q="iS2" data-v="4" onclick="setPQ(this,'iS2',4)">Mostly complex</span>
+        </div>
+      </div>
+
+      <div class="pq-derived">
+        <div class="pq-derived-cell">
+          <div class="pq-derived-lbl"><span class="has-tip">Quality stage<span class="tip-box">The maturity level of your team's pipeline quality infrastructure, derived from the three quality questions (Q1 signal infrastructure, Q2 intelligence state, Q3 knowledge compounding). Stage 1 Reactive means rep-driven research and manual prioritization. Stage 2 Operationalized means integrated tools feeding activity data without signal layer. Stage 3 Integrated means account-level intent signals in the stack. Stage 4 Compounding means contact-level custom signal taxonomy and a self-improving engine. Stage determines how much of the Landbase benefit remains capturable.</span></span></div>
+          <div class="pq-derived-val" id="pqStageVal">2 · Operationalized</div>
+          <div class="pq-derived-sub" id="pqStageSub">Score: 6 / 12</div>
+        </div>
+        <div class="pq-derived-cell">
+          <div class="pq-derived-lbl"><span class="has-tip">Derived Lever 2<span class="tip-box">Your Lever 2 pipeline multiplier, calculated as the product of three dampened dimensions (opportunity volume × ACV). Each dimension is derived from Landbase 2026 published stats (+47% opp volume, +43% deal size, +38% close rate measured from no-signals to account-level signals), scaled by your stage capture rate, amplified by a Redline Growth contact-level premium, adjusted for TAM scope, and dampened by 80% for real-world execution drag. Close rate lift is tracked separately and applied to bookings.</span></span></div>
+          <div class="pq-derived-val" id="pqDerivedVal">2.31×</div>
+          <div class="pq-derived-sub" id="pqDerivedSub">Conversion 1.35× · Deal size 1.35×</div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- REDLINE IMPACT BLOCK -->
+<div class="ri-block">
+  <div class="ri-block-header">
+    <span class="panel-tag tag-amber">Redline Growth Impact</span>
+    <span class="panel-title">Intelligence engine levers</span>
+  </div>
+  <div class="two-col">
+    <div class="col-left">
+    <div class="lev">
+      <div class="lev-header"><span class="lev-badge badge-blue">Lever 1</span><span class="lev-title has-tip" style="color:#464B55;">Capacity = outreach time recovered<span class="tip-box">Auto-derived from the "Active outreach hrs/day" slider in the Current State section. Lever 1 captures both admin time recovered (SalesSo benchmark, up to 1.5 hrs/day) and prep work offset by synthesized intel (floor of 1.0 hr/day even at the 4-hour benchmark). Drag the slider to manually override.</span></span></div>
+      <p class="cnote" style="margin-bottom:10px;color:#464855;">Research time reduced + intel offset of embedded prep work = time returned for active outreach.</p>
+
+      <div class="ctrl" style="margin-bottom:8px">
+        <div class="ctrl-label" style="color:#464855;">Multiplier<span class="ctrl-val" id="oMult">1.43×</span></div>
+        <input type="range" min="1.00" max="1.50" step="0.01" value="1.43" id="iMult">
+        <div style="margin-top:5px;font-size:12px;color:var(--text-muted);text-align:right;">Time recovered: <span style="font-weight:700;color:#464855;font-family:var(--font-mono);" id="timeRecoveryVal">1.2 hrs</span> / rep / day</div>
+      </div>
+      <div class="chips chips-l1">
+        <span class="chip chip-blue" onclick="setMult(this,1.25)">1.25×</span>
+        <span class="chip chip-blue" onclick="setMult(this,1.5)">1.50×</span>
+        <span class="chip chip-blue" onclick="setMult(this,1.75)">1.75×</span>
+        <span class="chip chip-blue" onclick="setMult(this,2.0)">2.00×</span>
+      </div>
+    </div>
+    </div>
+    <div class="col-right">
+    <div class="lev">
+      <div class="lev-header"><span class="lev-badge badge-teal">Lever 2</span><span class="lev-title has-tip" style="color:#464B55;">Quality = pipeline signal strength<span class="tip-box">Auto-derived from the Pipeline Quality Assessment in the Current State section. Stage maturity × TAM scope produces a multiplier between 1.2× and 6.0×. Drag the slider to manually override; the override does not affect the assessment.</span></span></div>
+      <p class="cnote" style="margin-bottom:10px;color:#464855;">Higher-signal leads = better-qualified opportunities. Auto-set from the assessment, manually overridable.</p>
+      <div class="ctrl" style="margin-bottom:8px"><div class="ctrl-label" style="color:#464855;">Multiplier<span class="ctrl-val" id="oConv">1.83×</span></div><input type="range" min="1.0" max="2.10" step="0.01" value="1.83" id="iConv"></div>
+      <div class="chips chips-l2">
+        <span class="chip chip-teal" data-stage="1" onclick="setConv(this,2.61)">Stage 1 · Reactive · 2.61×</span>
+        <span class="chip chip-teal" data-stage="2" onclick="setConv(this,2.31)">Stage 2 · Operationalized · 2.31×</span>
+        <span class="chip chip-teal" data-stage="3" onclick="setConv(this,1.30)">Stage 3 · Integrated · 1.30×</span>
+        <span class="chip chip-teal" data-stage="4" onclick="setConv(this,1.13)">Stage 4 · Compounding · 1.13×</span>
+      </div>
+    </div>
+    </div>
+  </div>
+  <div class="ri-summary">
+    <div class="ri-summary-label">POTENTIAL PIPELINE · EXISTING HEADCOUNT</div>
+    <div class="ri-summary-grid">
+      <div style="background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:14px 12px;text-align:center;">
+        <div style="font-size:11px;color:#464855;margin-bottom:4px;">Baseline pipeline</div>
+        <div style="font-size:18px;font-weight:700;color:var(--text-primary);font-family:var(--font-mono);" id="inlBase"> · </div>
+        <div style="font-size:10px;color:var(--instrument-gray);margin-top:3px;" id="inlBaseSub"> · </div>
+      </div>
+      <div style="background:var(--blue-faint);border:1px solid rgba(70,107,114,0.35);border-radius:var(--radius-md);padding:14px 12px;text-align:center;">
+        <div style="font-size:11px;color:#464855;margin-bottom:4px;">With Redline Growth</div>
+        <div style="font-size:18px;font-weight:700;color:#2E5058;font-family:var(--font-mono);" id="inlAfter"> · </div>
+        <div style="font-size:10px;color:var(--instrument-gray);margin-top:3px;">volume + quality</div>
+      </div>
+      <div style="background:var(--green-faint);border:1px solid rgba(106,123,88,0.35);border-radius:var(--radius-md);padding:14px 12px;text-align:center;">
+        <div style="font-size:11px;color:#464855;margin-bottom:4px;">Potential</div>
+        <div style="font-size:18px;font-weight:700;color:#4E5E40;font-family:var(--font-mono);" id="inlDelta"> · </div>
+        <div style="font-size:10px;color:var(--instrument-gray);margin-top:3px;">pipeline uplift</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BREAKDOWN -->
+<div class="blsummary" style="border-radius:0 0 var(--radius-lg) var(--radius-lg);margin-bottom:14px;border-top:none;">
+  <div class="blh" style="cursor:pointer;" onclick="toggleStats()">
+    <span class="panel-tag tag-neutral">Breakdown</span>
+    <span class="panel-title" style="color:#464855;">Potential performance breakdown · annualized · activity, funnel, pipeline</span>
+    <button class="cites-toggle" id="statsToggle" onclick="event.stopPropagation();toggleStats();"><i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand</button>
+  </div>
+  <div class="blb collapsed" id="statsBody" style="padding:0;">
+    <div class="stats-grid" style="border-radius:0;border:none;margin-bottom:0;">
+      <div class="stats-col stats-left">
+        <div class="panel-header" style="margin-bottom:0;padding-bottom:10px;"><span class="panel-tag tag-neutral">Current State</span><span class="panel-title" style="color:#464855;">Without Redline Growth</span></div>
+        <p class="sd">Activity</p>
+        <div class="sr-row"><div class="slbl">Active outreach hrs / yr</div><div class="sval" id="sSellB"> · </div><div class="srep" id="sSellBsub">per rep</div></div>
+        <div class="sr-row"><div class="slbl">Opportunities / yr (team)</div><div class="sval" id="sOppsTeamB"> · </div><div class="srep" id="sOppsRepB"> ·  per rep</div></div>
+        <p class="sd">Funnel</p>
+        <div class="sr-row hl"><div class="slbl">Pipeline target</div><div class="sval" id="sPipeB"> · </div><div class="srep" id="sPipeRepB"> ·  per rep</div></div>
+        <div class="sr-row"><div class="slbl">Pipeline coverage multiple</div><div class="sval" id="sPipeRatioB"> · </div><div class="srep">pipeline ÷ bookings target</div></div>
+        <div class="sr-row"><div class="slbl">Close rate (qualified opps)</div><div class="sval" id="sWinB"> · </div><div class="srep">baseline</div></div>
+        <div class="sr-row"><div class="slbl">Quota attainment (avg)</div><div class="sval" id="sAttainB"> · </div><div class="srep">baseline</div><div class="abw"><div class="ab-mark"></div><div class="abo" id="abo-base" style="width:0%;display:none;"></div><div class="abf" id="abf-base" style="width:0%;background:#464855;"></div></div></div>
+        <p class="sd">Outcome</p>
+        <div class="sr-row hl"><div class="slbl">Potential revenue / yr</div><div class="sval big" id="sBookedB"> · </div><div class="srep" id="sBookedRepB">per rep, based on baseline quota attainment</div></div>
+      </div>
+      <div class="stats-col stats-right">
+        <div class="panel-header" style="margin-bottom:0;padding-bottom:10px;"><span class="panel-tag tag-amber">Redline Growth Impact</span><span class="panel-title" style="color:#464855;">With Redline Growth</span></div>
+        <p class="sd">Activity</p>
+        <div class="sr-row"><div class="slbl">Active outreach hrs / yr</div><div class="sval s-blue" id="sSellA"> · </div><div class="srep" id="sSellRepA"> ·  · Lever 1</div></div>
+        <div class="sr-row"><div class="slbl">Opportunities / yr (team)</div><div class="sval s-blue" id="sOppsTeamA"> · </div><div class="srep" id="sOppsRepA"> ·  per rep · Lever 1</div></div>
+        <p class="sd">Funnel</p>
+        <div class="sr-row hl"><div class="slbl">Pipeline value (opps × deal size)</div><div class="sval s-blue" id="sPipeA"> · </div><div class="srep" id="sPipeRepA"> ·  per rep</div></div>
+        <div class="sr-row"><div class="slbl">Pipeline coverage multiple</div><div class="sval s-amber" id="sPipeRatioA"> · </div><div class="srep" id="sPipeRatioAdesc">vs baseline</div></div>
+        <div class="sr-row"><div class="slbl">Close rate (qualified opps)</div><div class="sval s-teal" id="sWinA"> · </div><div class="srep" id="sWinDeltaA">Lever 2</div></div>
+        <div class="sr-row"><div class="slbl">Quota attainment (avg)</div><div class="sval" id="sAttainA"> · </div><div class="srep" id="sAttainDeltaA">both levers</div><div class="abw"><div class="ab-mark"></div><div class="abo" id="abo" style="width:100%;background:#8A9B72;display:none;"></div><div class="abf" id="abf" style="width:0%;background:#CB7941;"></div></div></div>
+        <p class="sd">Outcome</p>
+        <div class="sr-row hl"><div class="slbl">Potential revenue / yr <span style="font-weight:400;opacity:0.7;">(baseline + potential Redline Growth impact)</span></div><div class="sval big s-blue" id="sBookedA"> · </div><div class="srep" id="sBookedRepA">per rep, based on baseline quota attainment</div></div>
+      </div>
+    </div>
+    <!-- Headcount equivalent -->
+    <div style="padding:16px 20px;border-top:1px solid var(--border-subtle);background:var(--surface-1);">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:#464855;font-family:var(--font-mono);margin-bottom:12px;">Capacity recovered · headcount equivalent</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        <div style="padding:12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);text-align:center;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Hrs recovered / rep / day</div>
+          <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:#2E5058;" id="hcHrsPerRep"> · </div>
+        </div>
+        <div style="padding:12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);text-align:center;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">Total hrs recovered / yr (team)</div>
+          <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:#2E5058;" id="hcTotalHrs"> · </div>
+        </div>
+        <div style="padding:12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);text-align:center;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;" class="has-tip">Equivalent headcount<span class="tip-box">The number of additional full-time reps you would need to hire to generate the same outreach capacity that Redline Growth recovers through automation.</span></div>
+          <div style="font-family:var(--font-mono);font-size:20px;font-weight:700;color:#C87041;" id="hcEquiv"> · </div>
+          <div style="font-size:10px;color:var(--instrument-gray);margin-top:3px;">at same outreach hrs/day/rep</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM LINE -->
+<div class="blsummary">
+  <div class="blh" style="cursor:pointer;" onclick="toggleBl()">
+    <span class="panel-tag tag-graphite">Bottom Line</span>
+    <span class="panel-title" style="color:#252830;">Potential quality pipeline uplift · existing headcount</span>
+    <button class="cites-toggle" id="blToggle" onclick="event.stopPropagation();toggleBl();"><i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand</button>
+  </div>
+  <div class="blb collapsed" id="blBody">
+    <div class="sum3">
+      <div class="sc sc-b"><p class="sc-lbl">Potential Pipeline</p><p class="sc-val blue" id="dAfter"> · </p></div>
+      <div class="sc sc-n"><p class="sc-lbl">Combined Pipeline</p><p class="sc-val" id="dBase"> · </p></div>
+      <div class="sc sc-t"><p class="sc-lbl">Potential Revenue Uplift</p><p class="sc-val green" id="dDelta"> · </p></div>
+    </div>
+    <div class="wfd"></div>
+    <div class="leg">
+      <div class="li"><span class="lsw" style="background:var(--graphite)"></span>Baseline pipeline</div>
+      <div class="li"><span class="lsw" style="background:var(--blue-dark)"></span>Lever 1 adds (capacity)</div>
+      <div class="li"><span class="lsw" style="background:var(--green-dark)"></span>Lever 2 adds (quality)</div>
+    </div>
+    <div class="wfrows" id="wfRows" style="display:flex;flex-direction:column;gap:10px;margin-top:14px;">
+      <div class="wfrow"><span class="wflbl">Baseline</span><div class="wfarea"><div class="wfseg ws-base" id="wBase" style="height:28px;min-width:4px;display:inline-flex;align-items:center;padding:0 8px;font-size:11px;font-family:var(--font-mono);white-space:nowrap;"></div></div></div>
+      <div class="wfrow"><span class="wflbl">+ Capacity</span><div class="wfarea"><div class="wfghost" id="wG1" style="height:28px;display:inline-block;background:transparent;vertical-align:top;"></div><div class="wfseg ws-l1" id="wL1" style="height:28px;min-width:0;display:inline-flex;align-items:center;padding:0 8px;font-size:11px;font-family:var(--font-mono);white-space:nowrap;vertical-align:top;"></div></div></div>
+      <div class="wfrow"><span class="wflbl">+ Quality</span><div class="wfarea"><div class="wfghost" id="wG2" style="height:28px;display:inline-block;background:transparent;vertical-align:top;"></div><div class="wfseg ws-l2" id="wL2" style="height:28px;min-width:0;display:inline-flex;align-items:center;padding:0 8px;font-size:11px;font-family:var(--font-mono);white-space:nowrap;vertical-align:top;"></div></div></div>
+      <div class="wfrow"><span class="wflbl wftot">Total</span><div class="wfarea"><div class="wfseg ws-tb" id="wTB" style="height:28px;display:inline-block;vertical-align:top;"></div><div class="wfseg ws-t1" id="wT1" style="height:28px;display:inline-block;vertical-align:top;"></div><div class="wfseg ws-t2" id="wT2" style="height:28px;min-width:4px;display:inline-flex;align-items:center;padding:0 8px;font-size:11px;font-family:var(--font-mono);white-space:nowrap;vertical-align:top;"></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROI SECTION -->
+<div class="roi-section">
+  <div class="roi-h" style="cursor:pointer;" onclick="toggleRoi()">
+    <span class="panel-tag tag-green-print">Investment</span>
+    <span class="panel-title" style="color:#6A7B58;">Pilot and Year 1 ROI</span>
+    <button class="cites-toggle" id="roiToggle" onclick="event.stopPropagation();toggleRoi();"><i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand</button>
+  </div>
+  <div class="roi-b collapsed" id="roiBody">
+    <div class="pilot-toggle">
+      <div class="pilot-lbl"><strong>Engagement type</strong> · Pilot duration is configurable via the duration slider. Year 1 and Year 2 are fixed at 12 months.</div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn on" id="btnPilot" onclick="setPeriod('pilot')">Pilot</button>
+        <button class="toggle-btn" id="btnY1" onclick="setPeriod('y1')">Year 1</button>
+        <button class="toggle-btn" id="btnY2" onclick="setPeriod('y2')">Year 2</button>
+      </div>
+    </div>
+    <div class="tier-grid">
+      <div class="tier-card on" id="tc-run" onclick="setTier('run')"><div class="tier-name">Run</div><div class="tier-seg">5-15 reps</div><div class="tier-price">$10K</div><div class="tier-mo">/month</div><div class="tier-fit">Series B · dept team</div></div>
+      <div class="tier-card" id="tc-fly" onclick="setTier('fly')"><div class="tier-name">Fly</div><div class="tier-seg">15-30 reps</div><div class="tier-price">$20K</div><div class="tier-mo">/month</div><div class="tier-fit">Series C · growing division</div></div>
+      <div class="tier-card" id="tc-blast" onclick="setTier('blast')"><div class="tier-name">Blast Off</div><div class="tier-seg">30-50 reps</div><div class="tier-price">$30K+</div><div class="tier-mo">/month</div><div class="tier-fit">MidMarket · enterprise team</div></div>
+      <div class="tier-card" id="tc-orbit" onclick="setTier('orbit')" style="flex-direction:column;">
+        <div class="tier-name">Orbit</div><div class="tier-seg">50+ reps</div>
+        <div class="tier-price">Custom</div><div class="tier-mo">&nbsp;</div>
+        <div class="tier-fit">Enterprise · $500M+ ARR</div>
+        <div id="orbitCustomRow" style="display:none;margin-top:8px;gap:6px;align-items:center;justify-content:center;">
+          <input class="custom-input" type="number" id="orbitCustom" value="40" min="25" max="200" step="5" style="width:60px;text-align:center;" onclick="event.stopPropagation()">
+          <span style="font-size:11px;color:var(--instrument-gray);">K/mo</span>
+        </div>
+      </div>
+    </div>
+    <div class="ramp-section">
+      <div id="pilotDurRow" style="display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:8px 12px;background:var(--surface-1);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+        <span style="font-size:12px;color:#464855;font-weight:500;white-space:nowrap;">Pilot duration</span>
+        <input type="range" min="3" max="9" step="1" value="6" id="iPilotMonths" style="flex:1;">
+        <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:#C87041;white-space:nowrap;" id="oPilotMonths">6 months</span>
+      </div>
+      <div class="ramp-title" style="color:#464855;" id="rampTitle">6-Month Pilot Ramp · monthly % of full run-rate potential realised</div>
+      <div class="ramp-bars" id="rampBars"></div>
+      <div class="ramp-months" id="rampMonths"></div>
+      <div class="ramp-ctrl"><div class="ramp-ctrl-lbl" style="color:#464855;">Ramp speed<span class="ctrl-val" id="oRamp">Standard</span></div><input type="range" min="1" max="3" step="1" value="2" id="iRamp"></div>
+      <div class="ramp-note" id="rampNote"> · </div>
+    </div>
+    <div class="roi-grid" style="grid-template-columns:repeat(6,minmax(110px,1fr));">
+      <div class="roi-card rc-amber"><div class="roi-lbl" id="roiInvestLbl">Pilot Investment</div><div class="roi-val rv-amber" id="roiInvest"> · </div><div class="roi-sub" id="roiInvestSub"> · </div></div>
+      <div class="roi-card rc-blue"><div class="roi-lbl" id="roiRevLbl">Pilot Potential Additional<br>Pipeline</div><div class="roi-val rv-blue" id="roiRev"> · </div><div class="roi-sub" id="roiRevSub"> · </div></div>
+      <div class="roi-card rc-blue" id="roiNetCard"><div class="roi-lbl">Net Potential Additional<br>Pipeline</div><div class="roi-val rv-blue" id="roiNet"> · </div><div class="roi-sub">Potential pipeline value minus investment.</div></div>
+      <div class="roi-card rc-blue" id="roiMultCard"><div class="roi-lbl">Pipeline Return<br>Multiple</div><div class="roi-val rv-blue" id="roiMult"> · </div><div class="roi-sub" id="roiMultSub">Net potential pipeline per $1 invested.</div></div>
+      <div class="roi-card rc-green"><div class="roi-lbl" id="roiBooksLbl">Pilot Potential Bookings<br>Generated</div><div class="roi-val rv-green" id="roiBooks"> · </div><div class="roi-sub" id="roiBooksSub">Ramp-weighted, forward-looking.</div></div>
+      <div class="roi-card rc-green" id="roiBreakCard"><div class="roi-lbl">Bookings Return<br>Multiple</div><div class="roi-val rv-green" id="roiBreak"> · </div><div class="roi-sub" id="roiBreakSub">Potential bookings per $1 invested.</div></div>
+    </div>
+    <div class="roi-credibility" id="roiCredNote"><strong>Note on the high end of this range:</strong> a combined pipeline multiple above about 2.8× reflects transformation, not optimization. It applies to a low-maturity team with significant reclaimed selling time, smaller deals with room to grow, and a large, complex universe. Figures are directional estimates, not commitments, and assume the engagement reaches steady-state operation.</div>
+  </div>
+</div>
+
+<!-- SNAPSHOT -->
+<div class="snap-section">
+  <div class="snap-h" onclick="toggleSnap()">
+    <span class="panel-tag tag-amber">Snapshot</span>
+    <span class="panel-title" id="snapHeaderTitle">Pilot scenario overview</span>
+    <button class="cites-toggle" id="snapToggle" onclick="event.stopPropagation();toggleSnap();"><i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand</button>
+  </div>
+  <div class="snap-b collapsed" id="snapBody">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+      <div class="snap-eyebrow" id="snapEyebrow" style="margin-bottom:0;">Initial Pilot Estimate</div>
+      <div style="display:flex;align-items:flex-end;gap:5px;"><span class="snap-logo-theme"><svg style="height:28px;width:auto;display:block;" viewBox="0 0 362 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_35_183)">
+<path d="M2.42044 49C2.42044 37.5419 7.37221 26.553 16.1864 18.4509C25.0006 10.3488 36.9553 5.79707 49.4204 5.79707C61.8856 5.79707 73.8402 10.3488 82.6545 18.4509C91.4687 26.553 96.4204 37.5419 96.4204 49H2.42044Z" fill="#B8A898"/>
+<path d="M49.4204 49L85.4538 21.2781C92.5343 29.0499 96.4163 38.8629 96.4204 49H49.4204Z" fill="#9B1C24"/>
+<mask id="mask0_35_183" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2" y="-2" width="95" height="51">
+<path d="M96.4204 -1.40341H2.42044V49H96.4204V-1.40341Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_35_183)">
+<path d="M49.4204 49L84.2788 30.4587" stroke="#1A1D24" stroke-width="3.39121" stroke-linecap="round"/>
+<path d="M49.4204 54.4004C52.6651 54.4004 55.2954 51.9825 55.2954 49C55.2954 46.0175 52.6651 43.5996 49.4204 43.5996C46.1758 43.5996 43.5454 46.0175 43.5454 49C43.5454 51.9825 46.1758 54.4004 49.4204 54.4004Z" fill="#1A1D24"/>
+</g>
+<path d="M103 49V23.3555H112.389C114.428 23.3555 116.106 23.7096 117.425 24.4179C118.744 25.1262 119.728 26.0787 120.375 27.2754C121.023 28.4478 121.347 29.7544 121.347 31.1954C121.347 32.5631 121.035 33.8453 120.411 35.0421C119.788 36.2144 118.804 37.1669 117.461 37.8996C116.142 38.6079 114.44 38.962 112.353 38.962H107.856V49H103ZM116.058 49L110.878 37.7164H116.13L121.598 49H116.058ZM107.856 35.3718H112.101C113.564 35.3718 114.643 35.0054 115.339 34.2727C116.034 33.54 116.382 32.5753 116.382 31.3786C116.382 30.1818 116.034 29.2415 115.339 28.5577C114.667 27.8494 113.588 27.4952 112.101 27.4952H107.856V35.3718Z" fill="#0F1117"/>
+<path d="M133.203 49C131.38 49 129.761 48.6092 128.347 47.8277C126.956 47.0217 125.864 45.9104 125.073 44.4939C124.305 43.0529 123.922 41.3921 123.922 39.5115C123.922 37.5821 124.305 35.8847 125.073 34.4193C125.84 32.9294 126.92 31.7693 128.311 30.9389C129.725 30.0841 131.356 29.6567 133.203 29.6567C135.002 29.6567 136.572 30.0597 137.915 30.8657C139.259 31.6716 140.302 32.7585 141.045 34.1262C141.789 35.4939 142.16 37.0448 142.16 38.7788C142.16 39.0231 142.16 39.3039 142.16 39.6214C142.16 39.9145 142.136 40.2198 142.088 40.5373H127.375V37.5332H137.268C137.196 36.3365 136.776 35.3962 136.009 34.7123C135.265 34.0285 134.33 33.6866 133.203 33.6866C132.388 33.6866 131.632 33.8819 130.937 34.2727C130.241 34.6391 129.69 35.213 129.282 35.9946C128.898 36.7761 128.706 37.7653 128.706 38.962V40.0244C128.706 41.0258 128.886 41.905 129.246 42.6621C129.63 43.3948 130.157 43.9688 130.829 44.384C131.5 44.7748 132.28 44.9701 133.167 44.9701C134.054 44.9701 134.786 44.7748 135.361 44.384C135.961 43.9932 136.405 43.4925 136.692 42.8819H141.657C141.321 44.0298 140.757 45.0678 139.966 45.9959C139.175 46.924 138.203 47.6567 137.052 48.194C135.901 48.7313 134.618 49 133.203 49Z" fill="#0F1117"/>
+<path d="M154.196 49C152.541 49 151.054 48.5848 149.735 47.7544C148.44 46.924 147.421 45.7761 146.677 44.3107C145.934 42.8453 145.562 41.1967 145.562 39.365C145.562 37.4844 145.934 35.8236 146.677 34.3826C147.445 32.9172 148.488 31.7693 149.807 30.9389C151.15 30.0841 152.649 29.6567 154.304 29.6567C155.599 29.6567 156.738 29.9009 157.721 30.3894C158.705 30.8779 159.496 31.5739 160.095 32.4776V22.1832H164.952V48.5604H160.635L160.095 46.0326C159.736 46.5454 159.28 47.0339 158.728 47.498C158.201 47.962 157.565 48.3284 156.822 48.597C156.078 48.8657 155.203 49 154.196 49ZM155.347 44.6771C156.306 44.6771 157.146 44.4573 157.865 44.0176C158.609 43.5536 159.184 42.9186 159.592 42.1126C160 41.3066 160.203 40.3786 160.203 39.3284C160.203 38.2781 160 37.3501 159.592 36.5441C159.184 35.7381 158.609 35.1153 157.865 34.6757C157.146 34.2117 156.306 33.9796 155.347 33.9796C154.436 33.9796 153.608 34.2117 152.865 34.6757C152.121 35.1153 151.534 35.7381 151.102 36.5441C150.694 37.3501 150.491 38.2659 150.491 39.2917C150.491 40.3663 150.694 41.3066 151.102 42.1126C151.534 42.9186 152.109 43.5536 152.829 44.0176C153.572 44.4573 154.412 44.6771 155.347 44.6771Z" fill="#0F1117"/>
+<path d="M169.71 49V22.6228H174.567V49H169.71Z" fill="#0F1117"/>
+<path d="M179.409 49V30.5359H184.265V49H179.409ZM181.855 28.0081C180.992 28.0081 180.272 27.7517 179.697 27.2388C179.145 26.7015 178.869 26.0298 178.869 25.2239C178.869 24.4179 179.145 23.7585 179.697 23.2456C180.272 22.7083 180.992 22.4396 181.855 22.4396C182.742 22.4396 183.462 22.7083 184.013 23.2456C184.589 23.7585 184.877 24.4179 184.877 25.2239C184.877 26.0298 184.589 26.7015 184.013 27.2388C183.462 27.7517 182.742 28.0081 181.855 28.0081Z" fill="#0F1117"/>
+<path d="M189.173 49V30.5359H193.453L193.813 33.54C194.365 32.5142 195.144 31.6838 196.151 31.0488C197.183 30.4138 198.406 30.0963 199.821 30.0963C201.332 30.0963 202.603 30.4138 203.634 31.0488C204.665 31.6838 205.445 32.6119 205.972 33.8331C206.524 35.0543 206.8 36.5563 206.8 38.3392V49H201.979V38.8155C201.979 37.3501 201.667 36.2266 201.044 35.445C200.444 34.6635 199.509 34.2727 198.238 34.2727C197.423 34.2727 196.691 34.4681 196.044 34.8589C195.42 35.2497 194.928 35.8114 194.569 36.5441C194.209 37.2524 194.029 38.1194 194.029 39.1452V49H189.173Z" fill="#0F1117"/>
+<path d="M220.081 49C218.258 49 216.639 48.6092 215.224 47.8277C213.833 47.0217 212.742 45.9104 211.951 44.4939C211.183 43.0529 210.799 41.3921 210.799 39.5115C210.799 37.5821 211.183 35.8847 211.951 34.4193C212.718 32.9294 213.797 31.7693 215.188 30.9389C216.603 30.0841 218.234 29.6567 220.081 29.6567C221.879 29.6567 223.45 30.0597 224.793 30.8657C226.136 31.6716 227.179 32.7585 227.923 34.1262C228.666 35.4939 229.038 37.0448 229.038 38.7788C229.038 39.0231 229.038 39.3039 229.038 39.6214C229.038 39.9145 229.014 40.2198 228.966 40.5373H214.253V37.5332H224.146C224.074 36.3365 223.654 35.3962 222.887 34.7123C222.143 34.0285 221.208 33.6866 220.081 33.6866C219.265 33.6866 218.51 33.8819 217.814 34.2727C217.119 34.6391 216.567 35.213 216.16 35.9946C215.776 36.7761 215.584 37.7653 215.584 38.962V40.0244C215.584 41.0258 215.764 41.905 216.124 42.6621C216.507 43.3948 217.035 43.9688 217.706 44.384C218.378 44.7748 219.157 44.9701 220.045 44.9701C220.932 44.9701 221.663 44.7748 222.239 44.384C222.839 43.9932 223.282 43.4925 223.57 42.8819H228.534C228.199 44.0298 227.635 45.0678 226.844 45.9959C226.052 46.924 225.081 47.6567 223.93 48.194C222.779 48.7313 221.496 49 220.081 49Z" fill="#0F1117"/>
+<path d="M246.946 49C244.596 49 242.534 48.4505 240.759 47.3514C238.984 46.2279 237.605 44.6771 236.622 42.6988C235.639 40.7205 235.147 38.4125 235.147 35.7748C235.147 33.1615 235.639 30.8535 236.622 28.8507C237.629 26.848 239.044 25.2849 240.867 24.1615C242.714 23.038 244.884 22.4762 247.378 22.4762C250.208 22.4762 252.57 23.1723 254.465 24.5644C256.36 25.9321 257.571 27.8494 258.098 30.3161H254.609C254.273 28.7775 253.482 27.5563 252.235 26.6526C250.987 25.749 249.369 25.2971 247.378 25.2971C245.531 25.2971 243.913 25.7246 242.522 26.5794C241.155 27.4098 240.099 28.6065 239.356 30.1696C238.613 31.7327 238.241 33.6011 238.241 35.7748C238.241 37.9484 238.613 39.829 239.356 41.4165C240.099 42.9796 241.131 44.1764 242.45 45.0068C243.793 45.8372 245.328 46.2524 247.054 46.2524C249.74 46.2524 251.767 45.4464 253.134 43.8345C254.501 42.2225 255.28 40.0366 255.472 37.2768H248.206V34.8589H258.566V48.5604H255.796L255.544 44.3473C254.945 45.3487 254.249 46.2035 253.458 46.9118C252.69 47.5957 251.779 48.1208 250.724 48.4871C249.668 48.829 248.409 49 246.946 49Z" fill="#C87041"/>
+<path d="M263.2 49V30.5359H265.934L266.15 34.0529C266.557 33.2225 267.073 32.5142 267.696 31.9281C268.344 31.3419 269.111 30.8901 269.999 30.5726C270.91 30.2551 271.941 30.0963 273.093 30.0963V33.3202H271.977C271.21 33.3202 270.478 33.4301 269.783 33.6499C269.087 33.8453 268.464 34.175 267.912 34.6391C267.385 35.1031 266.965 35.7381 266.653 36.5441C266.365 37.3256 266.222 38.3026 266.222 39.4749V49H263.2Z" fill="#C87041"/>
+<path d="M283.941 49C282.262 49 280.751 48.6092 279.408 47.8277C278.065 47.0217 277.01 45.8982 276.242 44.4573C275.475 42.9919 275.091 41.2944 275.091 39.365C275.091 37.3867 275.475 35.6771 276.242 34.2361C277.034 32.7707 278.101 31.6472 279.444 30.8657C280.811 30.0597 282.334 29.6567 284.013 29.6567C285.739 29.6567 287.262 30.0597 288.581 30.8657C289.924 31.6472 290.98 32.7707 291.747 34.2361C292.539 35.6771 292.934 37.3745 292.934 39.3284C292.934 41.2822 292.539 42.9919 291.747 44.4573C290.956 45.8982 289.888 47.0217 288.545 47.8277C287.202 48.6092 285.668 49 283.941 49ZM283.977 46.3623C285.008 46.3623 285.967 46.1058 286.855 45.5929C287.742 45.0556 288.461 44.2619 289.013 43.2117C289.565 42.1615 289.84 40.867 289.84 39.3284C289.84 37.7653 289.565 36.4708 289.013 35.445C288.485 34.3948 287.778 33.6133 286.891 33.1004C286.027 32.5631 285.068 32.2944 284.013 32.2944C283.005 32.2944 282.046 32.5631 281.135 33.1004C280.248 33.6133 279.528 34.3948 278.976 35.445C278.449 36.4708 278.185 37.7653 278.185 39.3284C278.185 40.867 278.449 42.1615 278.976 43.2117C279.528 44.2619 280.236 45.0556 281.099 45.5929C281.986 46.1058 282.946 46.3623 283.977 46.3623Z" fill="#C87041"/>
+<path d="M300.173 49L294.849 30.5359H297.87L302.007 46.1058H301.468L305.965 30.5359H309.382L313.951 46.0692L313.375 46.1058L317.476 30.5359H320.534L315.246 49H312.152L307.403 32.734H308.015L303.267 49H300.173Z" fill="#C87041"/>
+<path d="M331.063 49C329.984 49 329.049 48.829 328.257 48.4871C327.466 48.1452 326.854 47.5712 326.423 46.7653C326.015 45.9349 325.811 44.8236 325.811 43.4315V33.137H322.645V30.5359H325.811L326.207 26.0665H328.833V30.5359H334.085V33.137H328.833V43.4315C328.833 44.5794 329.061 45.3609 329.516 45.7761C329.972 46.1669 330.775 46.3623 331.927 46.3623H333.869V49H331.063Z" fill="#C87041"/>
+<path d="M338.028 49V22.6228H341.05V33.6499C341.649 32.5509 342.488 31.6838 343.568 31.0488C344.671 30.4138 345.87 30.0963 347.165 30.0963C348.556 30.0963 349.767 30.3894 350.798 30.9756C351.83 31.5373 352.621 32.4043 353.173 33.5767C353.724 34.749 354 36.2266 354 38.0095V49H351.014V38.3392C351.014 36.483 350.63 35.0909 349.863 34.1628C349.096 33.2103 347.98 32.734 346.518 32.734C345.486 32.734 344.551 32.9905 343.712 33.5034C342.896 34.0163 342.249 34.749 341.769 35.7015C341.289 36.654 341.05 37.8263 341.05 39.2184V49H338.028Z" fill="#C87041"/>
+</g>
+<defs>
+<clipPath id="clip0_35_183">
+<rect width="362" height="52" fill="white"/>
+</clipPath>
+</defs>
+</svg></span><span class="snap-logo-print"><img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzYyIiBoZWlnaHQ9IjUyIiB2aWV3Qm94PSIwIDAgMzYyIDUyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfMzVfMTgzKSI+CjxwYXRoIGQ9Ik0yLjQyMDQ0IDQ5QzIuNDIwNDQgMzcuNTQxOSA3LjM3MjIxIDI2LjU1MyAxNi4xODY0IDE4LjQ1MDlDMjUuMDAwNiAxMC4zNDg4IDM2Ljk1NTMgNS43OTcwNyA0OS40MjA0IDUuNzk3MDdDNjEuODg1NiA1Ljc5NzA3IDczLjg0MDIgMTAuMzQ4OCA4Mi42NTQ1IDE4LjQ1MDlDOTEuNDY4NyAyNi41NTMgOTYuNDIwNCAzNy41NDE5IDk2LjQyMDQgNDlIMi40MjA0NFoiIGZpbGw9IiNCOEE4OTgiLz4KPHBhdGggZD0iTTQ5LjQyMDQgNDlMODUuNDUzOCAyMS4yNzgxQzkyLjUzNDMgMjkuMDQ5OSA5Ni40MTYzIDM4Ljg2MjkgOTYuNDIwNCA0OUg0OS40MjA0WiIgZmlsbD0iIzlCMUMyNCIvPgo8bWFzayBpZD0ibWFzazBfMzVfMTgzIiBzdHlsZT0ibWFzay10eXBlOmx1bWluYW5jZSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMiIgeT0iLTIiIHdpZHRoPSI5NSIgaGVpZ2h0PSI1MSI+CjxwYXRoIGQ9Ik05Ni40MjA0IC0xLjQwMzQxSDIuNDIwNDRWNDlIOTYuNDIwNFYtMS40MDM0MVoiIGZpbGw9IndoaXRlIi8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8zNV8xODMpIj4KPHBhdGggZD0iTTQ5LjQyMDQgNDlMODQuMjc4OCAzMC40NTg3IiBzdHJva2U9IiMxQTFEMjQiIHN0cm9rZS13aWR0aD0iMy4zOTEyMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik00OS40MjA0IDU0LjQwMDRDNTIuNjY1MSA1NC40MDA0IDU1LjI5NTQgNTEuOTgyNSA1NS4yOTU0IDQ5QzU1LjI5NTQgNDYuMDE3NSA1Mi42NjUxIDQzLjU5OTYgNDkuNDIwNCA0My41OTk2QzQ2LjE3NTggNDMuNTk5NiA0My41NDU0IDQ2LjAxNzUgNDMuNTQ1NCA0OUM0My41NDU0IDUxLjk4MjUgNDYuMTc1OCA1NC40MDA0IDQ5LjQyMDQgNTQuNDAwNFoiIGZpbGw9IiMxQTFEMjQiLz4KPC9nPgo8cGF0aCBkPSJNMTAzIDQ5VjIzLjM1NTVIMTEyLjM4OUMxMTQuNDI4IDIzLjM1NTUgMTE2LjEwNiAyMy43MDk2IDExNy40MjUgMjQuNDE3OUMxMTguNzQ0IDI1LjEyNjIgMTE5LjcyOCAyNi4wNzg3IDEyMC4zNzUgMjcuMjc1NEMxMjEuMDIzIDI4LjQ0NzggMTIxLjM0NyAyOS43NTQ0IDEyMS4zNDcgMzEuMTk1NEMxMjEuMzQ3IDMyLjU2MzEgMTIxLjAzNSAzMy44NDUzIDEyMC40MTEgMzUuMDQyMUMxMTkuNzg4IDM2LjIxNDQgMTE4LjgwNCAzNy4xNjY5IDExNy40NjEgMzcuODk5NkMxMTYuMTQyIDM4LjYwNzkgMTE0LjQ0IDM4Ljk2MiAxMTIuMzUzIDM4Ljk2MkgxMDcuODU2VjQ5SDEwM1pNMTE2LjA1OCA0OUwxMTAuODc4IDM3LjcxNjRIMTE2LjEzTDEyMS41OTggNDlIMTE2LjA1OFpNMTA3Ljg1NiAzNS4zNzE4SDExMi4xMDFDMTEzLjU2NCAzNS4zNzE4IDExNC42NDMgMzUuMDA1NCAxMTUuMzM5IDM0LjI3MjdDMTE2LjAzNCAzMy41NCAxMTYuMzgyIDMyLjU3NTMgMTE2LjM4MiAzMS4zNzg2QzExNi4zODIgMzAuMTgxOCAxMTYuMDM0IDI5LjI0MTUgMTE1LjMzOSAyOC41NTc3QzExNC42NjcgMjcuODQ5NCAxMTMuNTg4IDI3LjQ5NTIgMTEyLjEwMSAyNy40OTUySDEwNy44NTZWMzUuMzcxOFoiIGZpbGw9IiMwRjExMTciLz4KPHBhdGggZD0iTTEzMy4yMDMgNDlDMTMxLjM4IDQ5IDEyOS43NjEgNDguNjA5MiAxMjguMzQ3IDQ3LjgyNzdDMTI2Ljk1NiA0Ny4wMjE3IDEyNS44NjQgNDUuOTEwNCAxMjUuMDczIDQ0LjQ5MzlDMTI0LjMwNSA0My4wNTI5IDEyMy45MjIgNDEuMzkyMSAxMjMuOTIyIDM5LjUxMTVDMTIzLjkyMiAzNy41ODIxIDEyNC4zMDUgMzUuODg0NyAxMjUuMDczIDM0LjQxOTNDMTI1Ljg0IDMyLjkyOTQgMTI2LjkyIDMxLjc2OTMgMTI4LjMxMSAzMC45Mzg5QzEyOS43MjUgMzAuMDg0MSAxMzEuMzU2IDI5LjY1NjcgMTMzLjIwMyAyOS42NTY3QzEzNS4wMDIgMjkuNjU2NyAxMzYuNTcyIDMwLjA1OTcgMTM3LjkxNSAzMC44NjU3QzEzOS4yNTkgMzEuNjcxNiAxNDAuMzAyIDMyLjc1ODUgMTQxLjA0NSAzNC4xMjYyQzE0MS43ODkgMzUuNDkzOSAxNDIuMTYgMzcuMDQ0OCAxNDIuMTYgMzguNzc4OEMxNDIuMTYgMzkuMDIzMSAxNDIuMTYgMzkuMzAzOSAxNDIuMTYgMzkuNjIxNEMxNDIuMTYgMzkuOTE0NSAxNDIuMTM2IDQwLjIxOTggMTQyLjA4OCA0MC41MzczSDEyNy4zNzVWMzcuNTMzMkgxMzcuMjY4QzEzNy4xOTYgMzYuMzM2NSAxMzYuNzc2IDM1LjM5NjIgMTM2LjAwOSAzNC43MTIzQzEzNS4yNjUgMzQuMDI4NSAxMzQuMzMgMzMuNjg2NiAxMzMuMjAzIDMzLjY4NjZDMTMyLjM4OCAzMy42ODY2IDEzMS42MzIgMzMuODgxOSAxMzAuOTM3IDM0LjI3MjdDMTMwLjI0MSAzNC42MzkxIDEyOS42OSAzNS4yMTMgMTI5LjI4MiAzNS45OTQ2QzEyOC44OTggMzYuNzc2MSAxMjguNzA2IDM3Ljc2NTMgMTI4LjcwNiAzOC45NjJWNDAuMDI0NEMxMjguNzA2IDQxLjAyNTggMTI4Ljg4NiA0MS45MDUgMTI5LjI0NiA0Mi42NjIxQzEyOS42MyA0My4zOTQ4IDEzMC4xNTcgNDMuOTY4OCAxMzAuODI5IDQ0LjM4NEMxMzEuNSA0NC43NzQ4IDEzMi4yOCA0NC45NzAxIDEzMy4xNjcgNDQuOTcwMUMxMzQuMDU0IDQ0Ljk3MDEgMTM0Ljc4NiA0NC43NzQ4IDEzNS4zNjEgNDQuMzg0QzEzNS45NjEgNDMuOTkzMiAxMzYuNDA1IDQzLjQ5MjUgMTM2LjY5MiA0Mi44ODE5SDE0MS42NTdDMTQxLjMyMSA0NC4wMjk4IDE0MC43NTcgNDUuMDY3OCAxMzkuOTY2IDQ1Ljk5NTlDMTM5LjE3NSA0Ni45MjQgMTM4LjIwMyA0Ny42NTY3IDEzNy4wNTIgNDguMTk0QzEzNS45MDEgNDguNzMxMyAxMzQuNjE4IDQ5IDEzMy4yMDMgNDlaIiBmaWxsPSIjMEYxMTE3Ii8+CjxwYXRoIGQ9Ik0xNTQuMTk2IDQ5QzE1Mi41NDEgNDkgMTUxLjA1NCA0OC41ODQ4IDE0OS43MzUgNDcuNzU0NEMxNDguNDQgNDYuOTI0IDE0Ny40MjEgNDUuNzc2MSAxNDYuNjc3IDQ0LjMxMDdDMTQ1LjkzNCA0Mi44NDUzIDE0NS41NjIgNDEuMTk2NyAxNDUuNTYyIDM5LjM2NUMxNDUuNTYyIDM3LjQ4NDQgMTQ1LjkzNCAzNS44MjM2IDE0Ni42NzcgMzQuMzgyNkMxNDcuNDQ1IDMyLjkxNzIgMTQ4LjQ4OCAzMS43NjkzIDE0OS44MDcgMzAuOTM4OUMxNTEuMTUgMzAuMDg0MSAxNTIuNjQ5IDI5LjY1NjcgMTU0LjMwNCAyOS42NTY3QzE1NS41OTkgMjkuNjU2NyAxNTYuNzM4IDI5LjkwMDkgMTU3LjcyMSAzMC4zODk0QzE1OC43MDUgMzAuODc3OSAxNTkuNDk2IDMxLjU3MzkgMTYwLjA5NSAzMi40Nzc2VjIyLjE4MzJIMTY0Ljk1MlY0OC41NjA0SDE2MC42MzVMMTYwLjA5NSA0Ni4wMzI2QzE1OS43MzYgNDYuNTQ1NCAxNTkuMjggNDcuMDMzOSAxNTguNzI4IDQ3LjQ5OEMxNTguMjAxIDQ3Ljk2MiAxNTcuNTY1IDQ4LjMyODQgMTU2LjgyMiA0OC41OTdDMTU2LjA3OCA0OC44NjU3IDE1NS4yMDMgNDkgMTU0LjE5NiA0OVpNMTU1LjM0NyA0NC42NzcxQzE1Ni4zMDYgNDQuNjc3MSAxNTcuMTQ2IDQ0LjQ1NzMgMTU3Ljg2NSA0NC4wMTc2QzE1OC42MDkgNDMuNTUzNiAxNTkuMTg0IDQyLjkxODYgMTU5LjU5MiA0Mi4xMTI2QzE2MCA0MS4zMDY2IDE2MC4yMDMgNDAuMzc4NiAxNjAuMjAzIDM5LjMyODRDMTYwLjIwMyAzOC4yNzgxIDE2MCAzNy4zNTAxIDE1OS41OTIgMzYuNTQ0MUMxNTkuMTg0IDM1LjczODEgMTU4LjYwOSAzNS4xMTUzIDE1Ny44NjUgMzQuNjc1N0MxNTcuMTQ2IDM0LjIxMTcgMTU2LjMwNiAzMy45Nzk2IDE1NS4zNDcgMzMuOTc5NkMxNTQuNDM2IDMzLjk3OTYgMTUzLjYwOCAzNC4yMTE3IDE1Mi44NjUgMzQuNjc1N0MxNTIuMTIxIDM1LjExNTMgMTUxLjUzNCAzNS43MzgxIDE1MS4xMDIgMzYuNTQ0MUMxNTAuNjk0IDM3LjM1MDEgMTUwLjQ5MSAzOC4yNjU5IDE1MC40OTEgMzkuMjkxN0MxNTAuNDkxIDQwLjM2NjMgMTUwLjY5NCA0MS4zMDY2IDE1MS4xMDIgNDIuMTEyNkMxNTEuNTM0IDQyLjkxODYgMTUyLjEwOSA0My41NTM2IDE1Mi44MjkgNDQuMDE3NkMxNTMuNTcyIDQ0LjQ1NzMgMTU0LjQxMiA0NC42NzcxIDE1NS4zNDcgNDQuNjc3MVoiIGZpbGw9IiMwRjExMTciLz4KPHBhdGggZD0iTTE2OS43MSA0OVYyMi42MjI4SDE3NC41NjdWNDlIMTY5LjcxWiIgZmlsbD0iIzBGMTExNyIvPgo8cGF0aCBkPSJNMTc5LjQwOSA0OVYzMC41MzU5SDE4NC4yNjVWNDlIMTc5LjQwOVpNMTgxLjg1NSAyOC4wMDgxQzE4MC45OTIgMjguMDA4MSAxODAuMjcyIDI3Ljc1MTcgMTc5LjY5NyAyNy4yMzg4QzE3OS4xNDUgMjYuNzAxNSAxNzguODY5IDI2LjAyOTggMTc4Ljg2OSAyNS4yMjM5QzE3OC44NjkgMjQuNDE3OSAxNzkuMTQ1IDIzLjc1ODUgMTc5LjY5NyAyMy4yNDU2QzE4MC4yNzIgMjIuNzA4MyAxODAuOTkyIDIyLjQzOTYgMTgxLjg1NSAyMi40Mzk2QzE4Mi43NDIgMjIuNDM5NiAxODMuNDYyIDIyLjcwODMgMTg0LjAxMyAyMy4yNDU2QzE4NC41ODkgMjMuNzU4NSAxODQuODc3IDI0LjQxNzkgMTg0Ljg3NyAyNS4yMjM5QzE4NC44NzcgMjYuMDI5OCAxODQuNTg5IDI2LjcwMTUgMTg0LjAxMyAyNy4yMzg4QzE4My40NjIgMjcuNzUxNyAxODIuNzQyIDI4LjAwODEgMTgxLjg1NSAyOC4wMDgxWiIgZmlsbD0iIzBGMTExNyIvPgo8cGF0aCBkPSJNMTg5LjE3MyA0OVYzMC41MzU5SDE5My40NTNMMTkzLjgxMyAzMy41NEMxOTQuMzY1IDMyLjUxNDIgMTk1LjE0NCAzMS42ODM4IDE5Ni4xNTEgMzEuMDQ4OEMxOTcuMTgzIDMwLjQxMzggMTk4LjQwNiAzMC4wOTYzIDE5OS44MjEgMzAuMDk2M0MyMDEuMzMyIDMwLjA5NjMgMjAyLjYwMyAzMC40MTM4IDIwMy42MzQgMzEuMDQ4OEMyMDQuNjY1IDMxLjY4MzggMjA1LjQ0NSAzMi42MTE5IDIwNS45NzIgMzMuODMzMUMyMDYuNTI0IDM1LjA1NDMgMjA2LjggMzYuNTU2MyAyMDYuOCAzOC4zMzkyVjQ5SDIwMS45NzlWMzguODE1NUMyMDEuOTc5IDM3LjM1MDEgMjAxLjY2NyAzNi4yMjY2IDIwMS4wNDQgMzUuNDQ1QzIwMC40NDQgMzQuNjYzNSAxOTkuNTA5IDM0LjI3MjcgMTk4LjIzOCAzNC4yNzI3QzE5Ny40MjMgMzQuMjcyNyAxOTYuNjkxIDM0LjQ2ODEgMTk2LjA0NCAzNC44NTg5QzE5NS40MiAzNS4yNDk3IDE5NC45MjggMzUuODExNCAxOTQuNTY5IDM2LjU0NDFDMTk0LjIwOSAzNy4yNTI0IDE5NC4wMjkgMzguMTE5NCAxOTQuMDI5IDM5LjE0NTJWNDlIMTg5LjE3M1oiIGZpbGw9IiMwRjExMTciLz4KPHBhdGggZD0iTTIyMC4wODEgNDlDMjE4LjI1OCA0OSAyMTYuNjM5IDQ4LjYwOTIgMjE1LjIyNCA0Ny44Mjc3QzIxMy44MzMgNDcuMDIxNyAyMTIuNzQyIDQ1LjkxMDQgMjExLjk1MSA0NC40OTM5QzIxMS4xODMgNDMuMDUyOSAyMTAuNzk5IDQxLjM5MjEgMjEwLjc5OSAzOS41MTE1QzIxMC43OTkgMzcuNTgyMSAyMTEuMTgzIDM1Ljg4NDcgMjExLjk1MSAzNC40MTkzQzIxMi43MTggMzIuOTI5NCAyMTMuNzk3IDMxLjc2OTMgMjE1LjE4OCAzMC45Mzg5QzIxNi42MDMgMzAuMDg0MSAyMTguMjM0IDI5LjY1NjcgMjIwLjA4MSAyOS42NTY3QzIyMS44NzkgMjkuNjU2NyAyMjMuNDUgMzAuMDU5NyAyMjQuNzkzIDMwLjg2NTdDMjI2LjEzNiAzMS42NzE2IDIyNy4xNzkgMzIuNzU4NSAyMjcuOTIzIDM0LjEyNjJDMjI4LjY2NiAzNS40OTM5IDIyOS4wMzggMzcuMDQ0OCAyMjkuMDM4IDM4Ljc3ODhDMjI5LjAzOCAzOS4wMjMxIDIyOS4wMzggMzkuMzAzOSAyMjkuMDM4IDM5LjYyMTRDMjI5LjAzOCAzOS45MTQ1IDIyOS4wMTQgNDAuMjE5OCAyMjguOTY2IDQwLjUzNzNIMjE0LjI1M1YzNy41MzMySDIyNC4xNDZDMjI0LjA3NCAzNi4zMzY1IDIyMy42NTQgMzUuMzk2MiAyMjIuODg3IDM0LjcxMjNDMjIyLjE0MyAzNC4wMjg1IDIyMS4yMDggMzMuNjg2NiAyMjAuMDgxIDMzLjY4NjZDMjE5LjI2NSAzMy42ODY2IDIxOC41MSAzMy44ODE5IDIxNy44MTQgMzQuMjcyN0MyMTcuMTE5IDM0LjYzOTEgMjE2LjU2NyAzNS4yMTMgMjE2LjE2IDM1Ljk5NDZDMjE1Ljc3NiAzNi43NzYxIDIxNS41ODQgMzcuNzY1MyAyMTUuNTg0IDM4Ljk2MlY0MC4wMjQ0QzIxNS41ODQgNDEuMDI1OCAyMTUuNzY0IDQxLjkwNSAyMTYuMTI0IDQyLjY2MjFDMjE2LjUwNyA0My4zOTQ4IDIxNy4wMzUgNDMuOTY4OCAyMTcuNzA2IDQ0LjM4NEMyMTguMzc4IDQ0Ljc3NDggMjE5LjE1NyA0NC45NzAxIDIyMC4wNDUgNDQuOTcwMUMyMjAuOTMyIDQ0Ljk3MDEgMjIxLjY2MyA0NC43NzQ4IDIyMi4yMzkgNDQuMzg0QzIyMi44MzkgNDMuOTkzMiAyMjMuMjgyIDQzLjQ5MjUgMjIzLjU3IDQyLjg4MTlIMjI4LjUzNEMyMjguMTk5IDQ0LjAyOTggMjI3LjYzNSA0NS4wNjc4IDIyNi44NDQgNDUuOTk1OUMyMjYuMDUyIDQ2LjkyNCAyMjUuMDgxIDQ3LjY1NjcgMjIzLjkzIDQ4LjE5NEMyMjIuNzc5IDQ4LjczMTMgMjIxLjQ5NiA0OSAyMjAuMDgxIDQ5WiIgZmlsbD0iIzBGMTExNyIvPgo8cGF0aCBkPSJNMjQ2Ljk0NiA0OUMyNDQuNTk2IDQ5IDI0Mi41MzQgNDguNDUwNSAyNDAuNzU5IDQ3LjM1MTRDMjM4Ljk4NCA0Ni4yMjc5IDIzNy42MDUgNDQuNjc3MSAyMzYuNjIyIDQyLjY5ODhDMjM1LjYzOSA0MC43MjA1IDIzNS4xNDcgMzguNDEyNSAyMzUuMTQ3IDM1Ljc3NDhDMjM1LjE0NyAzMy4xNjE1IDIzNS42MzkgMzAuODUzNSAyMzYuNjIyIDI4Ljg1MDdDMjM3LjYyOSAyNi44NDggMjM5LjA0NCAyNS4yODQ5IDI0MC44NjcgMjQuMTYxNUMyNDIuNzE0IDIzLjAzOCAyNDQuODg0IDIyLjQ3NjIgMjQ3LjM3OCAyMi40NzYyQzI1MC4yMDggMjIuNDc2MiAyNTIuNTcgMjMuMTcyMyAyNTQuNDY1IDI0LjU2NDRDMjU2LjM2IDI1LjkzMjEgMjU3LjU3MSAyNy44NDk0IDI1OC4wOTggMzAuMzE2MUgyNTQuNjA5QzI1NC4yNzMgMjguNzc3NSAyNTMuNDgyIDI3LjU1NjMgMjUyLjIzNSAyNi42NTI2QzI1MC45ODcgMjUuNzQ5IDI0OS4zNjkgMjUuMjk3MSAyNDcuMzc4IDI1LjI5NzFDMjQ1LjUzMSAyNS4yOTcxIDI0My45MTMgMjUuNzI0NiAyNDIuNTIyIDI2LjU3OTRDMjQxLjE1NSAyNy40MDk4IDI0MC4wOTkgMjguNjA2NSAyMzkuMzU2IDMwLjE2OTZDMjM4LjYxMyAzMS43MzI3IDIzOC4yNDEgMzMuNjAxMSAyMzguMjQxIDM1Ljc3NDhDMjM4LjI0MSAzNy45NDg0IDIzOC42MTMgMzkuODI5IDIzOS4zNTYgNDEuNDE2NUMyNDAuMDk5IDQyLjk3OTYgMjQxLjEzMSA0NC4xNzY0IDI0Mi40NSA0NS4wMDY4QzI0My43OTMgNDUuODM3MiAyNDUuMzI4IDQ2LjI1MjQgMjQ3LjA1NCA0Ni4yNTI0QzI0OS43NCA0Ni4yNTI0IDI1MS43NjcgNDUuNDQ2NCAyNTMuMTM0IDQzLjgzNDVDMjU0LjUwMSA0Mi4yMjI1IDI1NS4yOCA0MC4wMzY2IDI1NS40NzIgMzcuMjc2OEgyNDguMjA2VjM0Ljg1ODlIMjU4LjU2NlY0OC41NjA0SDI1NS43OTZMMjU1LjU0NCA0NC4zNDczQzI1NC45NDUgNDUuMzQ4NyAyNTQuMjQ5IDQ2LjIwMzUgMjUzLjQ1OCA0Ni45MTE4QzI1Mi42OSA0Ny41OTU3IDI1MS43NzkgNDguMTIwOCAyNTAuNzI0IDQ4LjQ4NzFDMjQ5LjY2OCA0OC44MjkgMjQ4LjQwOSA0OSAyNDYuOTQ2IDQ5WiIgZmlsbD0iI0M4NzA0MSIvPgo8cGF0aCBkPSJNMjYzLjIgNDlWMzAuNTM1OUgyNjUuOTM0TDI2Ni4xNSAzNC4wNTI5QzI2Ni41NTcgMzMuMjIyNSAyNjcuMDczIDMyLjUxNDIgMjY3LjY5NiAzMS45MjgxQzI2OC4zNDQgMzEuMzQxOSAyNjkuMTExIDMwLjg5MDEgMjY5Ljk5OSAzMC41NzI2QzI3MC45MSAzMC4yNTUxIDI3MS45NDEgMzAuMDk2MyAyNzMuMDkzIDMwLjA5NjNWMzMuMzIwMkgyNzEuOTc3QzI3MS4yMSAzMy4zMjAyIDI3MC40NzggMzMuNDMwMSAyNjkuNzgzIDMzLjY0OTlDMjY5LjA4NyAzMy44NDUzIDI2OC40NjQgMzQuMTc1IDI2Ny45MTIgMzQuNjM5MUMyNjcuMzg1IDM1LjEwMzEgMjY2Ljk2NSAzNS43MzgxIDI2Ni42NTMgMzYuNTQ0MUMyNjYuMzY1IDM3LjMyNTYgMjY2LjIyMiAzOC4zMDI2IDI2Ni4yMjIgMzkuNDc0OVY0OUgyNjMuMloiIGZpbGw9IiNDODcwNDEiLz4KPHBhdGggZD0iTTI4My45NDEgNDlDMjgyLjI2MiA0OSAyODAuNzUxIDQ4LjYwOTIgMjc5LjQwOCA0Ny44Mjc3QzI3OC4wNjUgNDcuMDIxNyAyNzcuMDEgNDUuODk4MiAyNzYuMjQyIDQ0LjQ1NzNDMjc1LjQ3NSA0Mi45OTE5IDI3NS4wOTEgNDEuMjk0NCAyNzUuMDkxIDM5LjM2NUMyNzUuMDkxIDM3LjM4NjcgMjc1LjQ3NSAzNS42NzcxIDI3Ni4yNDIgMzQuMjM2MUMyNzcuMDM0IDMyLjc3MDcgMjc4LjEwMSAzMS42NDcyIDI3OS40NDQgMzAuODY1N0MyODAuODExIDMwLjA1OTcgMjgyLjMzNCAyOS42NTY3IDI4NC4wMTMgMjkuNjU2N0MyODUuNzM5IDI5LjY1NjcgMjg3LjI2MiAzMC4wNTk3IDI4OC41ODEgMzAuODY1N0MyODkuOTI0IDMxLjY0NzIgMjkwLjk4IDMyLjc3MDcgMjkxLjc0NyAzNC4yMzYxQzI5Mi41MzkgMzUuNjc3MSAyOTIuOTM0IDM3LjM3NDUgMjkyLjkzNCAzOS4zMjg0QzI5Mi45MzQgNDEuMjgyMiAyOTIuNTM5IDQyLjk5MTkgMjkxLjc0NyA0NC40NTczQzI5MC45NTYgNDUuODk4MiAyODkuODg4IDQ3LjAyMTcgMjg4LjU0NSA0Ny44Mjc3QzI4Ny4yMDIgNDguNjA5MiAyODUuNjY4IDQ5IDI4My45NDEgNDlaTTI4My45NzcgNDYuMzYyM0MyODUuMDA4IDQ2LjM2MjMgMjg1Ljk2NyA0Ni4xMDU4IDI4Ni44NTUgNDUuNTkyOUMyODcuNzQyIDQ1LjA1NTYgMjg4LjQ2MSA0NC4yNjE5IDI4OS4wMTMgNDMuMjExN0MyODkuNTY1IDQyLjE2MTUgMjg5Ljg0IDQwLjg2NyAyODkuODQgMzkuMzI4NEMyODkuODQgMzcuNzY1MyAyODkuNTY1IDM2LjQ3MDggMjg5LjAxMyAzNS40NDVDMjg4LjQ4NSAzNC4zOTQ4IDI4Ny43NzggMzMuNjEzMyAyODYuODkxIDMzLjEwMDRDMjg2LjAyNyAzMi41NjMxIDI4NS4wNjggMzIuMjk0NCAyODQuMDEzIDMyLjI5NDRDMjgzLjAwNSAzMi4yOTQ0IDI4Mi4wNDYgMzIuNTYzMSAyODEuMTM1IDMzLjEwMDRDMjgwLjI0OCAzMy42MTMzIDI3OS41MjggMzQuMzk0OCAyNzguOTc2IDM1LjQ0NUMyNzguNDQ5IDM2LjQ3MDggMjc4LjE4NSAzNy43NjUzIDI3OC4xODUgMzkuMzI4NEMyNzguMTg1IDQwLjg2NyAyNzguNDQ5IDQyLjE2MTUgMjc4Ljk3NiA0My4yMTE3QzI3OS41MjggNDQuMjYxOSAyODAuMjM2IDQ1LjA1NTYgMjgxLjA5OSA0NS41OTI5QzI4MS45ODYgNDYuMTA1OCAyODIuOTQ2IDQ2LjM2MjMgMjgzLjk3NyA0Ni4zNjIzWiIgZmlsbD0iI0M4NzA0MSIvPgo8cGF0aCBkPSJNMzAwLjE3MyA0OUwyOTQuODQ5IDMwLjUzNTlIMjk3Ljg3TDMwMi4wMDcgNDYuMTA1OEgzMDEuNDY4TDMwNS45NjUgMzAuNTM1OUgzMDkuMzgyTDMxMy45NTEgNDYuMDY5MkwzMTMuMzc1IDQ2LjEwNThMMzE3LjQ3NiAzMC41MzU5SDMyMC41MzRMMzE1LjI0NiA0OUgzMTIuMTUyTDMwNy40MDMgMzIuNzM0SDMwOC4wMTVMMzAzLjI2NyA0OUgzMDAuMTczWiIgZmlsbD0iI0M4NzA0MSIvPgo8cGF0aCBkPSJNMzMxLjA2MyA0OUMzMjkuOTg0IDQ5IDMyOS4wNDkgNDguODI5IDMyOC4yNTcgNDguNDg3MUMzMjcuNDY2IDQ4LjE0NTIgMzI2Ljg1NCA0Ny41NzEyIDMyNi40MjMgNDYuNzY1M0MzMjYuMDE1IDQ1LjkzNDkgMzI1LjgxMSA0NC44MjM2IDMyNS44MTEgNDMuNDMxNVYzMy4xMzdIMzIyLjY0NVYzMC41MzU5SDMyNS44MTFMMzI2LjIwNyAyNi4wNjY1SDMyOC44MzNWMzAuNTM1OUgzMzQuMDg1VjMzLjEzN0gzMjguODMzVjQzLjQzMTVDMzI4LjgzMyA0NC41Nzk0IDMyOS4wNjEgNDUuMzYwOSAzMjkuNTE2IDQ1Ljc3NjFDMzI5Ljk3MiA0Ni4xNjY5IDMzMC43NzUgNDYuMzYyMyAzMzEuOTI3IDQ2LjM2MjNIMzMzLjg2OVY0OUgzMzEuMDYzWiIgZmlsbD0iI0M4NzA0MSIvPgo8cGF0aCBkPSJNMzM4LjAyOCA0OVYyMi42MjI4SDM0MS4wNVYzMy42NDk5QzM0MS42NDkgMzIuNTUwOSAzNDIuNDg4IDMxLjY4MzggMzQzLjU2OCAzMS4wNDg4QzM0NC42NzEgMzAuNDEzOCAzNDUuODcgMzAuMDk2MyAzNDcuMTY1IDMwLjA5NjNDMzQ4LjU1NiAzMC4wOTYzIDM0OS43NjcgMzAuMzg5NCAzNTAuNzk4IDMwLjk3NTZDMzUxLjgzIDMxLjUzNzMgMzUyLjYyMSAzMi40MDQzIDM1My4xNzMgMzMuNTc2N0MzNTMuNzI0IDM0Ljc0OSAzNTQgMzYuMjI2NiAzNTQgMzguMDA5NVY0OUgzNTEuMDE0VjM4LjMzOTJDMzUxLjAxNCAzNi40ODMgMzUwLjYzIDM1LjA5MDkgMzQ5Ljg2MyAzNC4xNjI4QzM0OS4wOTYgMzMuMjEwMyAzNDcuOTggMzIuNzM0IDM0Ni41MTggMzIuNzM0QzM0NS40ODYgMzIuNzM0IDM0NC41NTEgMzIuOTkwNSAzNDMuNzEyIDMzLjUwMzRDMzQyLjg5NiAzNC4wMTYzIDM0Mi4yNDkgMzQuNzQ5IDM0MS43NjkgMzUuNzAxNUMzNDEuMjg5IDM2LjY1NCAzNDEuMDUgMzcuODI2MyAzNDEuMDUgMzkuMjE4NFY0OUgzMzguMDI4WiIgZmlsbD0iI0M4NzA0MSIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzM1XzE4MyI+CjxyZWN0IHdpZHRoPSIzNjIiIGhlaWdodD0iNTIiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+" alt="Redline Growth" style="height:28px;width:auto;display:block;background:transparent;"></span></div>
+    </div>
+    <div class="snap-headline">More Qualified Pipeline. <em>Same Headcount.</em></div>
+    <div class="snap-levers">
+      <div class="snap-lever">
+        <div class="snap-lever-hdr">
+          <span class="snap-lever-badge l1">Redline Growth Multiplier Lever 1</span>
+          <span class="snap-lever-tag">Capacity · Outreach Time Recovered</span>
+        </div>
+        <div class="snap-lever-body">Admin &amp; research reduced plus prep work offset by synthesized intel returns time for active outreach.<br><strong>Derived range: 1.20&#215;-2.50&#215;</strong><br>Multiple Assigned: <strong id="snapL1Val"> · </strong></div>
+      </div>
+      <div class="snap-lever">
+        <div class="snap-lever-hdr">
+          <span class="snap-lever-badge l2">Redline Growth Multiplier Lever 2</span>
+          <span class="snap-lever-tag">Quality · Better Pipeline Growth &amp; Conversion</span>
+        </div>
+        <div class="snap-lever-body">Signal-qualified leads convert at higher rates and produce more qualified pipeline volume.<br><strong>Maturity-based range: 1.2&#215;-6.0&#215;</strong><br>Multiple Assigned: <strong id="snapL2Val"> · </strong><br><span id="snapL2Stage" style="font-size:10px;color:var(--text-muted);"> · </span></div>
+      </div>
+    </div>
+    <div class="snap-table">
+      <div class="snap-col-inputs">
+        <div class="snap-inputs-hdr">Current State<br>Baseline Inputs</div>
+        <div class="snap-input-rows">
+          <div class="snap-input-row"><span class="snap-input-lbl">Team size</span><span class="snap-input-val" id="snapTeam"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Quota / rep</span><span class="snap-input-val" id="snapQuota"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Avg deal size</span><span class="snap-input-val" id="snapDeal"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Close rate</span><span class="snap-input-val" id="snapClose"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Quota attainment</span><span class="snap-input-val" id="snapAttain"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Active outreach</span><span class="snap-input-val" id="snapHrs"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Quality stage</span><span class="snap-input-val" id="snapQStage"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">TAM scope</span><span class="snap-input-val" id="snapScope"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Pipeline target <span id="snapTagA" style="font-size:9px;opacity:0.7;"></span></span><span class="snap-input-val amber" id="snapPipeBase"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl">Bookings target <span id="snapTagB" style="font-size:9px;opacity:0.7;"></span></span><span class="snap-input-val amber" id="snapBooksBase"> · </span></div>
+          <div class="snap-input-row"><span class="snap-input-lbl" style="font-size:10px;">Redline Growth tier</span><span class="snap-input-val amber" id="snapTier" style="white-space:nowrap;font-size:10px;"> · </span></div>
+        </div>
+      </div>
+      <div class="snap-col-base">
+        <div class="snap-col-hdr">
+          <div class="snap-col-eyebrow" id="snapBaseEyebrow">Baseline · Existing Headcount</div>
+          <div class="snap-col-title neutral">Current Plan</div>
+        </div>
+        <div class="snap-cell"><div class="snap-cell-num neutral" id="snapBasePipe"> · </div><div class="snap-cell-sub">qualified pipeline</div></div>
+        <div class="snap-cell"><div class="snap-cell-num neutral" id="snapBaseBooks"> · </div><div class="snap-cell-sub">forward-looking bookings potential</div></div>
+        <div class="snap-cell"><div class="snap-cell-num neutral" id="snapBaseHrs"> · </div><div class="snap-cell-sub" id="snapBaseHrsSub"> · </div></div>
+        <div class="snap-cell"><div class="snap-cell-num neutral" id="snapBaseHC"> · </div><div class="snap-cell-sub">team headcount</div></div>
+      </div>
+      <div class="snap-col-impact">
+        <div class="snap-col-hdr">
+          <div class="snap-col-eyebrow" id="snapImpactEyebrow">Redline Growth Impact</div>
+          <div class="snap-col-title amber">Potential Growth</div>
+        </div>
+        <div class="snap-cell"><div class="snap-cell-num amber" id="snapImpactPipe"> · </div><div class="snap-cell-sub">above baseline pipeline</div></div>
+        <div class="snap-cell"><div class="snap-cell-num amber" id="snapImpactBooks"> · </div><div class="snap-cell-sub">forward-looking bookings potential</div></div>
+        <div class="snap-cell"><div class="snap-cell-num amber" id="snapImpactHrs"> · </div><div class="snap-cell-sub" id="snapImpactHrsSub"> · </div></div>
+        <div class="snap-cell"><div class="snap-cell-num amber">0</div><div class="snap-cell-sub">additional headcount</div></div>
+      </div>
+      <div class="snap-col-combo">
+        <div class="snap-col-hdr">
+          <div class="snap-col-eyebrow">Combined Forecast · Same Headcount</div>
+          <div class="snap-col-title green">New Total with Redline Growth</div>
+        </div>
+        <div class="snap-cell"><div class="snap-cell-num green" id="snapComboPipe"> · </div><div class="snap-cell-sub">combined pipeline</div></div>
+        <div class="snap-cell"><div class="snap-cell-num green" id="snapComboBooks"> · </div><div class="snap-cell-sub">forward-looking bookings potential</div></div>
+        <div class="snap-cell"><div class="snap-cell-num green" id="snapComboHrs"> · </div><div class="snap-cell-sub" id="snapComboHrsSub"> · </div></div>
+        <div class="snap-cell"><div class="snap-cell-num green" id="snapComboHC"> · </div><div class="snap-cell-sub">team headcount</div></div>
+      </div>
+    </div>
+    <div class="snap-bottomline">
+      <div class="snap-bl-lbl">
+        <div class="snap-bl-tag">Bottom Line</div>
+        <div class="snap-bl-copy">Greater and higher-quality pipeline, with the same or better close rate, results in more bookings with the same&nbsp;headcount.</div>
+      </div>
+      <div style="background:var(--surface-1);padding:10px 12px;display:grid;grid-template-columns:minmax(120px,160px) 1fr;gap:12px;align-items:stretch;">
+        <!-- Investment tile left -->
+        <div class="snap-tile" style="justify-content:center;"><div class="snap-tile-lbl">Redline Growth<br>Investment</div><div class="snap-tile-val graphite" id="snapInvest"> · </div><div class="snap-tile-sub" id="snapInvestSub">&nbsp;</div></div>
+        <!-- ROI tiles right -->
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="flex:1;height:1px;background:var(--border-mid);"></div>
+            <span style="font-size:8px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#6A7B58;font-family:var(--font-mono);white-space:nowrap;">Clear &amp; Measurable ROI</span>
+            <div style="flex:1;height:1px;background:var(--border-mid);"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;">
+            <div class="snap-tile"><div class="snap-tile-lbl">Pipeline ROI<br>Multiple</div><div class="snap-tile-val green-print" id="snapPipeROI"> · </div><div class="snap-tile-sub">Potential pipeline per $1 invested</div></div>
+            <div class="snap-tile"><div class="snap-tile-lbl">Bookings ROI<br>Multiple</div><div class="snap-tile-val green-print" id="snapBooksROI"> · </div><div class="snap-tile-sub">Potential bookings per $1 invested</div></div>
+            <div class="snap-tile"><div class="snap-tile-lbl">FTE Equivalent<br>Capacity</div><div class="snap-tile-val green-print" id="snapFTE"> · </div><div class="snap-tile-sub">Potential capacity created (annualized)</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding-left:14px;font-size:10px;color:var(--instrument-gray);font-family:var(--font-mono);">For more information, contact Patrick Dodson, <span id="snapContactEmail"></span></div>
+    <div class="snap-print-footer"><span>Redline Growth | Confidential</span><span>redlinegrowth.com</span></div>
+    <div id="snapExportBar" style="margin-top:14px;padding:10px 16px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:flex-end;">
+      <button onclick="exportSnapshot()" style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--amber);background:var(--amber-faint);border:1px solid var(--border-strong);border-radius:6px;padding:7px 16px;cursor:pointer;font-family:var(--font-sans);letter-spacing:0.01em;" id="snapExportBtn"><svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0;"><path d="M6.5 1v7M3.5 6l3 3 3-3M2 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download PDF of the Snapshot</button>
+    </div>
+  </div>
+</div>
+
+<!-- SOURCES -->
+<div class="cites-section">
+  <div class="cites-h" style="cursor:pointer;" onclick="toggleCites()">
+    <span class="panel-tag tag-source">Sources</span>
+    <span class="panel-title" style="color:#464855;">Research citations &amp; benchmark references</span>
+    <button class="cites-toggle" id="citesToggle" onclick="event.stopPropagation();toggleCites();"><i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand</button>
+  </div>
+  <div class="cites-b collapsed" id="citesBody">
+    <div class="cite-group">
+      <div class="cite-group-title">Active outreach time &amp; rep productivity</div>
+      <div class="cite-item"><div class="cite-num">1</div><div class="cite-body"><p class="cite-stat">Reps spend just 2 hrs/day actively prospecting · admin, research, and CRM consume the rest.</p><p class="cite-source">SalesSo.com · Outbound Rep Statistics 2026 · salesso.com/blog/outbound-sdr-statistics</p><span class="cite-used">Active outreach chip · 2.0 hrs/day</span></div></div>
+      <div class="cite-item"><div class="cite-num">2</div><div class="cite-body"><p class="cite-stat">Only 28-39% of rep time goes to revenue-generating activity. The rest: admin, research, CRM, internal meetings.</p><p class="cite-source">SalesSo.com · Rep Productivity Statistics 2025/2026 · salesso.com/blog/sdr-productivity-statistics</p><span class="cite-used">Active outreach chip · 3.1 hrs/day</span></div></div>
+      <div class="cite-item"><div class="cite-num">3</div><div class="cite-body"><p class="cite-stat">Reps spend 60-65% of their week on admin and research vs. customer-facing activity.</p><p class="cite-source">Hyperbound · 2025 B2B Sales Performance Benchmark · hyperbound.ai/blog/b2b-sales-performance-benchmark-2025</p><span class="cite-used">Active outreach chip · 2.8 hrs/day (midpoint)</span></div></div>
+      <div class="cite-item"><div class="cite-num">4</div><div class="cite-body"><p class="cite-stat">Admin tasks alone consume 41% of a rep's day. AI-powered automation can recover 40-50% of that capacity.</p><p class="cite-source">SalesSo.com · Rep Productivity Statistics 2026 · salesso.com/blog/sdr-productivity-statistics</p><span class="cite-used">Lever 1 multiplier rationale</span></div></div>
+    </div>
+    <div class="cite-group">
+      <div class="cite-group-title">Pipeline quality &amp; signal-based conversion</div>
+      <div class="cite-item"><div class="cite-num">5</div><div class="cite-body"><p class="cite-stat">Signal-triggered outreach: 37% close rate vs. 19% for cold outreach · a near 2× advantage.</p><p class="cite-source">Champify 2025 Impact Report, via Salesmotion · salesmotion.io/blog/signal-based-sales-playbook</p><span class="cite-used">Hero tile · 37-47% range · Lever 2 chip 1.95×</span></div></div>
+      <div class="cite-item"><div class="cite-num">6</div><div class="cite-body"><p class="cite-stat">Signal-qualified leads: 47% better conversion, 43% larger deal sizes, 38% more closed deals vs. traditional lead scoring.</p><p class="cite-source">Landbase / Autobound Signal-Based Selling Guide 2026 · autobound.ai/blog/signal-based-selling-complete-guide</p><span class="cite-used">Hero tile · 37-47% range · Lever 2 chip 1.47×</span></div></div>
+      <div class="cite-methodology">
+        <div class="cite-methodology-label">Methodology · Lever 2 multiplier derivation</div>
+        <p class="cite-methodology-body">Pipeline growth comes from three factors that compound. Lever 1, reclaimed selling time, lets the same team work more prospects; it is capped at 1.5× and tapers toward 1.0× for reps who already sell most of the day. Lever 2 is lead quality, and it lifts two things. Conversion, the share of prospects that become real opportunities, is anchored to Landbase's signal-qualified versus traditional lead scoring figure, a ceiling of 1.47×, with Stage 1 and Stage 2 at full capture and later stages decaying. Deal size is keyed to ACV within the same ceiling, larger for smaller deals and smaller at enterprise. Traditional lead scoring is rule-based firmographic and behavioral scoring, which the assessment treats as Stage 2. The TAM scope lever scales how much of the conversion ceiling a team realizes and never pushes past it. Pipeline equals baseline times capacity times conversion times deal size, so the outside case, a low-selling-hours Stage 1 team with small deals across a complex universe, reaches roughly 3×, and a near-mature team approaches a floor near 1.35×. Close rate is held constant, so bookings rise by the same multiple as pipeline from the same team. Lead quality also tends to lift close rate, which would push bookings higher still; that is stated as upside and is not in these numbers.</p>
+      </div>
+      <div class="cite-item"><div class="cite-num">7</div><div class="cite-body"><p class="cite-stat">Only 23% of total B2B pipeline is high-ICP fit · most teams are working the wrong opportunities most of the time.</p><p class="cite-source">Fullcast / Atrium · 2025 Benchmarks Report (N=939 B2B companies) · fullcast.com</p><span class="cite-used">Hero tile · 23% ICP fit stat</span></div></div>
+      <div class="cite-item"><div class="cite-num">8</div><div class="cite-body"><p class="cite-stat">Partner-sourced deals are 53% more likely to close than direct outbound deals.</p><p class="cite-source">Ebsta / Pavilion · 2024 B2B Sales Benchmark Report (4.2M opportunities) · ebsta.com</p><span class="cite-used">Close rate chip · ~33% indirect/channel</span></div></div>
+    </div>
+    <div class="cite-group">
+      <div class="cite-group-title">Quota attainment benchmarks</div>
+      <div class="cite-item"><div class="cite-num">9</div><div class="cite-body"><p class="cite-stat">Average quota attainment: 38.2% enterprise reps (SalesSo 2025/2026) · 47% average (Forrester 2025) · 58% enterprise (ICONIQ State of GTM 2025).</p><p class="cite-source">SalesSo.com · Forrester · ICONIQ Growth · multiple 2025 sources</p><span class="cite-used">Quota attainment chips 38%, 47%, 58%</span></div></div>
+      <div class="cite-item"><div class="cite-num">10</div><div class="cite-body"><p class="cite-stat">Indirect channel teams with partner-qualified pipeline report ~70% quota attainment · materially above direct outbound benchmarks.</p><p class="cite-source">Enterprise indirect channel team · first-party input 2026 · consistent with Ebsta/Pavilion data</p><span class="cite-used">Quota attainment chip · 70% channel</span></div></div>
+    </div>
+    <div class="cite-group">
+      <div class="cite-group-title">Pipeline coverage ratios</div>
+      <div class="cite-item"><div class="cite-num">11</div><div class="cite-body"><p class="cite-stat">Pipeline coverage benchmarks: 3-5× enterprise, 3-4× mid-market, 4-6× SMB. Required ratio = 1 ÷ close rate.</p><p class="cite-source">Salesmotion Pipeline Coverage Guide 2026 · salesmotion.io/blog/pipeline-coverage-ratio-guide</p><span class="cite-used">Pipeline-to-bookings ratio display</span></div></div>
+    </div>
+    <div class="cite-group">
+      <div class="cite-group-title">Pricing reference</div>
+      <div class="cite-item"><div class="cite-num">12</div><div class="cite-body"><p class="cite-stat">Redline Growth subscription tiers: Run $10K/mo · Fly $20K/mo · Blast Off $30K+/mo · Orbit custom. Pilot engagements run 6 months at the selected tier rate.</p><p class="cite-source">Redline Growth · Pricing Reference (Confidential)</p><span class="cite-used">All ROI investment calculations</span></div></div>
+    </div>
+  </div>
+</div>
+
+      </div><!-- end calc-wrap -->
+    </div><!-- end calc-inner -->
+  </div><!-- end calc-shell -->
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────────────────── -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="logo" href="#" style="text-decoration:none;gap:6px;align-items:flex-end;display:flex;"><img src="Redline_Big_R_Logo_light.svg" alt="Redline Growth" style="height:28px;width:auto;"></a>
+      <p>Custom AI-powered GTM intelligence engines for B2B revenue teams. Built on Clay. Delivered as a managed subscription.</p>
+      <div class="footer-tagline">Detect · Translate · Activate</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Model assumptions</div>
+      <p class="footer-note">
+        <strong>Outreach day:</strong> 250 working days/year, 8-hour workday. Active outreach hrs applies equally to direct prospecting and partner engagement time.<br>
+        <strong>Capacity cap:</strong> Lever 1 capped at 80% of the workday · no model claims reps prospect or engage partners for a full 8-hour day.<br>
+        <strong>Close rate cap:</strong> Lever 2 capped at 60% for direct motion; channel teams should set their own baseline (typically 30-35%). When the maturity assessment yields a multiplier that would exceed the cap, the residual flows to additional pipeline volume rather than additional close rate, preserving total Lever 2 impact. Revenue figures are pipeline-derived estimates · actual results depend on market conditions and seller execution.<br>
+        <strong>Attainment:</strong> Displayed uncapped to reflect the model's full output; values above 100% indicate quota-beating performance.
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Disclaimer</div>
+      <p class="footer-note">This calculator produces illustrative projections based on published benchmarks and user-supplied inputs. Actual results will vary. All benchmark statistics are sourced from third-party research as cited. Pricing reflects Redline Growth's published subscription tiers and is subject to change. This document is for internal use and business development purposes only.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 Redline Growth · redlinegrowth.com</span>
+    <span class="footer-conf"><span class="conf-dot"></span>Confidential · Internal Use Only</span>
+  </div>
+</footer>
+
+<script>
+
+var SEGMENTS = {
+  seriesb:   {team:7,  quotaK:600,  avgDealK:50,  tier:'run'},
+  seriesc:   {team:15, quotaK:850,  avgDealK:75,  tier:'fly'},
+  midmarket: {team:35, quotaK:1250, avgDealK:100, tier:'blast'}
+};
+function setSegment(key){
+  var s=SEGMENTS[key];
+  document.querySelectorAll('.chip-segment').forEach(function(c){c.classList.remove('on');});
+  var el=document.getElementById('seg-'+key); if(el) el.classList.add('on');
+  G('iTeam').value=s.team; G('iQuota').value=s.quotaK; G('iAvgDeal').value=s.avgDealK;
+  setTier(s.tier); update();
+}
+var multVal=1.43,convVal=2.31,tierKey='run',rampSpeed=2,period='pilot',sellHrsBaseline=2.8,pilotMonths=6;
+// L2 three-dimension state. Initialized from defaults (Stage 2 at neutral TAM).
+// Updated by deriveLevers() from the assessment, or scaled proportionally
+// when the slider is manually overridden. convVal represents the pipeline
+// multiplier (volume × ACV); close rate is tracked separately.
+var l2Conv=1.35;
+var REF_HRS=2.0;
+
+// ─── Pipeline Quality Assessment state ──────────────────────────────────
+var q1=2,q2=2,q3=2,s1=2,s2=2;
+
+// Q1 Signal Infrastructure labels
+var Q1_LABELS=['','Manual research','Firmographic filters','Account intent','Custom signal taxonomy'];
+// Q2 Intelligence State labels
+var Q2_LABELS=['','Raw inputs','Account lists','Annotated accounts','Synthesized briefs'];
+// Q3 Knowledge Compounding labels
+var Q3_LABELS=['','Siloed','Ad hoc sharing','Documented playbooks','Self-improving engine'];
+// S1 Universe Size labels
+var S1_LABELS=['','Under 15K','15K-50K','50K-100K','100K+'];
+// S2 Revenue Concentration labels
+var S2_LABELS=['','Mostly simple','Mixed, leaning simple','Mixed, leaning complex','Mostly complex'];
+
+// Quality stage mapping: score (3-12) → {stage, label, base multiplier midpoint}
+// ── Lever 2 methodology (Landbase 2026 three-dimension model) ────────
+// Published stats: signal-qualified leads yield +47% opportunity volume,
+// +43% deal size, +38% close rate vs no-signal baseline. Measurement
+// reflects delta from Stage 1 (no signals) to Stage 3 (account-level).
+// Capture rate shrinks as starting maturity advances. Redline Growth premium
+// applies multiplicatively at every stage, representing contact-level
+// value above the Landbase account-level endpoint. 80% dampener reflects
+// real-world execution drag.
+var LANDBASE = { vol: 0.47, acv: 0.43, close: 0.38 };
+var DAMPENER = 0.80;
+
+function stageLifts(score){
+  // Lever 2 conversion ceiling by maturity (Landbase +47% = 0.47 delta).
+  // Stage 1 and Stage 2 at full capture; Stage 3/4 decay. Scope scales within.
+  if(score<=4)  return {stage:1, label:'Reactive',        convDelta:0.47};
+  if(score<=7)  return {stage:2, label:'Operationalized',  convDelta:0.47};
+  if(score<=10) return {stage:3, label:'Integrated',       convDelta:0.21};
+  return               {stage:4, label:'Compounding',      convDelta:0.06};
+}
+function scopeFraction(score){
+  if(score<=3) return 0.60;
+  if(score<=5) return 0.75;
+  if(score<=7) return 0.90;
+  return            1.00;
+}
+// Lever 2 deal-size lift, keyed to ACV, within the 1.47 ceiling.
+function acvLift(acvK){ return acvK<35 ? 1.40 : acvK<75 ? 1.35 : acvK<125 ? 1.28 : 1.20; }
+// Lever 1: time reclaimed -> selling capacity. Capped at 1.5; tapers to 1.0
+// as a rep already sells 4+ hrs/day (little research time left to reclaim).
+function deriveLever1(hrs){
+  var recoverable=Math.min(Math.max(4.0-hrs,0),1.5);
+  return Math.min((hrs+recoverable)/hrs, 1.5);
+}
+
+function deriveLever2(){
+  var qScore=q1+q2+q3, sScore=s1+s2;
+  var L=stageLifts(qScore), f=scopeFraction(sScore);
+  var conv = 1 + L.convDelta*f;
+  return { qScore:qScore, sScore:sScore, stage:L.stage, stageLabel:L.label, conv:conv };
+}
+// Apply both derivations and update the lever sliders + display values
+function deriveLevers(){
+  // Lever 1 from sellHrsBaseline
+  multVal=Math.round(deriveLever1(sellHrsBaseline)*100)/100;
+  G('iMult').value=multVal;
+  G('oMult').textContent=multVal.toFixed(2)+'×';
+  // De-select any chip that's now stale
+  document.querySelectorAll('.chip-blue').forEach(function(c){c.classList.remove('on');});
+
+  // Lever 2 from quality assessment
+  var d=deriveLever2();
+  l2Conv = d.conv;
+  var _acvK = parseFloat(G('iAvgDeal').value)||50;
+  convVal = Math.round(l2Conv * acvLift(_acvK) * 100)/100;
+  G('iConv').value=convVal;
+  G('oConv').textContent=convVal.toFixed(2)+'×';
+  // Highlight the chip matching the currently derived quality stage
+  document.querySelectorAll('.chip-teal').forEach(function(c){c.classList.remove('on');});
+  var stageChip=document.querySelector('.chip-teal[data-stage="'+d.stage+'"]');
+  if(stageChip) stageChip.classList.add('on');
+
+  // Update assessment display
+  G('oQ1').textContent=Q1_LABELS[q1];
+  G('oQ2').textContent=Q2_LABELS[q2];
+  G('oQ3').textContent=Q3_LABELS[q3];
+  G('oS1').textContent=S1_LABELS[s1];
+  G('oS2').textContent=S2_LABELS[s2];
+  G('pqStageVal').textContent=d.stage+' · '+d.stageLabel;
+  G('pqStageSub').textContent='Score: '+d.qScore+' / 12';
+  G('pqDerivedVal').textContent=convVal.toFixed(2)+'×';
+  var _ak=parseFloat(G('iAvgDeal').value)||50; G('pqDerivedSub').textContent='Conversion '+d.conv.toFixed(2)+'× · Deal size '+acvLift(_ak).toFixed(2)+'×';
+
+  // Sync option chip on-states for the assessment
+  syncPQChips();
+}
+
+// Click handler for the pq-opt option chips
+function setPQ(el, sliderId, val){
+  G(sliderId).value=val;
+  if(sliderId==='iQ1') q1=val;
+  else if(sliderId==='iQ2') q2=val;
+  else if(sliderId==='iQ3') q3=val;
+  else if(sliderId==='iS1') s1=val;
+  else if(sliderId==='iS2') s2=val;
+  deriveLevers();
+  update();
+}
+
+// Sync the active state of all pq-opt chips to current assessment values
+function syncPQChips(){
+  document.querySelectorAll('.pq-opt').forEach(function(c){
+    var sliderId=c.getAttribute('data-q');
+    var v=parseInt(c.getAttribute('data-v'));
+    var current;
+    if(sliderId==='iQ1') current=q1;
+    else if(sliderId==='iQ2') current=q2;
+    else if(sliderId==='iQ3') current=q3;
+    else if(sliderId==='iS1') current=s1;
+    else if(sliderId==='iS2') current=s2;
+    if(v===current) c.classList.add('on');
+    else c.classList.remove('on');
+  });
+}
+
+var G=function(id){var el=document.getElementById(id);if(!el){console.warn('Missing element:',id);return {textContent:'',innerHTML:'',className:'',style:{},classList:{add:function(){},remove:function(){},toggle:function(){return false;}}};}return el;};
+var TIERS={run:{name:'Run',moK:10},fly:{name:'Fly',moK:20},blast:{name:'Blast Off',moK:30},orbit:{name:'Orbit',moK:40}};
+var RAMPS={1:[0.05,0.20,0.45,0.70,0.88,1.0,1.0,1.0,1.0,1.0,1.0,1.0],2:[0.10,0.35,0.65,0.88,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],3:[0.20,0.55,0.85,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]};
+var RAMP_LABELS={1:'Conservative',2:'Standard',3:'Fast'};
+var RAMP_NOTES={1:'Conservative · engine calibrating months 1-3, measurable results months 4-6, full run-rate from month 6.',2:'Standard · engine live weeks 4-6, measurable results months 3-5, full run-rate from month 5.',3:'Fast · early results from month 2, full run-rate from month 4.'};
+
+function setSellHrs(el,v){
+  document.querySelectorAll('.chip-gray').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on'); sellHrsBaseline=v; G('iSellHrs').value=v;
+  G('oSellHrs').textContent=v.toFixed(1)+' hrs'; deriveLevers(); update();
+}
+function setWinRate(el,v){
+  document.querySelectorAll('.chip-winrate').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on'); G('iWin').value=v; G('oWin').textContent=v+'%'; update();
+}
+function setAttain(el,v){
+  document.querySelectorAll('.chip-attain').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on'); G('iAttain').value=v; G('oAttain').textContent=v+'%'; update();
+}
+function setPeriod(p){period=p;['btnPilot','btnY1','btnY2'].forEach(function(id){G(id).classList.remove('on');});G(p==='pilot'?'btnPilot':p==='y1'?'btnY1':'btnY2').classList.add('on');G('pilotDurRow').style.display=p==='pilot'?'flex':'none';update();}
+function setTier(k){
+  tierKey=k;
+  ['run','fly','blast','orbit'].forEach(function(t){G('tc-'+t).classList.toggle('on',t===k);});
+  G('orbitCustomRow').style.display=k==='orbit'?'flex':'none';
+  update();
+}
+function setMult(el,v){document.querySelectorAll('.chip-blue').forEach(function(c){c.classList.remove('on');});el.classList.add('on');multVal=v;G('iMult').value=v;update();}
+function setConv(el,v){
+  document.querySelectorAll('.chip-teal').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+  var newVal=parseFloat(v);
+  // Scale close and deal proportionally so close x deal = newVal.
+  // Preserves the ratio between volume and acv; close scales by same factor.
+  convVal=newVal;
+  G('iConv').value=v;
+  update();
+}
+
+G('iSellHrs').addEventListener('input',function(){sellHrsBaseline=parseFloat(this.value);document.querySelectorAll('.chip-gray').forEach(function(c){c.classList.remove('on');});G('oSellHrs').textContent=sellHrsBaseline.toFixed(1)+' hrs';deriveLevers();update();});
+G('iMult').addEventListener('input',function(){multVal=parseFloat(this.value);document.querySelectorAll('.chip-blue').forEach(function(c){c.classList.remove('on');});G('oMult').textContent=multVal.toFixed(2)+'×';update();});
+G('iConv').addEventListener('input',function(){
+  var newVal=parseFloat(this.value);
+  convVal=newVal;
+  document.querySelectorAll('.chip-teal').forEach(function(c){c.classList.remove('on');});
+  G('oConv').textContent=convVal.toFixed(2)+'×';
+  update();
+});
+// Assessment slider listeners · recompute derived levers on every change
+G('iQ1').addEventListener('input',function(){q1=parseInt(this.value);deriveLevers();update();});
+G('iQ2').addEventListener('input',function(){q2=parseInt(this.value);deriveLevers();update();});
+G('iQ3').addEventListener('input',function(){q3=parseInt(this.value);deriveLevers();update();});
+G('iS1').addEventListener('input',function(){s1=parseInt(this.value);deriveLevers();update();});
+G('iS2').addEventListener('input',function(){s2=parseInt(this.value);deriveLevers();update();});
+G('iRamp').addEventListener('input',function(){rampSpeed=parseInt(this.value);update();});
+G('iPilotMonths').addEventListener('input',function(){pilotMonths=parseInt(this.value);G('oPilotMonths').textContent=pilotMonths+' month'+(pilotMonths>1?'s':'');update();});
+G('orbitCustom').addEventListener('input',update);
+G('iWin').addEventListener('input',function(){document.querySelectorAll('.chip-winrate').forEach(function(c){c.classList.remove('on');});G('oWin').textContent=this.value+'%';update();});
+G('iAttain').addEventListener('input',function(){document.querySelectorAll('.chip-attain').forEach(function(c){c.classList.remove('on');});G('oAttain').textContent=this.value+'%';update();});
+['iTeam','iQuota'].forEach(function(id){G(id).addEventListener('input',update);});
+G('iAvgDeal').addEventListener('input',function(){deriveLevers();update();});
+
+function fmtP(n){var abs=Math.abs(n),sign=n<0?'-':'';if(abs>=100000)return sign+'$'+Math.round(abs/1000)+'M';if(abs>=1000)return sign+'$'+(abs/1000).toFixed(2)+'M';return sign+'$'+Math.round(abs)+'K';}
+function fmtK(n){var abs=Math.abs(n),sign=n<0?'-':'';if(abs>=1000)return sign+'$'+(abs>=10000?Math.round(abs/1000):(abs/1000).toFixed(1))+'M';return sign+'$'+Math.round(abs)+'K';}
+function fmtDK(n){if(n>=1000)return '+$'+(n>=10000?Math.round(n/1000):(n/1000).toFixed(1))+'M';return '+$'+Math.round(n)+'K';}
+function fmtQK(n){return n>=1000?'$'+(n/1000).toFixed(n%1000===0?0:1)+'M':'$'+n+'K';}
+function fmtN(n){return Math.round(n).toLocaleString();}
+function delta(a,b){var d=Math.round(a-b);return(d>=0?'+':'')+d+' pts vs baseline';}
+function fmtInv(n){if(n>=1000)return '$'+(n/1000).toFixed(2)+'M';return '$'+Math.round(n)+'K';}
+
+function drawRampBars(arr){
+  var bars=G('rampBars'),mos=G('rampMonths');bars.innerHTML='';mos.innerHTML='';
+  var fullArr=[1,1,1,1,1,1,1,1,1,1,1,1];
+  var display=period==='pilot'?arr.slice(0,pilotMonths):period==='y2'?fullArr:arr;
+  display.forEach(function(v,i){
+    var h=Math.max(Math.round(v*36),2);
+    var col=v===0?'#464855':v<1?'#466B72':'#6A7B58';
+    var wrap=document.createElement('div');wrap.className='ramp-bar-wrap';
+    var bar=document.createElement('div');bar.className='ramp-bar';bar.style.height=h+'px';bar.style.background=col;
+    wrap.appendChild(bar);bars.appendChild(wrap);
+    var mo=document.createElement('div');mo.className='ramp-mo';mo.textContent='M'+(i+1);mos.appendChild(mo);
+  });
+}
+
+
+function updateSnapshot(p,team,quotaK,avgDealK,winPct,attainPct,SELL_BASE,
+    multVal,convVal,tierKey,baseMoK,pm,evalMonths,incPipeK,incBooksK,
+    hrsRecoveredPerRep,hrsEquivFTE,totalInvK,booksROIMult,pipelineB,
+    bookingsTargetB,DAYS,TIERS){
+  try{
+  var fK=function(v){return v>=1000?'$'+(v/1000).toFixed(1)+'M':'$'+Math.round(v)+'K';};
+  var fD=function(v){return v>0?'+'+fK(v):fK(v);};
+  var periodWord=p==='pilot'?pm+'-Month Pilot':p==='y1'?'Year 1':'Year 2';
+  var tag='('+pm+'mo)';
+  var basePipeP=Math.round(pipelineB*pm/12);
+  var baseBooksP=Math.round(bookingsTargetB*pm/12);
+  var comboPipe=Math.round(basePipeP+incPipeK);
+  var comboBooks=Math.round(baseBooksP+incBooksK);
+  var comboHrs=SELL_BASE+(hrsRecoveredPerRep>0?hrsRecoveredPerRep:0);
+  var workDaysInPeriod=Math.round(pm*DAYS/12);
+  var teamHrsBase=Math.round(SELL_BASE*team*workDaysInPeriod);
+  var teamHrsInc=Math.round((hrsRecoveredPerRep>0?hrsRecoveredPerRep:0)*team*workDaysInPeriod);
+  var teamHrsCombo=teamHrsBase+teamHrsInc;
+  var tier=TIERS[tierKey];
+  var pipeROIMult=totalInvK>0?incPipeK/totalInvK:0;
+  G('snapEyebrow').textContent=periodWord+' Estimate';
+  G('snapHeaderTitle').textContent=periodWord+' scenario overview · ready for presentation';
+  G('snapL1Val').textContent=multVal.toFixed(2)+'×';
+  G('snapL2Val').textContent=convVal.toFixed(2)+'×';
+  // Stage and scope context for snapshot (recomputed from current assessment state)
+  var _d=deriveLever2();
+  var _scopeLbl=(_d.sScore<=3?'Small':_d.sScore<=5?'Mid':_d.sScore<=7?'Large':'Enterprise');
+  G('snapL2Stage').textContent='Stage '+_d.stage+' · '+_d.stageLabel+' × '+_scopeLbl+' scope';
+  G('snapQStage').textContent='Stage '+_d.stage+' · '+_d.stageLabel;
+  G('snapScope').textContent=_scopeLbl+' · S'+_d.sScore+'/8';
+  G('snapTeam').textContent=team+' reps';
+  G('snapQuota').textContent='$'+quotaK+'K';
+  G('snapDeal').textContent='$'+avgDealK+'K';
+  G('snapClose').textContent=winPct+'%';
+  G('snapAttain').textContent=attainPct+'%';
+  G('snapHrs').textContent=SELL_BASE.toFixed(1)+' hrs/day';
+  G('snapTagA').textContent=tag;
+  G('snapTagB').textContent=tag;
+  G('snapPipeBase').textContent=fK(basePipeP);
+  G('snapBooksBase').textContent=fK(baseBooksP);
+  G('snapTier').textContent=(tier?tier.name:' · ')+' · $'+baseMoK+'K/mo';
+  G('snapBaseEyebrow').textContent=pm+'-Month Baseline · Existing Headcount';
+  G('snapImpactEyebrow').textContent='Redline Growth Impact · '+pm+'-Month';
+  G('snapBasePipe').textContent=fK(basePipeP);
+  G('snapBaseBooks').textContent=fK(baseBooksP);
+  G('snapBaseHrs').textContent=SELL_BASE.toFixed(1)+' hrs';
+  G('snapBaseHrsSub').textContent=teamHrsBase.toLocaleString()+' hrs / team during period';
+  G('snapBaseHC').textContent=team+' reps';
+  G('snapImpactPipe').textContent=incPipeK>0?fD(Math.round(incPipeK)):' · ';
+  G('snapImpactBooks').textContent=incBooksK>0?fD(Math.round(incBooksK)):' · ';
+  G('snapImpactHrs').textContent=hrsRecoveredPerRep>0?'+'+hrsRecoveredPerRep.toFixed(1)+' hrs':'0.0 hrs';
+  G('snapImpactHrsSub').textContent=hrsRecoveredPerRep>0?'+'+teamHrsInc.toLocaleString()+' hrs / team during period':'no change';
+  G('snapComboPipe').textContent=fK(comboPipe);
+  G('snapComboBooks').textContent=fK(comboBooks);
+  G('snapComboHrs').textContent=comboHrs.toFixed(1)+' hrs';
+  G('snapComboHrsSub').textContent=teamHrsCombo.toLocaleString()+' hrs / team during period';
+  G('snapComboHC').textContent=team+' reps';
+  G('snapInvest').textContent='$'+totalInvK+'K';
+  G('snapInvestSub').textContent=pm+' months · '+(tier?tier.name:'');
+  G('snapPipeROI').textContent=pipeROIMult>0?pipeROIMult.toFixed(1)+'×':' · ';
+  G('snapBooksROI').textContent=booksROIMult>0?booksROIMult.toFixed(1)+'×':' · ';
+  G('snapFTE').textContent=hrsEquivFTE>0?hrsEquivFTE.toFixed(1)+' FTEs':' · ';
+  }catch(e){console.error('snap error:',e);}
+}
+function toggleSnap(){var body=G('snapBody'),btn=G('snapToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+
+function update(){
+  try {
+  var team=parseInt(G('iTeam').value)||7,
+      quotaK=parseInt(G('iQuota').value)||600,
+      avgDealK=parseInt(G('iAvgDeal').value)||50,
+      attainPct=parseInt(G('iAttain').value)||47,
+      winPct=parseInt(G('iWin').value)||20,
+      SELL_BASE=sellHrsBaseline,WORK_HRS=8,DAYS=250,MAX_SELL_FRAC=0.80;
+
+  G('oTeam').textContent=team;
+  G('oQuota').textContent=fmtQK(quotaK);
+  G('oAvgDeal').textContent='$'+avgDealK+'K';
+  G('oAttain').textContent=attainPct+'%';
+  G('oWin').textContent=winPct+'%';
+  G('oMult').textContent=multVal.toFixed(2)+'×';
+  G('oConv').textContent=convVal.toFixed(2)+'×';
+
+  var attain=attainPct/100, winBase=winPct/100;
+
+  // ── Derived baseline ────────────────────────────────────────────────
+  var dealsPerRepRef=(quotaK*attain)/avgDealK;
+  var oppsPerRepRef=dealsPerRepRef/winBase;
+  var oppsPerHour=oppsPerRepRef/(REF_HRS*DAYS);
+  var oppsPerRepB=oppsPerHour*SELL_BASE*DAYS;
+  var teamOppsB=oppsPerRepB*team;
+  var bookedB=dealsPerRepRef*team*avgDealK;
+  // Pipeline target = bookings target × pipeline ratio (1/close rate)
+  var pipeRatio=1/winBase;
+  var bookingsTargetB=team*quotaK*attain;
+  var pipelineB=bookingsTargetB*pipeRatio;
+
+  // ── Pipeline ratio display ──────────────────────────────────────────
+  var pipeRatioDisp=pipeRatio.toFixed(1)+'× bookings target  (team quota $'+Math.round(team*quotaK/1000)+'M × '+attainPct+'% = $'+Math.round(bookingsTargetB/1000)+'M required pipeline: $'+Math.round(pipelineB/1000)+'M)';
+  G('oPipeRatio').textContent=pipeRatio.toFixed(1)+'×';
+  G('pipeRatioDesc').textContent='';
+  G('pipeBoxPipeline').textContent=fmtK(Math.round(pipelineB));
+  // pipeBoxQuota removed
+  G('pipeBoxBookings').textContent=fmtQK(Math.round(bookingsTargetB));
+  G('pipeBoxPipelineCtx').textContent=pipeRatio.toFixed(1)+'× coverage at '+winPct+'% close rate';
+  G('pipeBoxBookingsCtx').textContent=team+' reps × $'+quotaK+'K quota × '+attainPct+'% attainment';
+
+  // ── With Redline Growth ────────────────────────────────────────────────────
+  // Lever 1: capacity recovery expands opportunity volume
+  var sellDayA=Math.min(SELL_BASE*multVal,WORK_HRS*MAX_SELL_FRAC);
+  var capLift=sellDayA/SELL_BASE;
+  // Lever 2: three-dimension signal quality lift (volume, ACV, close rate)
+  // Applied independently on each dimension with a 60% close rate sanity cap.
+  var acv=acvLift(avgDealK);
+  var conv=convVal/acv;                       // conversion component of quality lift
+  var oppsPerRepA=oppsPerRepB*capLift*conv;   // more selling time x higher conversion
+  var teamOppsA=oppsPerRepA*team;
+  var avgDealA=avgDealK*acv;
+  var winA=winBase;                           // close rate held constant; gain is upside
+  var winAPct=Math.round(winA*100);
+  // Pipeline = capacity x conversion x deal size. Bookings track pipeline.
+  var pipelineA=pipelineB*capLift*convVal;
+  var bookedA=bookedB*capLift*convVal;
+  var attainAPct=Math.round(bookedA/(team*quotaK)*100);
+  var dTotal=bookedA-bookedB;
+  var dPipeline=pipelineA-pipelineB;
+  // Lever-decomposed bookings (Option X semantics):
+  // bookedL1 = baseline × Lever 1 only (capacity applied to opps, no L2)
+  // bookedL2 = baseline × Lever 2 only (three dimensions applied, no capacity)
+  var bookedL1=bookedB*capLift;
+  var bookedL2=bookedB*convVal;
+  var dL1=bookedL1-bookedB, dL2=bookedL2-bookedB;
+  // Pipeline ratio with Redline Growth
+  var pipeRatioA=(bookingsTargetB>0)?pipelineA/bookingsTargetB:pipeRatio;
+
+  // ── Time recovery (Lever 1) ─────────────────────────────────────────
+  var hrsRecoveredPerRep=sellDayA-SELL_BASE;
+  var hrsRecoveredTotal=hrsRecoveredPerRep*team*DAYS;
+  var hrsEquivFTE=(hrsRecoveredTotal>0)?(hrsRecoveredTotal/(SELL_BASE*DAYS)):0;
+  G('timeRecoveryVal').textContent=hrsRecoveredPerRep>0?'+'+hrsRecoveredPerRep.toFixed(1)+' hrs':'0.0 hrs';
+  G('timeRecoveryCtx').textContent='at '+SELL_BASE.toFixed(1)+' hrs/day baseline · Lever 1 = '+multVal.toFixed(1)+'×';
+
+  // ── Display labels ──────────────────────────────────────────────────
+  G('oTeam').textContent=team;
+  G('sSellB').textContent=Math.round(SELL_BASE*DAYS).toLocaleString();
+  G('sSellBsub').textContent='per rep · '+SELL_BASE.toFixed(1)+' hrs/day × 250 days';
+  G('sOppsTeamB').textContent=fmtN(teamOppsB);
+  G('sOppsRepB').textContent=fmtN(oppsPerRepB)+' per rep';
+  G('sPipeB').textContent=fmtK(pipelineB);
+  G('sPipeRepB').textContent=fmtK(pipelineB/team)+' per rep';
+  G('sPipeRatioB').textContent=pipeRatio.toFixed(1)+'×';
+  G('sWinB').textContent=winPct+'%';
+  G('sAttainB').textContent=attainPct+'%';
+  G('abf-base').style.width=Math.min(attainPct*0.6667,100).toFixed(1)+'%';
+  G('sBookedB').textContent=fmtK(bookedB);
+  G('sBookedRepB').textContent=fmtK(bookedB/team)+' per rep, based on baseline quota attainment';
+
+  G('sSellA').textContent=Math.round(sellDayA*DAYS).toLocaleString();
+  G('sSellRepA').textContent=sellDayA.toFixed(1)+' hrs/day · Lever 1';
+  G('sOppsTeamA').textContent=fmtN(teamOppsA);
+  G('sOppsRepA').textContent=fmtN(oppsPerRepA)+' per rep · Lever 1';
+  G('sPipeA').textContent=fmtK(pipelineA);
+  G('sPipeRepA').textContent=fmtK(pipelineA/team)+' per rep';
+  G('sPipeRatioA').textContent=pipeRatioA.toFixed(1)+'×';
+  var coverDelta=pipeRatioA-pipeRatio;
+  G('sPipeRatioAdesc').textContent=(coverDelta>0?'+':'')+coverDelta.toFixed(1)+'× vs '+pipeRatio.toFixed(1)+'× baseline';
+  G('sWinA').textContent=winAPct+'%';
+  G('sWinDeltaA').textContent=delta(winAPct,winPct)+' · Lever 2';
+  var aEl=G('sAttainA'); aEl.textContent=attainAPct+'%'; aEl.className='sval '+(attainAPct>=100?'s-green':'s-amber');
+  G('sAttainDeltaA').textContent=delta(attainAPct,attainPct)+' · both levers';
+  var bf=G('abf'),bo=G('abo');
+  bf.style.width=Math.min(attainAPct*0.6667,100).toFixed(1)+'%';
+  bf.style.background=attainAPct>=100?'#8A9B72':'#CB7941';
+  bo.style.display=attainAPct>=100?'block':'none';
+  var bookedAdisp=bookedA>=1000?'$'+(bookedA/1000).toFixed(1)+'M':'$'+Math.round(bookedA)+'K';
+  G('sBookedA').textContent=bookedAdisp;
+  var bookedArep=bookedA/team;
+  var bookedArepDisp=bookedArep>=1000?'$'+(bookedArep/1000).toFixed(1)+'M':'$'+Math.round(bookedArep)+'K';
+  G('sBookedRepA').textContent=bookedArepDisp+' per rep · based on increased pipeline and improved close rate';
+
+  // ── Headcount equivalent ────────────────────────────────────────────
+  G('hcHrsPerRep').textContent=hrsRecoveredPerRep>0?'+'+hrsRecoveredPerRep.toFixed(1)+' hrs':'0.0 hrs';
+  G('hcTotalHrs').textContent=hrsRecoveredTotal>0?Math.round(hrsRecoveredTotal).toLocaleString()+' hrs':'0 hrs';
+  G('hcEquiv').textContent=hrsEquivFTE>0?hrsEquivFTE.toFixed(1)+' FTE':' · ';
+
+  // ── Inline summary strip ────────────────────────────────────────────
+  G('inlBase').textContent=fmtK(pipelineB);
+  G('inlBaseSub').textContent=team+' reps · '+pipeRatio.toFixed(1)+'× coverage';
+  G('inlAfter').textContent=fmtK(pipelineA);
+  G('inlDelta').textContent=dPipeline>0?fmtDK(dPipeline):' · ';
+
+  // ── Bottom line ─────────────────────────────────────────────────────
+  G('dAfter').textContent=dPipeline>0?fmtDK(dPipeline):' · ';
+  G('dBase').textContent=fmtK(pipelineA);
+  G('dDelta').textContent=dTotal>0?fmtDK(dTotal):' · ';
+
+  // ── Waterfall (horizontal bars) ─────────────────────────────────────
+  // Use calc-section width as reliable reference (doesn't depend on collapse state)
+  var wfParent=document.querySelector('.calc-inner')||document.querySelector('.calc-section');
+  var TW=(wfParent?wfParent.offsetWidth:800)-160;
+  if(TW<200) TW=500;
+  var maxV=Math.max(pipelineA,pipelineB)*1.15;
+  var pxN=function(v){return v>0?Math.max(Math.round((v/maxV)*TW),4):0;};
+  // Split incremental pipeline proportionally to lever contributions (Option X).
+  // dPipe1 = Lever 1 alone impact on pipeline (capacity applied to baseline volume, no L2)
+  // dPipe2 = remainder (the compounding contribution from Lever 2 on top of L1)
+  var pipelineL1only=pipelineB*capLift;
+  var dPipe1=Math.max(pipelineL1only-pipelineB,0);
+  var dPipe2=Math.max(dPipeline-dPipe1,0);
+  var bP=pxN(pipelineB), l1P=pxN(dPipe1), l2P=pxN(dPipe2);
+  G('wBase').style.width=bP+'px'; G('wBase').textContent=fmtK(pipelineB);
+  G('wG1').style.width=bP+'px';
+  G('wL1').style.width=l1P>0?l1P+'px':'0px'; G('wL1').style.display=l1P>0?'inline-flex':'none';
+  G('wL1').textContent=l1P>50?fmtDK(dPipe1):'';
+  G('wG2').style.width=(bP+l1P)+'px';
+  G('wL2').style.width=l2P>0?l2P+'px':'0px'; G('wL2').style.display=l2P>0?'inline-flex':'none';
+  G('wL2').textContent=l2P>50?fmtDK(dPipe2):'';
+  // Total row: 3 segments matching above; hide zero-width segments cleanly
+  G('wTB').style.width=bP+'px'; G('wTB').style.display='inline-block';
+  G('wT1').style.width=l1P>0?l1P+'px':'0px'; G('wT1').style.display=l1P>0?'inline-block':'none';
+  G('wT2').style.width=l2P>0?l2P+'px':'0px'; G('wT2').style.display=l2P>0?'inline-flex':'none';
+  // Label: on rightmost visible segment
+  var totLabel=fmtK(pipelineA);
+  if(l2P>0){G('wT2').textContent=totLabel;G('wT1').textContent='';G('wTB').textContent='';}
+  else if(l1P>0){G('wT1').textContent=totLabel;G('wTB').textContent='';}
+  else{G('wTB').textContent=totLabel;}
+
+  // ── ROI ─────────────────────────────────────────────────────────────
+  rampSpeed=parseInt(G('iRamp').value);
+  G('iRamp').disabled=period==='y2';
+  G('oRamp').textContent=period==='y2'?'Full run-rate':RAMP_LABELS[rampSpeed];
+  var tier=TIERS[tierKey],baseMoK=tier.moK;
+  if(tierKey==='orbit') baseMoK=parseFloat(G('orbitCustom').value)||40;
+  var monthlyInvK=[],totalInvK=0;
+  var invMonths=period==='pilot'?pilotMonths:12;
+  for(var m=0;m<invMonths;m++){monthlyInvK.push(baseMoK);totalInvK+=baseMoK;}
+  totalInvK=Math.round(totalInvK*100)/100;
+  var bkd;
+  if(period==='pilot'){bkd='Pilot: <span>'+fmtInv(baseMoK)+'</span>/mo × '+pilotMonths+' months = <span>'+fmtInv(totalInvK)+'</span> total';}
+  else if(period==='y1'){bkd='Year 1: <span>'+fmtInv(baseMoK)+'</span>/mo × 12 months = <span>'+fmtInv(totalInvK)+'</span> total';}
+  else{bkd='Year 2: <span>'+fmtInv(baseMoK)+'</span>/mo × 12 months = <span>'+fmtInv(totalInvK)+'</span> (full run-rate)';}
+  var rampArr=RAMPS[rampSpeed]; drawRampBars(rampArr);
+  G('rampTitle').textContent=(period==='pilot'?pilotMonths+'-Month Pilot Ramp':period==='y1'?'Year 1 Ramp':'Year 2 · Full Run-Rate')+' · monthly % of full run-rate potential realised';
+  G('roiRevLbl').innerHTML=period==='pilot'?pilotMonths+'-Month Potential Additional<br>Pipeline':period==='y1'?'Year 1 Potential Additional<br>Pipeline':'Year 2 Potential Additional<br>Pipeline';
+  var evalMonths=period==='pilot'?pilotMonths:12;
+  var effFactor=period==='y2'?1.0:rampArr.slice(0,evalMonths).reduce(function(s,v){return s+v;},0)/evalMonths;
+  var effPct=Math.round(effFactor*100);
+  var periodLbl=period==='pilot'?'Pilot ('+pilotMonths+'-month)':period==='y1'?'Year 1 (12-month)':'Year 2 (full run-rate)';
+  G('rampNote').textContent=(period==='y2'?'Year 2 · engine fully tuned, 100% run-rate all 12 months.':RAMP_NOTES[rampSpeed]+' '+periodLbl+' capture rate: '+effPct+'% of full run-rate.');
+  // All ROI tiles based on INCREMENTAL pipeline above baseline
+  // dPipeline is annual run-rate; ÷12 converts to monthly, ×evalMonths gives period total
+  var incPipeK=dPipeline*effFactor*evalMonths/12;
+  var netRetK=incPipeK-totalInvK;
+  var roiMult=totalInvK>0?netRetK/totalInvK:0;
+  G('roiInvest').textContent=fmtInv(totalInvK);
+  G('roiInvestLbl').innerHTML=period==='pilot'?pilotMonths+'-Month Pilot<br>Investment':period==='y1'?'Year 1<br>Investment':'Year 2<br>Investment';
+  G('roiInvestSub').textContent=tier.name+' plan · '+fmtInv(baseMoK)+' per month · '+(period==='pilot'?pilotMonths+' months':'12 months')+'.';
+  // Tile 2: potential pipeline value
+  G('roiRev').textContent=incPipeK>0?fmtP(incPipeK):' · ';
+  G('roiRevSub').textContent=effPct+'% capture rate, potential above baseline.';
+  // Tile 3 & 4: net and multiple on potential pipeline vs investment
+  var netEl=G('roiNet'),multEl=G('roiMult'),netCard=G('roiNetCard'),multCard=G('roiMultCard');
+  if(netRetK>=0){netEl.textContent=fmtP(netRetK);netEl.className='roi-val rv-blue';netCard.className='roi-card rc-blue';multEl.textContent=roiMult.toFixed(1)+'×';multEl.className='roi-val rv-blue';multCard.className='roi-card rc-blue';G('roiMultSub').textContent='Net potential pipeline per $1 invested.';}
+  else{netEl.textContent=fmtP(netRetK);netEl.className='roi-val rv-blue';netCard.className='roi-card rc-blue';multEl.textContent=roiMult.toFixed(2)+'×';multEl.className='roi-val rv-blue';multCard.className='roi-card rc-blue';G('roiMultSub').textContent='Investment exceeds potential pipeline.';}
+  // Tile 5: est. incremental bookings / investment
+  var incBooksK=dTotal*effFactor*evalMonths/12;
+  G('roiBooks').textContent=incBooksK>0?fmtP(incBooksK):' · ';
+  var booksLbl=period==='pilot'?pilotMonths+'-Month Potential Bookings<br>Generated':period==='y1'?'Year 1 Potential Bookings<br>Generated':'Year 2 Potential Bookings<br>Generated';
+  G('roiBooksLbl').innerHTML=booksLbl;
+  // tile 3 sub is fixed in HTML
+  var booksROIMult=totalInvK>0?incBooksK/totalInvK:0;
+  G('roiBreak').textContent=booksROIMult>0?booksROIMult.toFixed(1)+'×':' · ';
+  G('roiBreakSub').textContent='Incremental bookings per $1 of Redline Growth fee.';
+  var pm=evalMonths;
+  // ── Snapshot ──────────────────────────────────────────────────────────
+  updateSnapshot(period,team,quotaK,avgDealK,winPct,attainPct,SELL_BASE,
+    multVal,convVal,tierKey,baseMoK,pm,evalMonths,incPipeK,incBooksK,
+    hrsRecoveredPerRep,hrsEquivFTE,totalInvK,booksROIMult,pipelineB,
+    bookingsTargetB,DAYS,TIERS);
+  // ROI credibility note: show when combined multipliers > 5x (transformation territory)
+  var _credNote=G('roiCredNote');
+  if(_credNote && _credNote.classList){
+    if((multVal*convVal)>2.8) _credNote.classList.add('on');
+    else _credNote.classList.remove('on');
+  }
+  } catch(e){ console.error('update() error:',e); }
+}
+
+deriveLevers();
+update();
+var _resizeTimer;
+window.addEventListener('resize',function(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer=setTimeout(update,120);
+});
+
+function toggleStats(){var body=G('statsBody'),btn=G('statsToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+function toggleBl(){var body=G('blBody'),btn=G('blToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+function toggleRoi(){var body=G('roiBody'),btn=G('roiToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+function toggleCites(){var body=G('citesBody'),btn=G('citesToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+function toggleSnap(){var body=G('snapBody'),btn=G('snapToggle');var collapsed=body.classList.toggle('collapsed');btn.innerHTML=collapsed?'<i class="cites-arrow" style="transform:rotate(0deg)">&#8964;</i> expand':'<i class="cites-arrow" style="transform:rotate(180deg)">&#8964;</i> collapse';}
+
+
+// Snapshot contact email (written by JS to avoid email obfuscation)
+(function(){
+  var el=document.getElementById('snapContactEmail');
+  if(el){
+    var u='patrick';var d='redlinegrowth.com';
+    el.textContent=u+'@'+d;
+  }
+})();
+
+
+function exportSnapshot(){
+  var btn=G('snapExportBtn');
+  var bar=G('snapExportBar');
+  btn.innerHTML='<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0;"><path d="M6.5 1v7M3.5 6l3 3 3-3M2 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Preparing…';
+  btn.disabled=true;
+  var body=G('snapBody');
+  if(body.classList.contains('collapsed')){body.classList.remove('collapsed');}
+  function loadScript(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;document.head.appendChild(s);}
+  function doExport(){
+    var el=G('snapBody');
+    if(bar) bar.style.visibility='hidden';
+
+    // === PRINT MODE ===
+    // Override CSS custom properties directly on the element.
+    // html2canvas resolves computed styles from variables at render time,
+    // so changing variables here cascades to every child element automatically.
+    var printVars={
+      '--surface-1':'#FFFFFF','--surface-2':'#FFFFFF','--surface-3':'#FFFFFF',
+      '--nav-dark':'#FFFFFF','--chart-table':'#FFFFFF',
+      '--border-subtle':'#D4D0C8','--border-mid':'#D4D0C8','--border-strong':'#C87041',
+      '--text-primary':'#1A1D24','--text-secondary':'#464B55','--text-muted':'#6E7388',
+      '--amber':'#A85E2C','--amber-faint':'transparent','--amber-dark':'#8A4A1E',
+      '--blue':'#466872','--blue-faint':'transparent','--blue-dark':'#2E5058',
+      '--green':'#6A8058','--green-faint':'transparent','--green-dark':'#4E5E40',
+      '--graphite':'#464B55','--instrument-gray':'#6E7388',
+      '--vellum':'#E8E4D8','--worn-linen':'#B8A898'
+    };
+    // Save originals and apply print overrides
+    var origVars={};
+    for(var k in printVars){origVars[k]=el.style.getPropertyValue(k);el.style.setProperty(k,printVars[k]);}
+    el.style.background='#FFFFFF';
+    el.classList.add('print-mode');
+
+    // Swap logo: remove theme, show print
+    var themeLogo=el.querySelector('.snap-logo-theme');
+    var printLogo=el.querySelector('.snap-logo-print');
+    var themeParent=themeLogo?themeLogo.parentNode:null;
+    var themeNext=themeLogo?themeLogo.nextSibling:null;
+    if(themeLogo) themeLogo.remove();
+    if(printLogo) printLogo.style.display='inline-flex';
+
+    // Show print footer
+    var pf=el.querySelector('.snap-print-footer');
+    if(pf) pf.style.display='flex';
+
+
+    // Render print logo to canvas -> PNG data URI (guaranteed html2canvas compatible)
+    var printLogoSpan=el.querySelector('.snap-logo-print');
+    var logoReady=new Promise(function(resolve){
+      var svgStr='<svg width="724" height="104" viewBox="0 0 362 52" fill="none" xmlns="http://www.w3.org/2000/svg"> <g clip-path="url(#clip0_35_183)"> <path d="M2.42044 49C2.42044 37.5419 7.37221 26.553 16.1864 18.4509C25.0006 10.3488 36.9553 5.79707 49.4204 5.79707C61.8856 5.79707 73.8402 10.3488 82.6545 18.4509C91.4687 26.553 96.4204 37.5419 96.4204 49H2.42044Z" fill="#B8A898"/> <path d="M49.4204 49L85.4538 21.2781C92.5343 29.0499 96.4163 38.8629 96.4204 49H49.4204Z" fill="#9B1C24"/> <mask id="mask0_35_183" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="2" y="-2" width="95" height="51"> <path d="M96.4204 -1.40341H2.42044V49H96.4204V-1.40341Z" fill="white"/> </mask> <g mask="url(#mask0_35_183)"> <path d="M49.4204 49L84.2788 30.4587" stroke="#1A1D24" stroke-width="3.39121" stroke-linecap="round"/> <path d="M49.4204 54.4004C52.6651 54.4004 55.2954 51.9825 55.2954 49C55.2954 46.0175 52.6651 43.5996 49.4204 43.5996C46.1758 43.5996 43.5454 46.0175 43.5454 49C43.5454 51.9825 46.1758 54.4004 49.4204 54.4004Z" fill="#1A1D24"/> </g> <path d="M103 49V23.3555H112.389C114.428 23.3555 116.106 23.7096 117.425 24.4179C118.744 25.1262 119.728 26.0787 120.375 27.2754C121.023 28.4478 121.347 29.7544 121.347 31.1954C121.347 32.5631 121.035 33.8453 120.411 35.0421C119.788 36.2144 118.804 37.1669 117.461 37.8996C116.142 38.6079 114.44 38.962 112.353 38.962H107.856V49H103ZM116.058 49L110.878 37.7164H116.13L121.598 49H116.058ZM107.856 35.3718H112.101C113.564 35.3718 114.643 35.0054 115.339 34.2727C116.034 33.54 116.382 32.5753 116.382 31.3786C116.382 30.1818 116.034 29.2415 115.339 28.5577C114.667 27.8494 113.588 27.4952 112.101 27.4952H107.856V35.3718Z" fill="#0F1117"/> <path d="M133.203 49C131.38 49 129.761 48.6092 128.347 47.8277C126.956 47.0217 125.864 45.9104 125.073 44.4939C124.305 43.0529 123.922 41.3921 123.922 39.5115C123.922 37.5821 124.305 35.8847 125.073 34.4193C125.84 32.9294 126.92 31.7693 128.311 30.9389C129.725 30.0841 131.356 29.6567 133.203 29.6567C135.002 29.6567 136.572 30.0597 137.915 30.8657C139.259 31.6716 140.302 32.7585 141.045 34.1262C141.789 35.4939 142.16 37.0448 142.16 38.7788C142.16 39.0231 142.16 39.3039 142.16 39.6214C142.16 39.9145 142.136 40.2198 142.088 40.5373H127.375V37.5332H137.268C137.196 36.3365 136.776 35.3962 136.009 34.7123C135.265 34.0285 134.33 33.6866 133.203 33.6866C132.388 33.6866 131.632 33.8819 130.937 34.2727C130.241 34.6391 129.69 35.213 129.282 35.9946C128.898 36.7761 128.706 37.7653 128.706 38.962V40.0244C128.706 41.0258 128.886 41.905 129.246 42.6621C129.63 43.3948 130.157 43.9688 130.829 44.384C131.5 44.7748 132.28 44.9701 133.167 44.9701C134.054 44.9701 134.786 44.7748 135.361 44.384C135.961 43.9932 136.405 43.4925 136.692 42.8819H141.657C141.321 44.0298 140.757 45.0678 139.966 45.9959C139.175 46.924 138.203 47.6567 137.052 48.194C135.901 48.7313 134.618 49 133.203 49Z" fill="#0F1117"/> <path d="M154.196 49C152.541 49 151.054 48.5848 149.735 47.7544C148.44 46.924 147.421 45.7761 146.677 44.3107C145.934 42.8453 145.562 41.1967 145.562 39.365C145.562 37.4844 145.934 35.8236 146.677 34.3826C147.445 32.9172 148.488 31.7693 149.807 30.9389C151.15 30.0841 152.649 29.6567 154.304 29.6567C155.599 29.6567 156.738 29.9009 157.721 30.3894C158.705 30.8779 159.496 31.5739 160.095 32.4776V22.1832H164.952V48.5604H160.635L160.095 46.0326C159.736 46.5454 159.28 47.0339 158.728 47.498C158.201 47.962 157.565 48.3284 156.822 48.597C156.078 48.8657 155.203 49 154.196 49ZM155.347 44.6771C156.306 44.6771 157.146 44.4573 157.865 44.0176C158.609 43.5536 159.184 42.9186 159.592 42.1126C160 41.3066 160.203 40.3786 160.203 39.3284C160.203 38.2781 160 37.3501 159.592 36.5441C159.184 35.7381 158.609 35.1153 157.865 34.6757C157.146 34.2117 156.306 33.9796 155.347 33.9796C154.436 33.9796 153.608 34.2117 152.865 34.6757C152.121 35.1153 151.534 35.7381 151.102 36.5441C150.694 37.3501 150.491 38.2659 150.491 39.2917C150.491 40.3663 150.694 41.3066 151.102 42.1126C151.534 42.9186 152.109 43.5536 152.829 44.0176C153.572 44.4573 154.412 44.6771 155.347 44.6771Z" fill="#0F1117"/> <path d="M169.71 49V22.6228H174.567V49H169.71Z" fill="#0F1117"/> <path d="M179.409 49V30.5359H184.265V49H179.409ZM181.855 28.0081C180.992 28.0081 180.272 27.7517 179.697 27.2388C179.145 26.7015 178.869 26.0298 178.869 25.2239C178.869 24.4179 179.145 23.7585 179.697 23.2456C180.272 22.7083 180.992 22.4396 181.855 22.4396C182.742 22.4396 183.462 22.7083 184.013 23.2456C184.589 23.7585 184.877 24.4179 184.877 25.2239C184.877 26.0298 184.589 26.7015 184.013 27.2388C183.462 27.7517 182.742 28.0081 181.855 28.0081Z" fill="#0F1117"/> <path d="M189.173 49V30.5359H193.453L193.813 33.54C194.365 32.5142 195.144 31.6838 196.151 31.0488C197.183 30.4138 198.406 30.0963 199.821 30.0963C201.332 30.0963 202.603 30.4138 203.634 31.0488C204.665 31.6838 205.445 32.6119 205.972 33.8331C206.524 35.0543 206.8 36.5563 206.8 38.3392V49H201.979V38.8155C201.979 37.3501 201.667 36.2266 201.044 35.445C200.444 34.6635 199.509 34.2727 198.238 34.2727C197.423 34.2727 196.691 34.4681 196.044 34.8589C195.42 35.2497 194.928 35.8114 194.569 36.5441C194.209 37.2524 194.029 38.1194 194.029 39.1452V49H189.173Z" fill="#0F1117"/> <path d="M220.081 49C218.258 49 216.639 48.6092 215.224 47.8277C213.833 47.0217 212.742 45.9104 211.951 44.4939C211.183 43.0529 210.799 41.3921 210.799 39.5115C210.799 37.5821 211.183 35.8847 211.951 34.4193C212.718 32.9294 213.797 31.7693 215.188 30.9389C216.603 30.0841 218.234 29.6567 220.081 29.6567C221.879 29.6567 223.45 30.0597 224.793 30.8657C226.136 31.6716 227.179 32.7585 227.923 34.1262C228.666 35.4939 229.038 37.0448 229.038 38.7788C229.038 39.0231 229.038 39.3039 229.038 39.6214C229.038 39.9145 229.014 40.2198 228.966 40.5373H214.253V37.5332H224.146C224.074 36.3365 223.654 35.3962 222.887 34.7123C222.143 34.0285 221.208 33.6866 220.081 33.6866C219.265 33.6866 218.51 33.8819 217.814 34.2727C217.119 34.6391 216.567 35.213 216.16 35.9946C215.776 36.7761 215.584 37.7653 215.584 38.962V40.0244C215.584 41.0258 215.764 41.905 216.124 42.6621C216.507 43.3948 217.035 43.9688 217.706 44.384C218.378 44.7748 219.157 44.9701 220.045 44.9701C220.932 44.9701 221.663 44.7748 222.239 44.384C222.839 43.9932 223.282 43.4925 223.57 42.8819H228.534C228.199 44.0298 227.635 45.0678 226.844 45.9959C226.052 46.924 225.081 47.6567 223.93 48.194C222.779 48.7313 221.496 49 220.081 49Z" fill="#0F1117"/> <path d="M246.946 49C244.596 49 242.534 48.4505 240.759 47.3514C238.984 46.2279 237.605 44.6771 236.622 42.6988C235.639 40.7205 235.147 38.4125 235.147 35.7748C235.147 33.1615 235.639 30.8535 236.622 28.8507C237.629 26.848 239.044 25.2849 240.867 24.1615C242.714 23.038 244.884 22.4762 247.378 22.4762C250.208 22.4762 252.57 23.1723 254.465 24.5644C256.36 25.9321 257.571 27.8494 258.098 30.3161H254.609C254.273 28.7775 253.482 27.5563 252.235 26.6526C250.987 25.749 249.369 25.2971 247.378 25.2971C245.531 25.2971 243.913 25.7246 242.522 26.5794C241.155 27.4098 240.099 28.6065 239.356 30.1696C238.613 31.7327 238.241 33.6011 238.241 35.7748C238.241 37.9484 238.613 39.829 239.356 41.4165C240.099 42.9796 241.131 44.1764 242.45 45.0068C243.793 45.8372 245.328 46.2524 247.054 46.2524C249.74 46.2524 251.767 45.4464 253.134 43.8345C254.501 42.2225 255.28 40.0366 255.472 37.2768H248.206V34.8589H258.566V48.5604H255.796L255.544 44.3473C254.945 45.3487 254.249 46.2035 253.458 46.9118C252.69 47.5957 251.779 48.1208 250.724 48.4871C249.668 48.829 248.409 49 246.946 49Z" fill="#C87041"/> <path d="M263.2 49V30.5359H265.934L266.15 34.0529C266.557 33.2225 267.073 32.5142 267.696 31.9281C268.344 31.3419 269.111 30.8901 269.999 30.5726C270.91 30.2551 271.941 30.0963 273.093 30.0963V33.3202H271.977C271.21 33.3202 270.478 33.4301 269.783 33.6499C269.087 33.8453 268.464 34.175 267.912 34.6391C267.385 35.1031 266.965 35.7381 266.653 36.5441C266.365 37.3256 266.222 38.3026 266.222 39.4749V49H263.2Z" fill="#C87041"/> <path d="M283.941 49C282.262 49 280.751 48.6092 279.408 47.8277C278.065 47.0217 277.01 45.8982 276.242 44.4573C275.475 42.9919 275.091 41.2944 275.091 39.365C275.091 37.3867 275.475 35.6771 276.242 34.2361C277.034 32.7707 278.101 31.6472 279.444 30.8657C280.811 30.0597 282.334 29.6567 284.013 29.6567C285.739 29.6567 287.262 30.0597 288.581 30.8657C289.924 31.6472 290.98 32.7707 291.747 34.2361C292.539 35.6771 292.934 37.3745 292.934 39.3284C292.934 41.2822 292.539 42.9919 291.747 44.4573C290.956 45.8982 289.888 47.0217 288.545 47.8277C287.202 48.6092 285.668 49 283.941 49ZM283.977 46.3623C285.008 46.3623 285.967 46.1058 286.855 45.5929C287.742 45.0556 288.461 44.2619 289.013 43.2117C289.565 42.1615 289.84 40.867 289.84 39.3284C289.84 37.7653 289.565 36.4708 289.013 35.445C288.485 34.3948 287.778 33.6133 286.891 33.1004C286.027 32.5631 285.068 32.2944 284.013 32.2944C283.005 32.2944 282.046 32.5631 281.135 33.1004C280.248 33.6133 279.528 34.3948 278.976 35.445C278.449 36.4708 278.185 37.7653 278.185 39.3284C278.185 40.867 278.449 42.1615 278.976 43.2117C279.528 44.2619 280.236 45.0556 281.099 45.5929C281.986 46.1058 282.946 46.3623 283.977 46.3623Z" fill="#C87041"/> <path d="M300.173 49L294.849 30.5359H297.87L302.007 46.1058H301.468L305.965 30.5359H309.382L313.951 46.0692L313.375 46.1058L317.476 30.5359H320.534L315.246 49H312.152L307.403 32.734H308.015L303.267 49H300.173Z" fill="#C87041"/> <path d="M331.063 49C329.984 49 329.049 48.829 328.257 48.4871C327.466 48.1452 326.854 47.5712 326.423 46.7653C326.015 45.9349 325.811 44.8236 325.811 43.4315V33.137H322.645V30.5359H325.811L326.207 26.0665H328.833V30.5359H334.085V33.137H328.833V43.4315C328.833 44.5794 329.061 45.3609 329.516 45.7761C329.972 46.1669 330.775 46.3623 331.927 46.3623H333.869V49H331.063Z" fill="#C87041"/> <path d="M338.028 49V22.6228H341.05V33.6499C341.649 32.5509 342.488 31.6838 343.568 31.0488C344.671 30.4138 345.87 30.0963 347.165 30.0963C348.556 30.0963 349.767 30.3894 350.798 30.9756C351.83 31.5373 352.621 32.4043 353.173 33.5767C353.724 34.749 354 36.2266 354 38.0095V49H351.014V38.3392C351.014 36.483 350.63 35.0909 349.863 34.1628C349.096 33.2103 347.98 32.734 346.518 32.734C345.486 32.734 344.551 32.9905 343.712 33.5034C342.896 34.0163 342.249 34.749 341.769 35.7015C341.289 36.654 341.05 37.8263 341.05 39.2184V49H338.028Z" fill="#C87041"/> </g> <defs> <clipPath id="clip0_35_183"> <rect width="362" height="52" fill="white"/> </clipPath> </defs> </svg>';
+      var tmpImg=new Image();
+      tmpImg.onload=function(){
+        var c=document.createElement('canvas');
+        c.width=724;c.height=104;
+        var ctx=c.getContext('2d');
+        ctx.drawImage(tmpImg,0,0,724,104);
+        var pngUri=c.toDataURL('image/png');
+        if(printLogoSpan){
+          printLogoSpan.innerHTML='<img src="'+pngUri+'" style="height:28px;width:auto;display:block;background:transparent;" alt="Redline Growth">';
+          printLogoSpan.style.display='inline-flex';
+        }
+        URL.revokeObjectURL(blobUrl);
+        resolve();
+      };
+      tmpImg.onerror=function(){
+        URL.revokeObjectURL(blobUrl);
+        if(printLogoSpan) printLogoSpan.style.display='inline-flex';
+        resolve();
+      };
+      var blob=new Blob([svgStr],{type:'image/svg+xml;charset=utf-8'});
+      var blobUrl=URL.createObjectURL(blob);
+      tmpImg.src=blobUrl;
+    });
+
+    // Wait for logo to render, then capture
+    logoReady.then(function(){
+    void el.offsetHeight;
+
+    // Force all child element backgrounds to transparent/white
+    var allKids=el.querySelectorAll('*');
+    var origStyles=[];
+    allKids.forEach(function(child){
+      var bg=getComputedStyle(child).backgroundColor;
+      if(bg && bg!=='rgba(0, 0, 0, 0)' && bg!=='transparent' && bg!=='rgb(255, 255, 255)'){
+        origStyles.push({el:child,bg:child.style.backgroundColor});
+        child.style.backgroundColor='transparent';
+      }
+    });
+
+    function restoreAll(){
+      origStyles.forEach(function(o){o.el.style.backgroundColor=o.bg;});
+      // Restore print logo span to original SVG data URI
+      if(printLogoSpan){printLogoSpan.innerHTML='<img src="data:image/svg+xml;base64," style="height:28px;width:auto;display:block;" alt="Redline Growth">';printLogoSpan.style.display='';}
+      el.classList.remove('print-mode');
+      el.style.background='';
+      for(var k in origVars){if(origVars[k]){el.style.setProperty(k,origVars[k]);}else{el.style.removeProperty(k);}}
+      if(themeParent&&themeLogo){themeParent.insertBefore(themeLogo,themeNext||printLogo);}
+      if(printLogo) printLogo.style.display='';
+      if(pf) pf.style.display='';
+      if(bar) bar.style.visibility='';
+    }
+
+    setTimeout(function(){
+    var elW=el.offsetWidth||1200;
+    var elH=el.scrollHeight;
+    html2canvas(el,{
+      scale:2,useCORS:true,allowTaint:true,backgroundColor:'#FFFFFF',
+      width:elW,height:elH,windowWidth:elW
+    }).then(function(canvas){
+      restoreAll();
+      var img=canvas.toDataURL('image/jpeg',0.97);
+      var pdf=new jspdf.jsPDF({orientation:elW>elH?'landscape':'portrait',unit:'px',format:[elW,elH],hotfixes:['px_scaling']});
+      pdf.addImage(img,'JPEG',0,0,elW,elH,undefined,'FAST');
+      var hdr=G('snapEyebrow')?G('snapEyebrow').textContent:'Snapshot';
+      pdf.save('Redline_'+hdr.replace(/[^a-zA-Z0-9]+/g,'_')+'.pdf');
+      btn.innerHTML='<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0;"><path d="M6.5 1v7M3.5 6l3 3 3-3M2 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download PDF of the Snapshot';
+      btn.disabled=false;
+    }).catch(function(e){
+      restoreAll();
+      console.error('Export error:',e);
+      btn.innerHTML='<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0;"><path d="M6.5 1v7M3.5 6l3 3 3-3M2 11h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download PDF of the Snapshot';
+      btn.disabled=false;
+      alert('Export failed. Try expanding the Snapshot section first, then export.');
+    });
+  },100);
+  });
+  }
+  if(typeof html2canvas==='undefined'){
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',function(){
+      if(typeof jspdf==='undefined'){
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',doExport);
+      } else { doExport(); }
+    });
+  } else if(typeof jspdf==='undefined'){
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',doExport);
+  } else { doExport(); }
+}
+
+</script>
+
+<script>
+function reportHeight(){var h=document.documentElement.scrollHeight;if(window.parent!==window&&h>100){window.parent.postMessage({type:"iframeHeight",height:h},"*")}}
+window.addEventListener("load",function(){reportHeight();setTimeout(reportHeight,300);setTimeout(reportHeight,1500)});
+if(typeof ResizeObserver!=="undefined"){new ResizeObserver(reportHeight).observe(document.body)}
+</script>
+</body>
+</html>

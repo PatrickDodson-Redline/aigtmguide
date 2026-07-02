@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rep-Ready Dossiers · Redline Growth</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--vellum:#F5F2EA;--linen:#E8E4D8;--ink:#1A1D24;--amber:#C87041;--blue:#5D7E8A;--green:#8A9B72;--gray:#6E7388;--rule:#C9C2B5}
+body{font-family:'DM Sans',sans-serif;background:var(--vellum);color:var(--ink);line-height:1.5;margin:0;padding:40px 32px 60px}
+.page{max-width:960px;margin:0 auto}
+
+.header{margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+.header-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.header h1{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:700;color:var(--ink);letter-spacing:-0.5px;margin-bottom:6px}
+.header p{font-size:14px;color:var(--gray);max-width:600px;line-height:1.6}
+
+.segment{margin-bottom:32px}
+.seg-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px}
+.seg-dot{width:8px;height:8px;border-radius:50%}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.card{background:#FFFFFF;border:1px solid var(--rule);border-radius:6px;padding:20px 24px;cursor:pointer;transition:all 0.2s;text-decoration:none;color:var(--ink);display:block;position:relative}
+.card:hover{border-color:var(--amber);box-shadow:0 2px 12px rgba(200,112,65,0.06);transform:translateY(-2px)}
+
+.card-badges{display:flex;gap:6px;margin-bottom:10px}
+.badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.06em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+.badge.fc{background:rgba(138,155,114,0.1);color:var(--green);border:1px solid rgba(138,155,114,0.2)}
+.badge.fb{background:rgba(200,112,65,0.08);color:var(--amber);border:1px solid rgba(200,112,65,0.15)}
+.badge.fa{background:rgba(93,126,138,0.1);color:var(--blue);border:1px solid rgba(93,126,138,0.2)}
+.badge.direct{background:rgba(110,115,136,0.08);color:var(--gray)}
+.badge.hybrid{background:rgba(110,115,136,0.08);color:var(--gray)}
+
+.card-title{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.2px;margin-bottom:4px}
+.card-desc{font-size:12.5px;color:var(--gray);line-height:1.5}
+.card-arrow{position:absolute;top:20px;right:20px;color:var(--rule);transition:color 0.2s}
+.card:hover .card-arrow{color:var(--amber)}
+
+.formats{margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
+.formats-title{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px}
+.format-row{display:flex;gap:20px}
+.format-item{font-size:12px;color:var(--gray);display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Redline Growth</div>
+    <h1>Rep-Ready Dossiers</h1>
+    <p>Live examples of what the intelligence engine delivers to a rep. Each dossier is built for a fictional company, using the same format, signal depth, and contact-level precision that Redline Growth produces for real clients.</p>
+  </div>
+
+  <div class="segment">
+    <div class="seg-label"><div class="seg-dot" style="background:#178A66"></div>Series B · Pied Piper</div>
+    <div class="cards">
+      <a class="card" href="pied-piper-axe.html">
+        <div class="card-badges"><span class="badge fc">Format C</span><span class="badge direct">Direct</span></div>
+        <div class="card-title">Axe Capital</div>
+        <div class="card-desc">Multi-strategy hedge fund. Taylor Mason buyer. Alt data infrastructure compression angle. Benchmark-driven technical sale.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+      <a class="card" href="pied-piper-waystar.html">
+        <div class="card-badges"><span class="badge fb">Format B</span><span class="badge hybrid">Hybrid</span></div>
+        <div class="card-title">Waystar Royco</div>
+        <div class="card-desc">Global media conglomerate. Tom Wambsgans buyer. Streaming infrastructure + Veridian Dynamics channel partner.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="segment">
+    <div class="seg-label"><div class="seg-dot" style="background:#1A2E3F"></div>Series C · Lumon Industries</div>
+    <div class="cards">
+      <a class="card" href="lumon-scdp.html">
+        <div class="card-badges"><span class="badge fc">Format C</span><span class="badge direct">Direct</span></div>
+        <div class="card-title">Sterling Cooper Draper Pryce</div>
+        <div class="card-desc">Creative agency. Pete Campbell buyer. Competitive client data walls and pitch-cycle pressure.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+      <a class="card" href="lumon-psl.html">
+        <div class="card-badges"><span class="badge fc">Format C</span><span class="badge direct">Direct</span></div>
+        <div class="card-title">Pearson Specter Litt</div>
+        <div class="card-desc">Corporate law firm. Donna Paulsen buyer. Lateral partner absorption and ethics screen complexity.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="segment">
+    <div class="seg-label"><div class="seg-dot" style="background:#8B2538"></div>Mid-Market · Initech</div>
+    <div class="cards">
+      <a class="card" href="initech-bluth.html">
+        <div class="card-badges"><span class="badge fc">Format C</span><span class="badge direct">Direct</span></div>
+        <div class="card-title">Bluth Company</div>
+        <div class="card-desc">Real estate and family-office holdings. Michael Bluth buyer. Post-acquisition integration window.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+      <a class="card" href="initech-oscorp.html">
+        <div class="card-badges"><span class="badge fa">Format A</span><span class="badge hybrid">Hybrid</span></div>
+        <div class="card-title">Oscorp Industries</div>
+        <div class="card-desc">Industrial-biotech conglomerate. Harry Osborn buyer. FDA compliance + Cyberdyne Systems channel partner.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="segment">
+    <div class="seg-label"><div class="seg-dot" style="background:#DB2C2C"></div>Enterprise · Hooli</div>
+    <div class="cards">
+      <a class="card" href="hooli-stark.html">
+        <div class="card-badges"><span class="badge fa">Format A</span><span class="badge hybrid">Hybrid</span></div>
+        <div class="card-title">Stark Industries</div>
+        <div class="card-desc">Tech conglomerate. VP AI Platform buyer. AI infrastructure at strategic scale + Tyrell Corporation channel.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+      <a class="card" href="hooli-massive-dynamic.html">
+        <div class="card-badges"><span class="badge fa">Format A</span><span class="badge hybrid">Hybrid</span></div>
+        <div class="card-title">Massive Dynamic</div>
+        <div class="card-desc">Mega-conglomerate. Nina Sharp buyer. Research productization pivot + Globex Corporation channel-only path.</div>
+        <svg class="card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="formats">
+    <div class="formats-title">Format guide</div>
+    <div class="format-row">
+      <div class="format-item"><span class="badge fc">Format C</span> Compact direct. 400-700 words. Rep needs the gist fast.</div>
+      <div class="format-item"><span class="badge fb">Format B</span> Compact hybrid. 600-900 words. Hybrid at faster cycle.</div>
+      <div class="format-item"><span class="badge fa">Format A</span> Full hybrid. 1500-2500 words. Complex enterprise with channel.</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senior Backend Engineer, Contract · Talent Intelligence Dossier · Keystone Talent Partners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --accent:#1F3A4D; --accent2:#3F8E7C; --bg:#FFFFFF; --panel:#F1F4F3;
+  --ink:#1A1D24; --muted:#667085; --border:rgba(0,0,0,0.08);
+  --bfont:'Inter',system-ui,-apple-system,sans-serif;
+}
+html,body{background:var(--bg)}
+body{font-family:var(--bfont);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:780px;margin:0 auto;padding:40px 28px 56px}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:26px;border-bottom:2px solid var(--accent)}
+.brand-mark{width:38px;height:38px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;letter-spacing:0.02em;flex:none}
+.brand-text{display:flex;flex-direction:column}
+.brand-name{font-weight:800;font-size:17px;color:var(--ink);line-height:1.1}
+.brand-tag{font-size:10.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.brand-by{margin-left:auto;text-align:right;font-size:9.5px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);line-height:1.5}
+.brand-by b{color:var(--accent);font-weight:700}
+.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.title{font-weight:800;font-size:27px;line-height:1.14;letter-spacing:-0.4px;color:var(--ink);margin-bottom:6px}
+.subtitle{font-size:13.5px;color:var(--muted);max-width:64ch}
+section{margin-top:28px}
+.sec-label{font-size:10.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);padding-bottom:7px;margin-bottom:13px;border-bottom:1px solid var(--border)}
+ul{list-style:none}
+li{position:relative;padding-left:20px;margin-bottom:9px;font-size:13.5px;line-height:1.55}
+li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:2px;background:var(--accent2)}
+.order{background:var(--panel);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.order .o{font-size:12.5px;color:var(--ink)}
+.order .o .k{display:block;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.signals li{padding-left:0;margin-bottom:13px}
+.signals li::before{display:none}
+.sig{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:11px 14px}
+.sig-head{font-weight:700;font-size:13.5px;color:var(--ink)}
+.sig-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.chip{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--accent);background:var(--bg);border:1px solid var(--accent);border-radius:20px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.chip.g{color:var(--accent2);border-color:var(--accent2)}
+table{width:100%;border-collapse:collapse}
+th{font-size:9.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:2px solid var(--accent)}
+td{font-size:13px;padding:10px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+td.who{font-weight:600;color:var(--ink);width:40%}
+td.role{color:var(--muted)}
+.c-name{font-weight:700;color:var(--ink);font-size:13px;line-height:1.3}
+.c-title{font-size:11.5px;color:var(--muted);margin-top:1px}
+.c-meta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--accent);margin-top:4px}
+.msg{background:var(--panel);border-top:3px solid var(--accent);border-radius:0 0 8px 8px;padding:18px 20px;margin-top:6px}
+.msg-to{font-size:9.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.msg-body{font-size:13.5px;color:var(--ink);line-height:1.65;font-style:italic;position:relative;padding-left:16px}
+.msg-body::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:2px;background:var(--accent2);border-radius:2px}
+.foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:10px;color:var(--muted);line-height:1.5}
+.foot b{color:var(--accent)}
+@media(max-width:560px){.wrap{padding:28px 18px 40px}.title{font-size:23px}td.who{width:50%}.order{grid-template-columns:1fr}}
+</style>
+<style>p,li,span,div,td,h1,h2,h3,h4{text-wrap:pretty}</style></head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="brand-mark">KT</div>
+    <div class="brand-text">
+      <div class="brand-name">Keystone Talent Partners</div>
+      <div class="brand-tag">Staffing &amp; Recruiting</div>
+    </div>
+    <div class="brand-by">Talent Intelligence<br><b>Prepared by Redline Growth</b></div>
+  </div>
+
+  <div class="eyebrow">Supply side · sourcing map for an open order</div>
+  <h1 class="title">Senior Backend Engineer, Contract</h1>
+  <p class="subtitle">The talent map for Meridian Freight Systems, req MF-204. Who holds the profile, who is moving, and the warm path to each.</p>
+
+  <section>
+    <div class="sec-label">The order</div>
+    <div class="order">
+      <div class="o"><span class="k">Role</span>Sr. Backend Engineer (Go / Python)</div>
+      <div class="o"><span class="k">Type</span>Contract to hire, 6 mo</div>
+      <div class="o"><span class="k">Need by</span>3 weeks, two seats</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-label">Availability signals in the market</div>
+    <ul class="signals">
+    <li class="sig">
+      <div class="sig-head">Regional competitor cut its platform team <span class="chip">last 21 days</span></div>
+      <div class="sig-sub">A cohort of exactly this profile is on the market now, before they land elsewhere.</div>
+    </li>
+    <li class="sig">
+      <div class="sig-head">Two past placements hitting the tenure window <span class="chip g">3+ yrs</span></div>
+      <div class="sig-sub">The point where this profile typically starts looking. Profiles updated in the last month.</div>
+    </li>
+    <li class="sig">
+      <div class="sig-head">One placed contractor rolling off an assignment <span class="chip g">redeploy</span></div>
+      <div class="sig-sub">Available in two weeks, already vetted, already a known quantity to the desk.</div>
+    </li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-label">Talent map, where the profile lives</div>
+    <ul>
+    <li>The competitor that just cut staff, the densest source right now, several backend engineers released at once.</li>
+    <li>Two regional product companies with the right stack, watched for departures and tenure movement.</li>
+    <li>Keystone&#x27;s own bench: past placements and a rolling-off contractor, the warmest and fastest of the three.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-label">Ranked candidates</div>
+    <table>
+      <tr><th>Candidate</th><th>Why now, and the path in</th></tr>
+      <tr>
+        <td class="who">
+          <div class="c-name">Emerson Vance</div>
+          <div class="c-title">Sr. Backend Engineer, recently released</div>
+          <div class="c-meta">Open now · Go/Python · strong fit</div>
+        </td>
+        <td class="role">Cut in the competitor layoff, actively looking. Cold but timely. Lead with the role and the speed.</td>
+      </tr>
+      <tr>
+        <td class="who">
+          <div class="c-name">Marlowe Reyes</div>
+          <div class="c-title">Backend Engineer, 3.5 yrs in seat</div>
+          <div class="c-meta">Passive, profile active · warm</div>
+        </td>
+        <td class="role">Past Keystone placement at the tenure window, profile recently updated. Known relationship, the easiest call.</td>
+      </tr>
+      <tr>
+        <td class="who">
+          <div class="c-name">Sutton Okafor</div>
+          <div class="c-title">Platform Engineer, contract ending</div>
+          <div class="c-meta">Available in 2 wks · vetted · warm</div>
+        </td>
+        <td class="role">Rolling off a current assignment. Already vetted and placed before, redeploy rather than source.</td>
+      </tr>
+      <tr>
+        <td class="who">
+          <div class="c-name">Hollis Tan</div>
+          <div class="c-title">Sr. Engineer, at a regional product company</div>
+          <div class="c-meta">Passive · monitor · adjacent</div>
+        </td>
+        <td class="role">Strong fit but no move signal yet. Keep warm, surface if a trigger appears.</td>
+      </tr>
+    </table>
+  </section>
+
+  <section>
+    <div class="sec-label">Why this fills</div>
+    <ul>
+    <li>Three of the four are warm or available now, two of them already known to the desk. The order does not start from a blank search.</li>
+    <li>The layoff window is the clock. The released cohort lands somewhere in weeks, so reaching them first is the difference between a fast fill and a stalled req.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-label">Opening message, to Marlowe Reyes</div>
+    <div class="msg">
+      <div class="msg-to">Warm, relationship-led. The known-candidate version.</div>
+      <div class="msg-body">Marlowe, it has been about three years since we placed you, hope it has gone well. A senior backend contract role just opened with a funded team building out their platform, Go and Python, contract to hire. It looked enough like your wheelhouse that you came to mind first. Open to hearing the details, or is the timing wrong?</div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div>Intelligence prepared by <b>Redline Growth</b>. Signal-enriched talent dossier.</div>
+    <div>Illustrative. Names and signals are fictional. Confidential.</div>
+  </div>
+</div>
+<script>
+(function(){
+  function report(){var h=document.body.scrollHeight;if(window.parent){window.parent.postMessage({type:'resize',height:h},'*');}}
+  window.addEventListener('load',report);window.addEventListener('resize',report);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leveraging the Clay Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page:#E8E4D8; --surface:#FAF8F4; --line:rgba(0,0,0,0.10); --line-soft:rgba(0,0,0,0.06);
+    --text:#1A1D24; --text-2:#464B55; --muted:#6E7388;
+    --chip-bg:#FFFFFF; --chip-border:rgba(0,0,0,0.12); --chip-text:#33373F;
+  }
+  html.dark {
+    --page:#0F1117; --surface:#1A1D24; --line:rgba(255,255,255,0.09); --line-soft:rgba(255,255,255,0.06);
+    --text:#E8E4D8; --text-2:#B8A898; --muted:#6E7388;
+    --chip-bg:rgba(255,255,255,0.04); --chip-border:rgba(255,255,255,0.10); --chip-text:#C8C3B5;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--text);
+    font-family:'DM Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+    transition:background .25s,color .25s; }
+  .wrap { max-width:1320px; margin:0 auto; padding:40px 28px 56px; }
+
+  .top { display:flex; align-items:flex-end; justify-content:space-between; gap:20px;
+    flex-wrap:wrap; margin-bottom:8px; }
+  .head h1 { font-family:'Space Grotesk',sans-serif; font-weight:700; letter-spacing:-1px;
+    font-size:clamp(30px,4vw,46px); line-height:1.05; margin:0 0 10px; }
+  .head p { font-size:16px; color:var(--text-2); margin:0; max-width:60ch; }
+  .overline { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 12px; white-space:nowrap; }
+  .toggle { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.14em;
+    text-transform:uppercase; background:transparent; color:var(--muted);
+    border:1px solid var(--line); padding:9px 14px; border-radius:4px; cursor:pointer; transition:all .2s; }
+  .toggle:hover { color:var(--text); border-color:var(--text-2); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:10px 22px; margin:22px 0 26px;
+    padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.05em; color:var(--text-2); }
+  .legend .li { display:inline-flex; align-items:center; gap:8px; }
+  .legend .sw { width:11px; height:11px; border-radius:3px; display:inline-block; }
+
+  .grid { column-width:248px; column-gap:14px; }
+  .card { break-inside:avoid; display:inline-block; width:100%; margin:0 0 14px;
+    background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--fam);
+    border-radius:6px; padding:13px 14px 12px; }
+  .card-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+    padding-bottom:10px; margin-bottom:11px; border-bottom:1px solid var(--line-soft); }
+  .card-title { font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600;
+    letter-spacing:.09em; text-transform:uppercase; color:var(--text); }
+  .card-count { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--muted); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-size:12.5px; color:var(--chip-text); background:var(--chip-bg);
+    border:1px solid var(--chip-border); border-radius:4px; padding:4px 9px; white-space:nowrap; }
+
+  footer { margin-top:30px; padding-top:16px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.04em;
+    color:var(--muted); line-height:1.7; }
+
+  @media (max-width:560px) {
+    .wrap { padding:28px 18px 44px; }
+    .grid { column-width:auto; columns:1; }
+    .overline { white-space:normal; }
+  }
+  @media print {
+    @page { margin:11mm; }
+    html, body { background:#fff; color:#1A1D24; }
+    :root { --page:#fff; --surface:#fff; --line:#D4D0C8; --line-soft:#E5E2DA;
+      --text:#1A1D24; --text-2:#464B55; --muted:#6E7388;
+      --chip-bg:#fff; --chip-border:#D4D0C8; --chip-text:#33373F; }
+    .toggle { display:none; }
+    .card { break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="head">
+        <p class="overline">Market Map · Clay integration partners · 140+ data &amp; workflow providers · Jun 2026</p>
+        <h1>Leveraging the Clay Platform</h1>
+        <p>Clay is a powerful data and workflow marketplace platform, enabling companies to leverage multiple enrichment and activation tooling without having to evaluate and contract individually with each tool or lock in to one vendor-limited strategy.</p>
+      </div>
+    </div>
+
+    <div class="legend"><span class="li"><span class="sw" style="background:#6E93A0"></span>Company &amp; Market Data</span><span class="li"><span class="sw" style="background:#94A57C"></span>People &amp; Contact Data</span><span class="li"><span class="sw" style="background:#C87041"></span>Activation, CRM &amp; Outreach</span><span class="li"><span class="sw" style="background:#C9A44D"></span>AI &amp; Generative</span><span class="li"><span class="sw" style="background:#8A8FA0"></span>Infrastructure &amp; Destinations</span><span class="li"><span class="sw" style="background:#B4555B"></span>Signals &amp; Intent</span></div>
+
+    <main class="grid">
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Company &amp; Firmographic Data</span>
+          <span class="card-count">17</span>
+        </header>
+        <div class="chips"><span class="chip">Clearbit</span><span class="chip">ZoomInfo</span><span class="chip">People Data Labs</span><span class="chip">LeadIQ</span><span class="chip">Ocean.io</span><span class="chip">Owler</span><span class="chip">CompanyEnrich</span><span class="chip">Company Url Finder</span><span class="chip">HitHorizons</span><span class="chip">CrustData</span><span class="chip">Enigma</span><span class="chip">Explorium</span><span class="chip">Brandfetch</span><span class="chip">Upriver</span><span class="chip">NBS (Japan)</span><span class="chip">Firmable</span><span class="chip">BuyerCaddy</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Financial &amp; Funding Intelligence</span>
+          <span class="card-count">7</span>
+        </header>
+        <div class="chips"><span class="chip">Crunchbase</span><span class="chip">PitchBook</span><span class="chip">CB Insights</span><span class="chip">Harmonic.ai</span><span class="chip">Dealroom</span><span class="chip">Beauhurst</span><span class="chip">Aviato</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Technographics</span>
+          <span class="card-count">5</span>
+        </header>
+        <div class="chips"><span class="chip">HG Insights</span><span class="chip">BuiltWith</span><span class="chip">Sumble</span><span class="chip">Spade</span><span class="chip">Openmart</span></div>
+      </article>
+      <article class="card" style="--fam:#6E93A0">
+        <header class="card-head">
+          <span class="card-title">Web, Ad &amp; Market Analytics</span>
+          <span class="card-count">9</span>
+        </header>
+        <div class="chips"><span class="chip">Semrush</span><span class="chip">Similarweb</span><span class="chip">Adbeat</span><span class="chip">Adyntel</span><span class="chip">Foreplay Technologies</span><span class="chip">Fullstory</span><span class="chip">Google PageSpeed</span><span class="chip">Google Shopping</span><span class="chip">Google Maps</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">People &amp; Profile Lookup</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Apollo.io</span><span class="chip">RocketReach</span><span class="chip">Lusha</span><span class="chip">SMARTe</span><span class="chip">Champify</span><span class="chip">LiveData</span><span class="chip">Mixrank</span><span class="chip">Versium</span><span class="chip">ContactOut</span><span class="chip">SignalHire</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">Work Email Finding</span>
+          <span class="card-count">13</span>
+        </header>
+        <div class="chips"><span class="chip">Hunter</span><span class="chip">Prospeo</span><span class="chip">Dropcontact</span><span class="chip">Findymail</span><span class="chip">Icypeas</span><span class="chip">Enrow</span><span class="chip">BetterContact</span><span class="chip">FullEnrich</span><span class="chip">LeadMagic</span><span class="chip">Datagma</span><span class="chip">Wiza</span><span class="chip">Limadata</span><span class="chip">Forager</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">Email Verification &amp; Deliverability</span>
+          <span class="card-count">7</span>
+        </header>
+        <div class="chips"><span class="chip">Emailable</span><span class="chip">Debounce</span><span class="chip">BounceBan</span><span class="chip">Catch-all Verifier</span><span class="chip">APIVoid</span><span class="chip">Vector</span><span class="chip">Contactlevel</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">Phone &amp; Mobile Data</span>
+          <span class="card-count">5</span>
+        </header>
+        <div class="chips"><span class="chip">Upcell</span><span class="chip">Trestle</span><span class="chip">SureConnect</span><span class="chip">ClearoutPhone</span><span class="chip">JustCall</span></div>
+      </article>
+      <article class="card" style="--fam:#94A57C">
+        <header class="card-head">
+          <span class="card-title">Influencer &amp; Creator Data</span>
+          <span class="card-count">3</span>
+        </header>
+        <div class="chips"><span class="chip">Modash</span><span class="chip">Upfluence</span><span class="chip">Influencer Club</span></div>
+      </article>
+      <article class="card" style="--fam:#C87041">
+        <header class="card-head">
+          <span class="card-title">CRMs</span>
+          <span class="card-count">10</span>
+        </header>
+        <div class="chips"><span class="chip">Salesforce</span><span class="chip">HubSpot</span><span class="chip">Pipedrive</span><span class="chip">Dynamics 365 CRM</span><span class="chip">Close</span><span class="chip">Attio</span><span class="chip">ActiveCampaign</span><span class="chip">Marketo</span><span class="chip">Breakcold</span><span class="chip">Enrich-CRM Enrichley</span></div>
+      </article>
+      <article class="card" style="--fam:#C87041">
+        <header class="card-head">
+          <span class="card-title">Outreach &amp; Sequencers</span>
+          <span class="card-count">14</span>
+        </header>
+        <div class="chips"><span class="chip">Salesloft</span><span class="chip">Outreach</span><span class="chip">Smartlead.ai</span><span class="chip">Instantly</span><span class="chip">Lemlist</span><span class="chip">HeyReach</span><span class="chip">La Growth Machine</span><span class="chip">EmailBison</span><span class="chip">Emailchaser</span><span class="chip">Customer.io</span><span class="chip">HubSpot Sequencer</span><span class="chip">Gong</span><span class="chip">Webflow</span><span class="chip">Vibe.co</span></div>
+      </article>
+      <article class="card" style="--fam:#C9A44D">
+        <header class="card-head">
+          <span class="card-title">AI Models &amp; LLMs</span>
+          <span class="card-count">6</span>
+        </header>
+        <div class="chips"><span class="chip">OpenAI/GPT</span><span class="chip">Anthropic</span><span class="chip">Google Gemini</span><span class="chip">Mistral</span><span class="chip">Cohere</span><span class="chip">Deepseek</span></div>
+      </article>
+      <article class="card" style="--fam:#C9A44D">
+        <header class="card-head">
+          <span class="card-title">AI Writing &amp; Scoring</span>
+          <span class="card-count">4</span>
+        </header>
+        <div class="chips"><span class="chip">Twain</span><span class="chip">Lavender</span><span class="chip">MadKudu</span><span class="chip">Autobound</span></div>
+      </article>
+      <article class="card" style="--fam:#C9A44D">
+        <header class="card-head">
+          <span class="card-title">Video &amp; Voice Generation</span>
+          <span class="card-count">4</span>
+        </header>
+        <div class="chips"><span class="chip">HeyGen</span><span class="chip">ElevenLabs</span><span class="chip">Captions</span><span class="chip">Loom</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Data Warehouses &amp; ETL</span>
+          <span class="card-count">6</span>
+        </header>
+        <div class="chips"><span class="chip">Snowflake</span><span class="chip">Google BigQuery</span><span class="chip">Databricks</span><span class="chip">Fivetran</span><span class="chip">Airtable</span><span class="chip">Directus</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Productivity &amp; Destinations</span>
+          <span class="card-count">11</span>
+        </header>
+        <div class="chips"><span class="chip">Notion</span><span class="chip">Google Sheets</span><span class="chip">Google Docs</span><span class="chip">Google Slides</span><span class="chip">Coda</span><span class="chip">Calendly</span><span class="chip">Typeform</span><span class="chip">Flowla</span><span class="chip">Bitly</span><span class="chip">Intercom</span><span class="chip">Github</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Web Scraping &amp; Content</span>
+          <span class="card-count">5</span>
+        </header>
+        <div class="chips"><span class="chip">Apify</span><span class="chip">Bright Data</span><span class="chip">Exa</span><span class="chip">Hacker News</span><span class="chip">Google News</span></div>
+      </article>
+      <article class="card" style="--fam:#8A8FA0">
+        <header class="card-head">
+          <span class="card-title">Translation &amp; Localization</span>
+          <span class="card-count">2</span>
+        </header>
+        <div class="chips"><span class="chip">DeepL</span><span class="chip">Google Translate</span></div>
+      </article>
+      <article class="card" style="--fam:#B4555B">
+        <header class="card-head">
+          <span class="card-title">Intent &amp; Visitor Identification</span>
+          <span class="card-count">9</span>
+        </header>
+        <div class="chips"><span class="chip">Demandbase</span><span class="chip">Leadfeeder</span><span class="chip">Warmly</span><span class="chip">RB2B</span><span class="chip">Snitcher</span><span class="chip">TrustRadius</span><span class="chip">The Swarm</span><span class="chip">Crossbeam</span><span class="chip">Intellizence</span></div>
+      </article>
+    </main>
+
+    <footer>
+      Compiled from Clay&#x27;s published integration partners (clay.com/integrations), as disclosed Jun 2026. Clay adds providers regularly; this is an illustrative working snapshot, not an exhaustive or official list. Provider names are the property of their respective owners.
+    </footer>
+  </div>
+</body>
+</html>
